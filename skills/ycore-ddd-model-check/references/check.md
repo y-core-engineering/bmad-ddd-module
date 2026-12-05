@@ -13,7 +13,7 @@ Read the yardstick completely, which is the point of running fresh. In the model
 
 A file missing under its conventional name: glob the folder for a plausible alternative and name the file you used in the frame. No glossary: check 1 is not run. No Context Map: checks 2 and 4 are not run. Either goes under "Not checked", never into the conclusion as passed.
 
-Under the output folder or `docs/`, read too, when present: the architecture document, for where each context lives in the code and where an invariant is meant to be enforced; decision records (ADRs, decisions in the architecture document), which check 5 weighs; and the epics or sprint plan, for what should be built by now.
+Under the output folder or `docs/`, read too, when present: the architecture documents (`arch-*` and `solution-design`), for where each context lives in the code and where an invariant is meant to be enforced; decision records (`decision-record` documents, ADRs, `AD-<n>` decisions in an architecture document), which check 5 weighs; and the ticket tree (`tickets.toml`, initiative and epic files), for what should be built by now.
 
 The subject is the scope JSON: its `files`, with Git status `A`, `M`, `D` or `R` against the start of its `range` (read a deleted file with `git show <from>:<path>`), and in `codebase` mode every tracked file of the named contexts. An empty file list means there is nothing to check: write no report and return that the scope is empty.
 
@@ -46,7 +46,7 @@ Check 2 asks about the access path; this asks about shared model, which binds tw
 
 ## Check 5: Reverse direction
 
-From code to model: a state or transition of an Aggregate, a rule acting as invariant or Policy, an Event, Command or Read Model that no `design.md` contains. In `codebase` mode also the opposite: an Aggregate, Command or edge in the model with no counterpart in the code, where the epics or sprint plan say it should be built by now; without such a plan this half goes under "Not checked". A find here does not mean the code is wrong: either the build invented domain knowledge nobody decided, or it learned something the model never received. You cannot tell which and do not try. Where an accepted decision record covers the deviation, the code is not at fault: report it as `low`, model update missing, and name the record.
+From code to model: a state or transition of an Aggregate, a rule acting as invariant or Policy, an Event, Command or Read Model that no `design.md` contains. In `codebase` mode also the opposite: an Aggregate, Command or edge in the model with no counterpart in the code, where the ticket tree says it should be built by now; without such a tree this half goes under "Not checked". A find here does not mean the code is wrong: either the build invented domain knowledge nobody decided, or it learned something the model never received. You cannot tell which and do not try. Where an accepted decision record covers the deviation, the code is not at fault: report it as `low`, model update missing, and name the record.
 
 ## Classifying
 
@@ -72,7 +72,7 @@ Write it to the report path in the report language, domain terms as the model sp
 - `## Checked and sound`: grouped as `Check <n>: ...`, per invariant the enforcement point and the test, per edge the location of the access. The next run does not search there again, and a later change at that place is noticed.
 - `## Not assignable`: paths without a context.
 - `## Not checked`: each check or part not run, as `Check <n>: <reason>`.
-- `## Tally`: from `uv run {skill-root}/scripts/check_report.py --report <report path> --project-root <project root>`, run once the rest is written; fix what it lists before you return. `{skill-root}` is the folder above this file's `references/`.
+- `## Tally`: from `uv run "{skill-root}/scripts/check_report.py" --report <report path> --project-root <project root>`, run once the rest is written; fix what it lists before you return. `{skill-root}` is the folder above this file's `references/`.
 
 ## Done
 

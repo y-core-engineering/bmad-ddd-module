@@ -3,3 +3,10 @@ bmod = "bmod-ycore-ddd"
 source = "github:y-core-engineering/bmad-ddd-module/skills"
 
 recommended_skills = ["ycore-ddd-design-level", "ycore-ddd-model-check"]
+
+[skill.help]
+phase = "plan"
+when = "An idea, brief or PRFAQ exists and the Bounded Contexts, Context Map or glossary are open"
+not_when = "One context's Aggregates (ycore-ddd-design-level); requirements (bmad-agent-pm); technical architecture (bmad-agent-architect)"
+writes = "context-map.md, ubiquitous-language.md, event-storming.md in the domain model folder"
+after = ["ycore-ddd-design-level", "bmad-agent-po"]

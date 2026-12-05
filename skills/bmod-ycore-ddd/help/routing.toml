@@ -1,0 +1,31 @@
+[module]
+role = "Domain-Driven Design beside the BMad Method: Event Storming from idea to Aggregates, and a check of the code against that model."
+not_for = "Requirements, UX, architecture, tickets and building (method module)."
+rules = [
+  "Domain model before the ticket: Big Picture, then Design Level, then Sofia (bmad-agent-po).",
+  "Open domain questions are decided by the user as Hotspots, never by an agent.",
+]
+
+[[routes]]
+kind = "entry"
+when = "Idea, brief or PRFAQ whose boundaries, ownership or language are open"
+recommend = "ycore-ddd-big-picture"
+alt = ["bmad-agent-analyst (brief)", "bmad-forge-idea"]
+why = "Finds Bounded Contexts, Context Map and glossary before anything is specified."
+topic = "ycore-ddd/domain-modelling"
+
+[[routes]]
+kind = "state"
+when = "Big Picture done, contexts without design.md"
+recommend = "ycore-ddd-design-level"
+alt = ["bmad-agent-po", "bmad-agent-pm (prd)"]
+why = "Aggregates, invariants and permissions per context."
+topic = "ycore-ddd/domain-modelling"
+
+[[routes]]
+kind = "state"
+when = "Code built and a domain model exists"
+recommend = "ycore-ddd-model-check"
+alt = ["bmad-retrospective"]
+why = "Holds the code against glossary, Context Map and invariants."
+topic = "ycore-ddd/domain-modelling"

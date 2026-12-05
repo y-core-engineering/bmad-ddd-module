@@ -1,3 +1,10 @@
 [skill]
 bmod = "bmod-ycore-ddd"
 source = "github:y-core-engineering/bmad-ddd-module/skills"
+
+[skill.help]
+phase = "validate"
+when = "After a build or an epic, or when asked whether the code still matches the domain model"
+not_when = "Review of a diff (bmad-code-review); reviewing a finished epic (bmad-retrospective)"
+writes = "domain-model-review-<slug>.md in the review folder"
+after = ["bmad-build", "bmad-retrospective"]

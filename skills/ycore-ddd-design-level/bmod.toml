@@ -3,3 +3,10 @@ bmod = "bmod-ycore-ddd"
 source = "github:y-core-engineering/bmad-ddd-module/skills"
 
 recommended_skills = ["ycore-ddd-model-check"]
+
+[skill.help]
+phase = "plan"
+when = "After the Big Picture, to design the Aggregates, invariants and permissions of a context"
+not_when = "Finding the contexts (ycore-ddd-big-picture); implementing (bmad-build)"
+writes = "design-level-catalog.md and <bc-id>-<name>/design.md in the domain model folder"
+after = ["bmad-agent-po", "ycore-ddd-model-check"]

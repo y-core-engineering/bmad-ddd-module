@@ -7,8 +7,8 @@
 
 Modes:
   epic   --plans <folder>     every BMad build plan below the folder (Markdown files whose
-                              frontmatter has `baseline_revision`), typically an epic's folder
-                              beside its tickets.toml; the range runs from the oldest baseline
+                              frontmatter has `baseline_revision`), typically an epic folder,
+                              whose tickets/ folder holds them; the range runs from the oldest baseline
                               to --to or HEAD
   plan   --plan <file>        one build plan; its baseline to --to or HEAD
   range  --range <a>..<b>     an explicit commit range

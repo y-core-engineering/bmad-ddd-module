@@ -1,17 +1,18 @@
 flowchart LR
-    brief["bmad-product-brief<br/>or PRFAQ"] --> bp["ycore-ddd-big-picture<br/>contexts, Context Map, glossary"]
+    brief["Brief or PRFAQ<br/>Mary, bmad-agent-analyst"] --> bp["ycore-ddd-big-picture<br/>contexts, Context Map, glossary"]
     bp --> dl["ycore-ddd-design-level<br/>Aggregates, invariants, permissions"]
-    bp -. "detailed requirements" .-> prd["bmad-prd"]
-    dl -. "parts built separately" .-> arch["bmad-architecture"]
+    bp -. "detailed requirements" .-> prd["PRD<br/>John, bmad-agent-pm"]
+    dl -. "parts built separately" .-> arch["Architecture spine<br/>Winston, bmad-agent-architect"]
     prd -.-> arch
-    bp -. "user interface" .-> ux["bmad-ux<br/>DESIGN.md, EXPERIENCE.md"]
+    bp -. "user interface" .-> ux["DESIGN.md, EXPERIENCE.md<br/>Sally, bmad-agent-ux-designer"]
     prd -.-> ux
-    bp --> spec["bmad-spec"]
-    dl --> spec
-    prd --> spec
-    arch --> spec
-    ux --> spec
-    spec --> build["bmad-build<br/>(via bmad-ticket when it takes several sessions)"]
+    bp --> po["Tickets<br/>Sofia, bmad-agent-po"]
+    dl --> po
+    prd --> po
+    arch --> po
+    ux --> po
+    po --> build["bmad-build"]
+    dl -. "one bounded story" .-> build
     build --> mc["ycore-ddd-model-check<br/>code against the model"]
     mc -- "code gives way" --> build
     mc -- "model gives way" --> dl

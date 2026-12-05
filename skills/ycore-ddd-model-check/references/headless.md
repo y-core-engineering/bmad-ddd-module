@@ -4,7 +4,7 @@ No interactive user, typically an unattended build loop after an epic or `bmad-r
 
 Take mode, epic folder, plan, range and contexts from the first message. Without a mode, use `range` from the merge base with the default branch to `HEAD` and record that as an assumption. Run `scope.py` as the skill describes, with the code map when one exists; without one, never write it, and let the checker assign by judgment. A derived range end stays `HEAD` and is recorded as an assumption. A scope that cannot be determined, or an empty one, ends the run `blocked` with the reason.
 
-Hand the check to a fresh-context subagent exactly as the skill describes; without a subagent tool, run it inline and mark the report "not independent of the builder". Run `uv run {skill-root}/scripts/check_report.py --report <report path> --project-root {project-root}` and send its gaps back to the subagent once; the check of the report is never skipped. Gaps that remain go into `open_questions`.
+Hand the check to a fresh-context subagent exactly as the skill describes; without a subagent tool, run it inline and mark the report "not independent of the builder". Run `uv run "{skill-root}/scripts/check_report.py" --report <report path> --project-root "{project-root}"` and send its gaps back to the subagent once; the check of the report is never skipped. Gaps that remain go into `open_questions`.
 
 Decisions need the user: the report stays `status: draft`, and every `high` and `medium` finding is listed in `decisions_pending` for whoever reads this output.
 
