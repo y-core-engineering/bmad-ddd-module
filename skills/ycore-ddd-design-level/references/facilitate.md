@@ -92,7 +92,7 @@ Converged when no consistency or term conflict is open and the bar under Finishi
 After each merge, sort every new Hotspot before anyone is asked. Only the first kind goes to the user:
 
 - Domain: it changes an Aggregate boundary, an invariant, a permission, a defence against an abuse case, a term, or the context cut. It stays a Hotspot and goes through the checkpoint.
-- Technical detail: storage, formats, protocols, frameworks, how something is implemented. It becomes an entry under `## Open for spec` on the board, logged, and passes into `design.md` for `bmad-spec` and `bmad-architecture`; nobody is asked here.
+- Technical detail: storage, formats, protocols, frameworks, how something is implemented. It becomes an entry under `## Open for spec` on the board, logged, and passes into `design.md` for the ticket (`bmad-agent-po`) and the architecture (`bmad-agent-architect`); nobody is asked here.
 - Answerable: the catalog, the Big Picture, the memlogs, existing code or the environment already answer it. Answer it yourself, name the source, log it and record it as decided.
 
 How strictly to sort follows the `Stakes` in the Big-Picture brief: for a hobby, a domain Hotspot that changes no invariant or permission can also pass on as an open point.
@@ -117,4 +117,4 @@ After the synthesis, set the status to `checkpoint` and present every domain Hot
 
 ## Finishing
 
-Write `{bc}/design.md` in the format of the design-format reference, run `uv run {skill-root}/scripts/check_design.py --folder {domain_model_folder} --context {bc}`, fix what it lists, then set the status to `review` for the reviewer gate. Ready for review means: every Event of the context has Command, Actor and Aggregate; every Aggregate has checked invariants; every Command its permission; every Aggregate and outward edge its abuse cases with defence; every domain Hotspot has passed the checkpoint and every technical one stands under `## Open for spec`; every round has its folder; and the script reports no gaps.
+Write `{bc}/design.md` in the format of the design-format reference, run `uv run "{skill-root}/scripts/check_design.py" --folder "{domain_model_folder}" --context {bc}`, fix what it lists, then set the status to `review` for the reviewer gate. Ready for review means: every Event of the context has Command, Actor and Aggregate; every Aggregate has checked invariants; every Command its permission; every Aggregate and outward edge its abuse cases with defence; every domain Hotspot has passed the checkpoint and every technical one stands under `## Open for spec`; every round has its folder; and the script reports no gaps.

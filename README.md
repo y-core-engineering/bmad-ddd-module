@@ -3,13 +3,14 @@
 [![Version](https://img.shields.io/github/v/tag/y-core-engineering/bmad-ddd-module?include_prereleases&color=blue&label=version)](https://github.com/y-core-engineering/bmad-ddd-module/releases)
 [![Tests](https://github.com/y-core-engineering/bmad-ddd-module/actions/workflows/tests.yml/badge.svg)](https://github.com/y-core-engineering/bmad-ddd-module/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![BMad](https://img.shields.io/badge/BMad-6.13-orange)](https://github.com/bmad-code-org/BMAD-METHOD)
+[![BMad](https://img.shields.io/badge/BMad-7-orange)](https://github.com/bmad-code-org/BMAD-METHOD)
 [![Tested with Claude Code](https://img.shields.io/badge/tested%20with-Claude%20Code-d97757)](https://claude.com/claude-code)
+[![Tested with OpenCode](https://img.shields.io/badge/tested%20with-OpenCode-555555)](https://opencode.ai)
 [![Requires uv](https://img.shields.io/badge/requires-uv-de5fe9)](https://docs.astral.sh/uv/)
 
 Domain-Driven Design for the BMad Method (BMad Community Module, module code `ycore-ddd`).
 
-BMad elicits requirements thoroughly but does not model the domain: Bounded Context, Context Map, Ubiquitous Language, Event Storming and invariants appear in none of its skills. ycore-ddd adds that step. Its artifacts feed BMad's spec, and its PRD and architecture where the work needs them, and after the build it checks the code against the domain model.
+BMad elicits requirements thoroughly but does not model the domain: Bounded Context, Context Map, Ubiquitous Language, Event Storming and invariants appear in none of its skills. ycore-ddd adds that step. Its artifacts feed BMad's tickets, and its PRD and architecture where the work needs them, and after the build it checks the code against the domain model.
 
 ## What a run looks like
 
@@ -41,18 +42,13 @@ Every domain question comes to you; the agents decide nothing that changes scope
 ## Quick start
 
 ```bash
-npx skills add bmad-code-org/BMAD-METHOD -a claude-code --skill \
-  bmad bmod-core-tools bmad-advanced-elicitation bmad-brainstorming bmad-customize \
-  bmad-deep-recon bmad-forge-idea bmad-party-mode bmad-review \
-  bmod-method bmad-agent-analyst bmad-agent-architect bmad-agent-dev bmad-agent-pm \
-  bmad-agent-ux-designer bmad-architecture bmad-build bmad-build-auto bmad-code-review \
-  bmad-correct-course bmad-prd bmad-prfaq bmad-product-brief bmad-project-context \
-  bmad-qa-generate-e2e-tests bmad-retrospective bmad-spec bmad-ticket bmad-ux bmad-walkthrough
+npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skill '*'
+npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
 claude "Set up git for this project, run bmad setup, then bind the retrospective with ycore-ddd-model-check and the ux to the domain model with ycore-ddd-big-picture"
 ```
 
-The last line sets up git and BMad and binds BMad's retrospective and UX skills to the domain model, each as a team override in `_bmad/custom/`. Installation steps 3 to 5 describe the three parts one by one.
+The last line sets up git and BMad and binds BMad's retrospective and UX designer to the domain model, each as a team override in `_bmad/custom/`. Installation steps 3 to 5 describe the three parts one by one.
 
 Then ask in your own words or call a skill by name. These phrasings started their skill in every run of the [trigger evals](skills/ycore-ddd-big-picture/evals/triggers.json):
 
@@ -64,7 +60,7 @@ Then ask in your own words or call a skill by name. These phrasings started thei
 | "Find the invariants of the Shipping bounded context and the abuse cases along STRIDE" | `ycore-ddd-design-level` | the same, for one named context |
 | "Check epic 3 against the domain model" | `ycore-ddd-model-check` | a fresh-context check of the code, then your decision on every high and medium finding |
 | "Bind the model check to the retrospective" | `ycore-ddd-model-check` | `bmad-retrospective` refuses an epic while a high finding is undecided |
-| "Bind the UX to the domain model so bmad-ux uses our glossary and bounded contexts" | `ycore-ddd-big-picture` | `bmad-ux` loads the domain model and uses the glossary's terms strictly |
+| "Bind the UX to the domain model so Sally, the UX designer, uses our glossary and bounded contexts" | `ycore-ddd-big-picture` | Sally (`bmad-agent-ux-designer`) loads the domain model and uses the glossary's terms strictly |
 
 The details follow under [Installation](#installation) and [Usage](#usage).
 
@@ -82,16 +78,16 @@ The method is unchanged in substance: one question at a time, nothing guessed, e
 
 ![ycore-ddd in the BMad flow](docs/diagrams/bmad-flow.svg)
 
-In BMad, `bmad-spec` is the hub: every build reads the spec, and the planning skills exist to give it better material. ycore-ddd adds the domain model to that material. `bmad-prd`, `bmad-ux` and `bmad-architecture` are optional steps between the model and the spec, taken when the work needs them:
+In BMad 7 the ticket is the spec: `bmad-build` builds from a ticket in the ticket tree, or directly from your request when it is one bounded story. ycore-ddd adds the domain model to the material the tickets are written from. A PRD, a UX contract and an architecture spine are optional steps between the model and the tickets, taken when the work needs them:
 
 | BMad skill | Role | What it takes from ycore-ddd | When to use it |
 | --- | --- | --- | --- |
-| `bmad-prd` | requirements: users, journeys, functional and non-functional requirements | the glossary for its terms, the Context Map and the Event Storming flow for scope and journeys | requirements need real detail: many stakeholders, compliance, integrations, a product launch |
-| `bmad-ux` | how the product looks (`DESIGN.md`) and behaves (`EXPERIENCE.md`): information architecture, states, key flows, mocks | the glossary for labels and microcopy, the Event Storming flow for the key flows; it does not find the domain model on its own: bind it once (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources when it asks | the product has a user interface worth designing |
-| `bmad-architecture` | the decisions that keep separately built parts consistent: paradigm, stack, boundaries | the Context Map as the source of the major boundaries, the trust-boundary notes for security, the `design.md` files for what each part must enforce | several people, agents or sessions build parts that must fit together |
-| `bmad-spec` | the spec every build reads | everything: the idea, PRD, `DESIGN.md`, `EXPERIENCE.md` and architecture when they exist, the glossary, Context Map and `design.md` files, and the points passed on under `Open for spec` | always, before the build |
+| John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | the glossary for its terms, the Context Map and the Event Storming flow for scope and journeys | requirements need real detail: many stakeholders, compliance, integrations, a product launch |
+| Sally, `bmad-agent-ux-designer` | how the product looks (`DESIGN.md`) and behaves (`EXPERIENCE.md`): information architecture, states, key flows, mocks | the glossary for labels and microcopy, the Event Storming flow for the key flows; she does not find the domain model on her own: bind it once (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources | the product has a user interface worth designing |
+| Winston, `bmad-agent-architect` | the decisions that keep separately built parts consistent: paradigm, stack, boundaries | the Context Map as the source of the major boundaries, the trust-boundary notes for security, the `design.md` files for what each part must enforce | several people, agents or sessions build parts that must fit together |
+| Sofia, `bmad-agent-po` | the ticket tree: initiative, epics and stories, each ticket the spec at its level | everything: the idea, PRD, `DESIGN.md`, `EXPERIENCE.md` and architecture when they exist, the glossary, Context Map and `design.md` files, and the points passed on under `Open for spec` | the work is more than one bounded story |
 
-Two connections matter for the model check later. Ask `bmad-architecture` to record a table with the columns `Context` and `Path` that maps each Bounded Context to its folder or module: the model check reads it to assign the code to contexts (or keep the same table as `code-map.md` in the domain model folder). And use the glossary's terms in the spec, so the code's names can be held against the model.
+Two connections matter for the model check later. Ask Winston to record a table with the columns `Context` and `Path` in the architecture spine that maps each Bounded Context to its folder or module: the model check reads it to assign the code to contexts (or keep the same table as `code-map.md` in the domain model folder). And use the glossary's terms in the tickets, so the code's names can be held against the model.
 
 | Skill | What it produces | Typical request |
 | --- | --- | --- |
@@ -101,30 +97,25 @@ Two connections matter for the model check later. Ask `bmad-architecture` to rec
 
 ## Requirements
 
-- BMad 6.13, see [BMad version](#bmad-version) below.
+- BMad 7, see [BMad version](#bmad-version) below.
 - [uv](https://docs.astral.sh/uv/): every skill runs its own scripts and BMad's shared scripts with `uv run`, and `uv` provides Python 3.11 or later for them.
 - Git: the model check takes its scope from commits, and `bmad-build` ends with a commit.
 - An agent that can run subagents. The workshops run their expert teams and reviewers as subagents, and the model check runs its checker in a fresh one.
 
-The module is tested with Claude Code. `npx skills add` also installs it for other agents that read Agent Skills, such as OpenCode, Codex or Cursor, but none of them has been tried. Where an agent has no subagents, the skills run the roles one after another in the same context and mark the result as not independent; without a question tool, they ask in plain text.
+The module is tested with Claude Code and OpenCode. `npx skills add` also installs it for other agents that read Agent Skills, such as Codex or Cursor, but none of them has been tried. Where an agent has no subagents, the skills run the roles one after another in the same context and mark the result as not independent; without a question tool, they ask in plain text.
 
 ## Installation
 
 `npx skills add` copies skill folders and nothing else: it does not read the dependencies a module declares. Those are resolved by BMad's own `bmad setup`, so BMad comes first.
 
-1. Install BMad (version 6.13 or later) into the project: the `bmad` skill, its `core-tools` module and the `method` module with the planning, spec, build and retrospective skills that take up the domain model:
+1. Install BMad 7 into the project: the `core-tools` module with the `bmad` skill and the `method` module with the agent, ticket, build and retrospective skills that take up the domain model:
 
    ```bash
-   npx skills add bmad-code-org/BMAD-METHOD -a claude-code --skill \
-     bmad bmod-core-tools bmad-advanced-elicitation bmad-brainstorming bmad-customize \
-     bmad-deep-recon bmad-forge-idea bmad-party-mode bmad-review \
-     bmod-method bmad-agent-analyst bmad-agent-architect bmad-agent-dev bmad-agent-pm \
-     bmad-agent-ux-designer bmad-architecture bmad-build bmad-build-auto bmad-code-review \
-     bmad-correct-course bmad-prd bmad-prfaq bmad-product-brief bmad-project-context \
-     bmad-qa-generate-e2e-tests bmad-retrospective bmad-spec bmad-ticket bmad-ux bmad-walkthrough
+   npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skill '*'
+   npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
    ```
 
-   `--skill '*'` would also install BMad's own tools for building skills (`bmad-toolsmith`, `bmad-eval`), which a project does not need.
+   BMad's own installer, `npx bmad-method` (Node.js 22 or later), installs the same modules.
 
 2. Install this module:
 
@@ -132,7 +123,7 @@ The module is tested with Claude Code. `npx skills add` also installs it for oth
    npx skills add y-core-engineering/bmad-ddd-module -a claude-code
    ```
 
-   `-a claude-code` installs for Claude Code. Name your agent instead, or leave the flag out and pick agents interactively; without the agent you work with, its skills folder stays empty.
+   `-a claude-code` installs for Claude Code, `-a opencode` for OpenCode. Name your agent instead, or leave the flag out and pick agents interactively; without the agent you work with, its skills folder stays empty.
 
 3. Start your agent in the project, have it set up Git if the project has no repository yet, and call the `bmad` skill with `setup`. Git is needed because the model check takes its scope from commits and `bmad-build` ends with a commit. With Claude Code:
 
@@ -140,7 +131,7 @@ The module is tested with Claude Code. `npx skills add` also installs it for oth
    claude "Set up git for this project and run bmad setup"
    ```
 
-   It creates `_bmad/`, asks the questions of every installed module, and checks that the skills a module requires are present. For ycore-ddd it asks:
+   It creates `_bmad/`, asks the questions of every installed module, checks that the skills a module requires are present, and installs the module's memlog script in `_bmad/ycore-ddd/scripts/`. For ycore-ddd it asks:
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
@@ -155,23 +146,28 @@ The module is tested with Claude Code. `npx skills add` also installs it for oth
 
    The skill writes this as a team override through `bmad-customize`, since a module cannot ship overrides for other skills. If you skip it now, the model check offers it once after its first final report.
 
-5. Optional: bind `bmad-ux` to the domain model, so that every UX run loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. Run it at setup or later; the domain model files need not exist yet, `bmad-ux` reads whatever is there when it runs:
+5. Optional: bind Sally, the UX designer, to the domain model, so that every UX run through her loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. Run it at setup or later; the domain model files need not exist yet, she reads whatever is there when she is activated:
 
    ```bash
    claude "/ycore-ddd-big-picture bind the ux to the domain model"
    ```
 
-   This is also a team override through `bmad-customize`, written to `_bmad/custom/bmad-ux.toml` with the paths of your domain model folder; after moving that folder, bind again. If you skip it now, the Big Picture offers it once when it is done.
+   This is also a team override through `bmad-customize`, written to `_bmad/custom/bmad-agent-ux-designer.toml` with the paths of your domain model folder; after moving that folder, bind again. A document started in `bmad-facilitate` without Sally does not get the model. If you skip it now, the Big Picture offers it once when it is done.
 
 A ycore-ddd skill started without BMad says so and points here; the skills never install anything themselves. `bmad setup ycore-ddd` shows and changes the answers later.
 
 ### BMad version
 
-ycore-ddd is built and tested against BMad 6.13 (`6.13.0-next` from the BMAD-METHOD repository at the time of writing). It relies on what 6.13 introduced: modules as records with `bmod.toml`, the shared scripts in `_bmad/scripts/`, and a method that builds from `bmad-spec`, `bmad-ticket` and build plans with a `baseline_revision`. Older versions are not supported.
+ycore-ddd needs BMad 7.0.0 or later; the module record requires it, and `bmad setup` reports when the installed `bmad` is older. It relies on module records with `bmod.toml`, the shared scripts in `_bmad/scripts/`, and a method that builds from the ticket tree with build plans that carry a `baseline_revision`. BMad 6 is not supported.
 
-6.13 is not yet a release: the latest release on npm, and the one the `bmad-method` installer sets up, is 6.12.2. Install BMad from the repository as in step 1; `npx skills add bmad-code-org/BMAD-METHOD` takes the current version from its main branch. The module record requires `bmad` 6.13.0-next or later, and `bmad setup` reports when the installed `bmad` is older.
+To upgrade a project from BMad 6:
 
-A project set up with BMad 6.12 or earlier (with `epics.md` and `sprint-status.yaml`, or `_bmad/bmm/config.yaml`) needs `claude "bmad migrate method"` before the module is used; the model check finds an epic's files only through the build plans of 6.13. Keep one version per project: BMad skills of an older version installed globally next to 6.13 in the project bring their old steps back, such as an `epics.md`. `claude "bmad status"` shows which modules and versions are installed.
+1. Install BMad 7 and this module again, as in steps 1 and 2.
+2. Run `claude "bmad setup"`. It offers to delete retired skills such as `bmad-spec`, `bmad-ux` and `bmad-architecture`, and installs the memlog script that BMad 7 no longer ships.
+3. If the project has `epics.md`, `sprint-status.yaml` or an older ticket layout, run `claude "bmad migrate method"`; the model check finds an epic's files only through the build plans in the ticket tree.
+4. If you had bound `bmad-ux`, bind the UX again (step 5 above); the old `_bmad/custom/bmad-ux.toml` no longer has an effect. The retrospective binding keeps working.
+
+The domain model files and their memlogs stay as they are. Keep one version per project: BMad skills of an older version installed globally bring their old steps back. `claude "bmad status"` shows which modules and versions are installed.
 
 ### Updating
 
@@ -212,11 +208,11 @@ The state lives in the files, so a run can stop after any round and continue in 
 Run the design level event storming
 ```
 
-The first run builds a catalog of the contexts with you: which get a full team run and which a short lean note, in which order, with which constraints. Each full run then works one context through seven rounds: Commands with who may issue them, Aggregates, invariants (security-relevant ones marked `❗🔒`), Policies and Read Models, External Systems behind ACLs, abuse cases along STRIDE, synthesis. Domain Hotspots (an Aggregate boundary, an invariant, a permission, a defence) come to you; storage, formats and frameworks go on under `Open for spec`. For a hobby the catalog proposes lean notes. The result is a `design.md` per context in a fixed format that `bmad-spec`, `bmad-architecture` and the model check can read.
+The first run builds a catalog of the contexts with you: which get a full team run and which a short lean note, in which order, with which constraints. Each full run then works one context through seven rounds: Commands with who may issue them, Aggregates, invariants (security-relevant ones marked `❗🔒`), Policies and Read Models, External Systems behind ACLs, abuse cases along STRIDE, synthesis. Domain Hotspots (an Aggregate boundary, an invariant, a permission, a defence) come to you; storage, formats and frameworks go on under `Open for spec`. For a hobby the catalog proposes lean notes. The result is a `design.md` per context in a fixed format that Sofia, Winston and the model check can read.
 
 ### 3. Build with BMad
 
-`bmad-spec` turns the idea and the domain model into the spec that `bmad-build` builds from; for larger work, `bmad-prd`, `bmad-ux` and `bmad-architecture` come first and `bmad-ticket` slices the spec into tickets, as described under [Where it fits in BMad](#where-it-fits-in-bmad). Nothing in ycore-ddd changes how these skills work.
+For one bounded story, `bmad-build` builds directly from your request with the domain model named in it. For larger work, Sofia (`bmad-agent-po`) writes the initiative or epic ticket from the idea and the domain model and slices it into stories, which `bmad-build` builds one by one; a PRD, a UX contract and an architecture spine come first where the work needs them, as described under [Where it fits in BMad](#where-it-fits-in-bmad). Nothing in ycore-ddd changes how these skills work.
 
 ### 4. Model check: does the code still reflect the model?
 
@@ -224,7 +220,7 @@ The first run builds a catalog of the contexts with you: which get a full team r
 Check epic 3 against the domain model
 ```
 
-The check runs in a subagent that has seen nothing of the build, because whoever built the code reads it through the plan. It holds the code against glossary, Context Map and designs in five checks: terms, context boundaries, invariants, coupling between contexts, and domain logic in the code that the model lacks. Every finding names a place in the code and its counterpart in the model. The skill fixes nothing. Afterwards it goes through every high and medium finding with you: fix the code, update the model, or accept the deviation with a reason, which it records so later checks leave it alone. For an epic it takes the changed files from the build plans beside the epic's `tickets.toml` (from the oldest `baseline_revision` to `HEAD`); a `Context`/`Path` table in `code-map.md` or in the architecture document assigns them to contexts, and without one it offers to write `code-map.md` with you. Bound to `bmad-retrospective` (step 4 of the installation), it makes every retrospective read the report and refuse an epic with an undecided high finding.
+The check runs in a subagent that has seen nothing of the build, because whoever built the code reads it through the plan. It holds the code against glossary, Context Map and designs in five checks: terms, context boundaries, invariants, coupling between contexts, and domain logic in the code that the model lacks. Every finding names a place in the code and its counterpart in the model. The skill fixes nothing. Afterwards it goes through every high and medium finding with you: fix the code, update the model, or accept the deviation with a reason, which it records so later checks leave it alone. For an epic it takes the changed files from the build plans in the `tickets/` folder of the epic (from the oldest `baseline_revision` to `HEAD`); a `Context`/`Path` table in `code-map.md` or in the architecture document assigns them to contexts, and without one it offers to write `code-map.md` with you. Bound to `bmad-retrospective` (step 4 of the installation), it makes every retrospective read the report and refuse an epic with an undecided high finding.
 
 ![Sequence of a model check](docs/diagrams/model-check-sequence.svg)
 
@@ -234,7 +230,7 @@ The check runs in a subagent that has seen nothing of the build, because whoever
 
 ![Path of the working example](docs/diagrams/example-flow.svg)
 
-The first trial run of this example took the longer path, with a PRD, an architecture spine and epics between the domain model and the build. Its chain, with the domain model in `docs/domain`:
+The first trial run of this example was made with BMad 6.13 and took the longer path of that version, with a PRD, an architecture spine, a spec and epics between the domain model and the build. The steps below follow BMad 7; they have not had a recorded trial run yet. The chain of the first run, with the domain model in `docs/domain`:
 
 ![Chain of the first trial run](docs/diagrams/example-trial-run.svg)
 
@@ -247,13 +243,8 @@ The example needs BMad with its method skills, as in the installation, and a Git
 ```bash
 mkdir hello-world && cd hello-world && git init
 mkdir -p docs && curl -fsSL -o docs/idea.md https://raw.githubusercontent.com/y-core-engineering/bmad-ddd-module/main/examples/hello-world/idea.md
-npx skills add bmad-code-org/BMAD-METHOD -a claude-code --skill \
-  bmad bmod-core-tools bmad-advanced-elicitation bmad-brainstorming bmad-customize \
-  bmad-deep-recon bmad-forge-idea bmad-party-mode bmad-review \
-  bmod-method bmad-agent-analyst bmad-agent-architect bmad-agent-dev bmad-agent-pm \
-  bmad-agent-ux-designer bmad-architecture bmad-build bmad-build-auto bmad-code-review \
-  bmad-correct-course bmad-prd bmad-prfaq bmad-product-brief bmad-project-context \
-  bmad-qa-generate-e2e-tests bmad-retrospective bmad-spec bmad-ticket bmad-ux bmad-walkthrough
+npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skill '*'
+npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
 claude "bmad setup"
 ```
@@ -276,25 +267,17 @@ claude "/ycore-ddd-design-level"
 
 It reads the Big Picture, builds the catalog of contexts with you, and writes a `design.md` per context with Commands, invariants and their sources. The catalog proposes a full team run or a lean note per context; for this idea a lean note is a reasonable choice.
 
-### 3. Spec: what exactly to build
-
-```bash
-claude "/bmad-spec create a spec from docs/idea.md and the domain model in docs/ddd"
-```
-
-`bmad-spec` condenses the idea and the domain model into the spec that every build reads. Your Hotspot decisions become its requirements, and the points under `Open for spec`, such as the exit code on a closed pipe, are settled here. A larger product would add `bmad-prd` and `bmad-architecture` before this step; for one program built in one session the spec is enough.
-
-### 4. Build the MVP
+### 3. Build the MVP
 
 Start a fresh session for the build:
 
 ```bash
-claude "/bmad-build build the spec"
+claude "/bmad-build build the program described in docs/idea.md with the domain model in docs/ddd"
 ```
 
-`bmad-build` plans the work and asks you to approve the plan, implements it with tests, reviews it with an agent and presents a commit. It never pushes. Afterwards the program prints `hello world` when you call it from the shell.
+`bmad-build` plans the work, implements it with tests, reviews it and commits. It never pushes. Your Hotspot decisions and the points under `Open for spec`, such as the exit code on a closed pipe, are part of its input. This is one bounded story, so it needs no ticket; a larger product would let Sofia write the tickets first, with a PRD from John and an architecture spine from Winston where needed. Afterwards the program prints `hello world` when you call it from the shell.
 
-### 5. Model check: does the code match the model?
+### 4. Model check: does the code match the model?
 
 ```bash
 claude "/ycore-ddd-model-check codebase"
@@ -302,7 +285,7 @@ claude "/ycore-ddd-model-check codebase"
 
 The skill first offers to write `code-map.md`, which assigns the code to the contexts; for one program that is a single row. A checker with a fresh context then holds the code against glossary, Context Map and design and writes a report to `_bmad-output/ddd-reviews/`. Each finding names the place in the code and its counterpart in the model. You decide each high and medium finding: a code fix goes back to `bmad-build`, a model update to the Design Level, an accepted deviation into `docs/ddd/accepted-deviations.md`.
 
-### 6. Optional: extend the MVP
+### 5. Optional: extend the MVP
 
 [`examples/hello-world/extension.md`](examples/hello-world/extension.md) lets the program greet by name. The original idea kept parameters out of scope, so the change starts in the model, not in the code:
 
@@ -310,8 +293,7 @@ The skill first offers to write `code-map.md`, which assigns the code to the con
 curl -fsSL -o docs/extension.md https://raw.githubusercontent.com/y-core-engineering/bmad-ddd-module/main/examples/hello-world/extension.md
 claude "/ycore-ddd-big-picture update with docs/extension.md"
 claude "/ycore-ddd-design-level update the context the extension touches"
-claude "/bmad-spec update the spec with docs/extension.md and the domain model in docs/ddd"
-claude "/bmad-build build the spec change"
+claude "/bmad-build build the change in docs/extension.md with the domain model in docs/ddd"
 claude "/ycore-ddd-model-check codebase"
 ```
 
@@ -329,7 +311,7 @@ Like BMad's own planning skills, the two workshops know three intents:
 | update | one revision round on a part you name, then checkpoint and review again |
 | validate | reviewer agents critique the existing artifacts and write a report; nothing is changed |
 
-They offer two working modes. The Coaching path runs the full interview and pauses after every round to put that round's Hotspots to you. The Fast path drafts the brief or catalog with `[ASSUMPTION]` tags and then runs the rounds, the draft artifacts and the reviewer agents without a halt, up to one final acceptance (in the Design Level one per context) in which you decide every assumption and every Hotspot at once. The Fast path skips pauses, never a decision. Both modes start by asking what is at stake (a hobby, an internal tool or a product launch) and scale their depth to it, read the project and the environment before asking, and put only domain questions to you: technical details the agents raise go on to `bmad-spec` and `bmad-architecture` under `Open for spec`. With Claude Code, Hotspots come as questions with selectable options. Headless, for example in an unattended build loop, the workshops run up to the first point that needs you and stop there; the model check runs completely and returns its result as JSON.
+They offer two working modes. The Coaching path runs the full interview and pauses after every round to put that round's Hotspots to you. The Fast path drafts the brief or catalog with `[ASSUMPTION]` tags and then runs the rounds, the draft artifacts and the reviewer agents without a halt, up to one final acceptance (in the Design Level one per context) in which you decide every assumption and every Hotspot at once. The Fast path skips pauses, never a decision. Both modes start by asking what is at stake (a hobby, an internal tool or a product launch) and scale their depth to it, read the project and the environment before asking, and put only domain questions to you: technical details the agents raise go on to the tickets and the architecture under `Open for spec`. With Claude Code, Hotspots come as questions with selectable options. Headless, for example in an unattended build loop, the workshops run up to the first point that needs you and stop there; the model check runs completely and returns its result as JSON.
 
 Decisions are kept in memlogs in the domain model folder. Each skill can be customized through `bmad-customize`, for example with additional reviewer lenses (`workflow.finalize_reviewers`) or a closing step (`workflow.on_complete`).
 
@@ -376,10 +358,11 @@ _bmad-output/ddd-reviews/          review_folder
 
 ## Development
 
-Skills live in `skills/`, one folder each, with the module record in `skills/bmod-ycore-ddd/`. BMad (6.13 or later) with Toolsmith and bmad-eval is installed locally for building and is not part of the repository (`.claude/`, `_bmad/`). To set it up on a new machine:
+Skills live in `skills/`, one folder each, with the module record in `skills/bmod-ycore-ddd/`. BMad 7 with Toolsmith and bmad-eval is installed locally for building and is not part of the repository (`.claude/`, `_bmad/`). To set it up on a new machine:
 
 ```bash
-npx skills add bmad-code-org/BMAD-METHOD --skill bmad --skill bmod-core-tools --skill bmad-toolsmith --skill bmod-toolsmith --skill bmad-eval -a claude-code -y
+npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill bmad --skill bmod-core-tools -a claude-code -y
+npx skills add bmad-code-org/BMAD-METHOD/skills/toolsmith --skill '*' -a claude-code -y
 ```
 
 Then ask the `bmad` skill for `setup`. The scripts in each skill have tests: `uv run python -m unittest discover -s scripts/tests` inside the skill folder.

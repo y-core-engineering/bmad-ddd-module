@@ -65,4 +65,4 @@ Show the catalog in at most 25 lines and write it on approval; show only changed
 - `## Working mode`: `coaching` or `fast`.
 - `## Rounds`: the maximum per run.
 
-Done when the catalog is written and its approval logged, `uv run {skill-root}/scripts/check_design.py --folder {domain_model_folder} --status` reports no `catalog_problems` and no `catalog_stale`, every constraint has a source, every Aggregate candidate is marked as candidate, and every open point is a Hotspot at its context. Then offer the first run, or the lean notes, in this session or a fresh one.
+Done when the catalog is written and its approval logged, `uv run "{skill-root}/scripts/check_design.py" --folder "{domain_model_folder}" --status` reports no `catalog_problems` and no `catalog_stale`, every constraint has a source, every Aggregate candidate is marked as candidate, and every open point is a Hotspot at its context. Then offer the first run, or the lean notes, in this session or a fresh one.

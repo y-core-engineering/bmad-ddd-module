@@ -66,6 +66,15 @@ class ScopeTest(unittest.TestCase):
         statuses = {f["path"]: f["status"] for f in out["files"]}
         self.assertEqual(statuses["src/billing/invoice.py"], "A")
 
+    def test_epic_folder_of_the_ticket_tree(self):
+        (self.plans / "tickets").mkdir()
+        self.plan("tickets/story-a-plan.md", self.base)
+        (self.plans / "epic-1.md").write_text("---\ntitle: 'epic'\n---\n")
+        code, out, _ = self.run_scope("epic", "--plans", str(self.plans))
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out["plans"]), 1)
+        self.assertEqual(out["range"]["from"], self.base)
+
     def test_plan_without_baseline_is_noted(self):
         self.plan("plan-a.md", self.base)
         self.plan("plan-b.md", "")

@@ -90,7 +90,7 @@ A revision round works the same way on the part the user named, in the next `rou
 After each merge, sort every new Hotspot before anyone is asked. Only the first kind goes to the user:
 
 - Domain: it changes the scope, a context boundary, a term, an invariant or a protection need. It stays a Hotspot and goes through the checkpoint.
-- Technical detail: formats, codes, signals, platform behaviour, how something is implemented. It becomes an entry under `## Open for spec` on the board, logged, and passes to the final artifacts for `bmad-spec` and `bmad-architecture`; nobody is asked here.
+- Technical detail: formats, codes, signals, platform behaviour, how something is implemented. It becomes an entry under `## Open for spec` on the board, logged, and passes to the final artifacts for the ticket (`bmad-agent-po`) and the architecture (`bmad-agent-architect`); nobody is asked here.
 - Answerable: the idea, the brief, the memlog or the environment already answers it. Answer it yourself, name the source, log it and record it as decided.
 
 How strictly to sort follows the brief's `Stakes`: for a hobby, a domain Hotspot that changes nothing in the context cut can also pass on as an open point.
@@ -137,4 +137,4 @@ Write into `{domain_model_folder}`. `ycore-ddd-model-check` reads the Contexts a
 
 ## Done
 
-Run `uv run {skill-root}/scripts/check_artifacts.py --folder {domain_model_folder}`, `{skill-root}` being the folder above this file's `references/`, and fix what it lists; then set the status to `review` for the reviewer gate. Ready for review means: the timeline covers the scope with the happy path and the essential edge cases; every context boundary has a reason; every context has its most sensitive data type and protection need and every edge its trust-boundary note; subdomains are classified with Generic marked as a buy candidate; every domain Hotspot has passed the checkpoint and every technical one stands under `## Open for spec`; every round has its folder with one file per participant called; and the script reports no gaps.
+Run `uv run "{skill-root}/scripts/check_artifacts.py" --folder "{domain_model_folder}"`, `{skill-root}` being the folder above this file's `references/`, and fix what it lists; then set the status to `review` for the reviewer gate. Ready for review means: the timeline covers the scope with the happy path and the essential edge cases; every context boundary has a reason; every context has its most sensitive data type and protection need and every edge its trust-boundary note; subdomains are classified with Generic marked as a buy candidate; every domain Hotspot has passed the checkpoint and every technical one stands under `## Open for spec`; every round has its folder with one file per participant called; and the script reports no gaps.

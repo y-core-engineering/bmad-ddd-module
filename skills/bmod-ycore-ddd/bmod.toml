@@ -2,12 +2,13 @@
 
 [bmod]
 code = "ycore-ddd"
-version = "0.1.0-alpha.4"
+version = "0.2.0-beta.1"
 update_source = "github:y-core-engineering/bmad-ddd-module/skills"
 skills = ["ycore-ddd-big-picture", "ycore-ddd-design-level", "ycore-ddd-model-check"]
-required_skills = [{ skill = "bmad", version = "6.13.0-next", source = "github:bmad-code-org/BMAD-METHOD/skills" }]
+required_skills = [{ skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+scripts = ["scripts/memlog.py"]
 pre_install_message = ""
-post_install_message = "Start the domain model from an idea, a product brief or a PRFAQ: claude \"/ycore-ddd-big-picture docs/idea.md\". To make bmad-retrospective use the domain model check, run once: claude \"/ycore-ddd-model-check bind the retrospective\" (needs bmad-retrospective and bmad-customize). To make bmad-ux follow the domain model, run once: claude \"/ycore-ddd-big-picture bind the ux to the domain model\"."
+post_install_message = "Start the domain model from an idea, a product brief or a PRFAQ: claude \"/ycore-ddd-big-picture docs/idea.md\". To make bmad-retrospective use the domain model check, run once: claude \"/ycore-ddd-model-check bind the retrospective\" (needs bmad-retrospective and bmad-customize). To make the UX designer (bmad-agent-ux-designer) follow the domain model, run once: claude \"/ycore-ddd-big-picture bind the ux to the domain model\"."
 
 # Asked by `bmad setup` in this order. Members read each answer as modules.ycore-ddd.<key>.
 # `scope = "user"` makes an answer personal and uncommitted; leave it out for a team answer.
