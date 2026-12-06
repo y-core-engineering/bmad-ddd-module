@@ -17,7 +17,7 @@ The scripts live in `skills/bmod-ycore-ddd/scripts/` and are installed by `bmad 
 | Command | What it does |
 |---|---|
 | `uv run validate.py --folder <model>` | Schema check and cross-reference check, JSON result, exit 0, 1 or 2 |
-| `uv run validate.py --folder <model> --status` | Design-Level run state per catalog context, next target, Big-Picture elements no design refines yet |
+| `uv run validate.py --folder <model> --status` | Design-Level run state per catalog context, next target, Big-Picture elements no design refines yet (`big_picture_not_yet_refined`), open `big_picture_gaps` of designs (`big_picture_revision_needed`) |
 | `uv run validate.py --folder <model> --root <project>` | The same, and `{doc: …}` sources must exist under the project root |
 | `uv run render.py markdown <model>` | Writes the Markdown views and the `.mmd` sources of their images |
 | `uv run render.py markdown <model> --check` | Reports drift of a generated file and missing images |
@@ -118,11 +118,9 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor |
-| `big_picture_gaps[]` (design) | `{id, gap, refs, status, resolution}`: what the design found missing or wrong in the Big Picture; `id` is `BC##-U##`, `refs` are Big-Picture IDs that must exist, `status` is `open` or `resolved` (resolved needs a `resolution`). An open gap keeps the context from being done; `--status` lists it under `big_picture_revision_needed` |
-| `open_for_spec[]` | `{id, note}`; the optional `id` (`S##`) makes a technical point citable |
 | `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; optionally `policy`, `external` (drawn from the Command), `read_model` |
-| `hotspots[]` | `{id, question, status, decision, deferred}` |
-| `open_for_spec[]` | `{note}`: technical detail the rounds raised but did not decide |
+| `hotspots[]` | `{id, question, status, decision, assumption, blocks, deferred}` |
+| `open_for_spec[]` | `{id, note}`: technical detail the rounds raised but did not decide; the optional `id` (`S##`) makes a point citable |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |
 
 A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, optionally the `assumption` work continues under and `blocks`, the IDs it holds up; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design's Hotspot has the same four statuses, and `open` needs no decision. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
@@ -195,6 +193,7 @@ The sources describe the element shapes and the textual syntax, but not the draw
 | `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`; `stride` is a set of S, T, R, I, D, E |
 | `hotspots[]` | like the Big-Picture Hotspot, plus `from` |
 | `open_for_spec[]` | `{note, board_ref}` |
+| `big_picture_gaps[]` | `{id, gap, refs, status, resolution}`: what the design found missing or wrong in the Big Picture; `id` is `BC##-U##`, `refs` are Big-Picture IDs that must exist, `status` is `open` or `resolved` (resolved needs a `resolution`). An open gap keeps the context from being done; `--status` lists it under `big_picture_revision_needed` |
 | `implementation_order[]` | Aggregate IDs in build order |
 
 ### Fields that need a word

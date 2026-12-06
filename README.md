@@ -97,6 +97,10 @@ Two connections matter for the model check later. Ask Winston to record a table 
 
 The model files are YAML, validated against a schema, and the Markdown views and the SVG diagrams are generated from them: nobody writes them by hand, so the same model always gives the same pictures. The fields, IDs, rules and the notation of every diagram are described in [docs/notation.md](docs/notation.md).
 
+## Status
+
+Beta. Version 0.3.0 changed the format: the domain model is YAML, and Markdown and diagrams are generated from it, so models written by 0.2 are not converted; run the Big Picture again. Known limits: no migration script, no export to Context Mapper's CML, no dedicated notation for failure Events, and only Events carry their Bounded Context (Commands and Policies get theirs through the design). The decision behind the format is `docs/adr/ADR-0001-domain-model-format.md`, the notation is `docs/notation.md`.
+
 ## Requirements
 
 - BMad 7, see [BMad version](#bmad-version) below.
@@ -198,7 +202,7 @@ Run a big picture event storming for docs/product-brief.md
 
 The skill first asks what is at stake (a hobby, an internal tool or a product launch) and scales its depth to the answer. It reads what the project and the environment already tell, then interviews you about the rest, one question at a time, and writes `workshop-brief.md` once you approve it: scope from start to end event, the Domain Expert perspectives, external systems, open points. A team of agents then works through six rounds: Events, timeline, Hotspots, Commands and Policies, Bounded Contexts with Context Map, glossary.
 
-After each round the facilitator sorts the new Hotspots. Domain questions (scope, a context boundary, a term, a protection need) come to you; technical details such as formats or exit codes go on to the spec under `Open for spec`; what the sources already answer, it answers itself. You decide a domain Hotspot, declare it moot, or defer it with an assumption, an owner and a target step. Each question explains itself: what it is about, who raised it and what follows from each answer, with stickies named by their label and the ID only in brackets. Reviewer agents with a fresh context check boundaries, sources and usability before the handover.
+After each round the facilitator sorts the new Hotspots. Domain questions (scope, a context boundary, a term, a protection need) come to you; technical details such as formats or exit codes go on to the spec under `Open for spec`; what the sources already answer, it answers itself. You decide a domain Hotspot, declare it moot, or defer it with an assumption, an owner and a target step. A Hotspot that is still unsettled, as in a headless run, stands in `event-storming.yaml` with `status: open`, the assumption work continues under and the elements it blocks; `validate.py` reports an open Hotspot once the board says `done`. Each question explains itself: what it is about, who raised it and what follows from each answer, with stickies named by their label and the ID only in brackets. Reviewer agents with a fresh context check boundaries, sources and usability before the handover.
 
 ![States of a Big Picture run](docs/diagrams/big-picture-states.svg)
 
@@ -213,6 +217,10 @@ Run the design level event storming
 ```
 
 The first run builds a catalog of the contexts with you: which get a full team run and which a short lean note, in which order, with which constraints. Each full run then works one context through seven rounds: Commands with who may issue them, Aggregates, invariants (security-relevant ones marked `❗🔒`), Policies and Read Models, External Systems behind ACLs, abuse cases along STRIDE, synthesis. Domain Hotspots (an Aggregate boundary, an invariant, a permission, a defence) come to you; storage, formats and frameworks go on under `Open for spec`. For a hobby the catalog proposes lean notes. The result is a `design.yaml` per context, validated against a schema, with a generated `design.md` and diagrams that Sofia, Winston and the model check can read.
+
+A design can find that the Big Picture itself is wrong or incomplete: an Event that is missing, a Context Map edge that does not carry what a Policy needs, a term or a boundary. It does not work around that. It records the gap in `big_picture_gaps` of its `design.yaml` (`BC##-U##`, the Big-Picture IDs it concerns, `status: open`). While a gap is open the context does not count as done, and `validate.py --status` lists it under `big_picture_revision_needed`. The Big Picture is then revised through its update intent with exactly those points as input, the gap is set to `resolved` with its resolution, and the design gets a revision round on what changed.
+
+![Feedback from a design to the Big Picture](docs/diagrams/design-feedback.svg)
 
 ### 3. Build with BMad
 
@@ -352,7 +360,7 @@ docs/ddd/                          domain_model_folder
 ├── design-level.memlog.md         Design Level: catalog decisions
 ├── bc01-ordering/
 │   ├── board.md, rounds/, design.memlog.md
-│   ├── design.yaml                Design Level: the tactical design
+│   ├── design.yaml                Design Level: the tactical design and its gaps in the Big Picture
 │   └── design.md, diagrams/       generated from design.yaml
 ├── code-map.md                    Model check: which path belongs to which context
 ├── accepted-deviations.md         Model check: deviations you accepted, with reason
