@@ -67,7 +67,7 @@ The skill then reads what the project and the machine already answer (the README
 | You are asked | continuously | once, at a single final acceptance |
 | Use it when | the domain is unclear to you, many stakeholders | you know the domain and want to review once |
 
-The brief records the mode, and it can be chosen at the start.
+You choose the mode at the start, and the brief records it.
 
 ### Answer the interview
 

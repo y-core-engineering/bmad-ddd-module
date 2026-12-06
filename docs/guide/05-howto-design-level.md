@@ -113,7 +113,7 @@ big_picture_gaps:
      refs: [K-01, E02], status: open}
 ```
 
-While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. The skill then has the Big Picture updated on exactly these points, and afterwards this design and every other design that refers to a changed Big-Picture ID get a revision round. The loop through the Big Picture, with the `--status` output and the diagram, is on [page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture).
+While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. The skill then runs the Big Picture's update intent on exactly the open gaps, and afterwards this design and every other design that refers to a changed Big-Picture ID get a revision round. The loop through the Big Picture, with the `--status` output and the diagram, is on [page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture).
 
 ## 8. Done
 

@@ -35,7 +35,7 @@ The Design-Level skill runs the Big Picture's update intent with exactly those p
 
 ### What is not automatic
 
-After a Big-Picture change the scripts do not mark other designs stale: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. The Design-Level skill's text asks for a revision round on every design that refers to a changed ID; run `validate.py --folder docs/ddd` after every Big-Picture change and read what it lists.
+After a Big-Picture change the scripts do not mark other designs stale: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. The Design-Level skill runs a revision round on every design that refers to a changed ID; run `validate.py --folder docs/ddd` after every Big-Picture change and read what it lists.
 
 ### Renaming
 
