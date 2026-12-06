@@ -29,5 +29,5 @@ on_complete = ""
 finalize_reviewers = [
   "Boundaries: for every Bounded Context, check that its boundary rests on a change of language or responsibility named on the board; name contexts that should be split or merged and edges whose direction or pattern contradicts the timeline.",
   "Traceability: for every context, term, edge and protection need, find its source in the idea, the workshop brief, the memlog or a round file; flag statements without a source and hypotheses presented as decisions.",
-  "Consumer: read the three artifacts as the Design-Level and the PRD would; flag what they could not act on: an edge without trust-boundary note, a context without protection need, a deferred Hotspot without assumption, owner and target step, a glossary term used two ways without conflict note.",
+  "Consumer: read the three YAML files (and their generated Markdown) as the Design-Level and the PRD would; flag what they could not act on: an edge without trust-boundary note, a context without protection need, a deferred Hotspot without assumption, owner and target step, a glossary term used two ways without conflict note.",
 ]
