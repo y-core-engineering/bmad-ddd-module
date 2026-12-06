@@ -39,6 +39,7 @@ from pathlib import Path
 
 import yaml
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import best_match
 
 REQUIRED = ["context-map.yaml", "glossary.yaml", "event-storming.yaml"]
 FOLDER = re.compile(r"^bc\d+-[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -492,8 +493,13 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
             continue
         errors = sorted(validator.iter_errors(data), key=lambda e: list(map(str, e.absolute_path)))
         for e in errors:
-            result["schema_errors"].append({"file": name, "path": "/".join(map(str, e.absolute_path)),
-                                            "message": e.message[:200]})
+            # oneOf by kind hides the real cause; report the deepest best match with its own path
+            # (only the branch of the file's own kind matters: the others fail on `kind`)
+            other = {c.schema_path[0] for c in e.context if list(c.absolute_path) == ["kind"]}
+            own = [c for c in e.context if c.schema_path[0] not in other]
+            best = (best_match(own) if own else None) or e
+            result["schema_errors"].append({"file": name, "path": "/".join(map(str, best.absolute_path)),
+                                            "message": best.message[:200]})
         if not errors and name != "design-level-catalog.draft.yaml":
             models[name] = data
 
@@ -528,6 +534,11 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
                  if n.endswith("/design.yaml")}
         check_across_designs(models["context-map.yaml"], es, by_bc,
                              lambda name, text: result["cross_refs"].append({"file": name, "problem": text}))
+        open_hotspots = sorted(h["id"] for h in (es or {}).get("hotspots", []) if h["status"] == "open")
+        if open_hotspots and board_status(folder / "board.md") == "done":
+            reporter("event-storming.yaml")(
+                f"open Hotspots {', '.join(open_hotspots)} at board status done: "
+                "decide, set them moot or deferred with the user's word, or return to the checkpoint")
         if "design-level-catalog.yaml" in models:
             report = reporter("design-level-catalog.yaml")
 

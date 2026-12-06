@@ -474,6 +474,23 @@ class ValidateTest(unittest.TestCase):
         self.assert_problem("lies on the trust boundary of K-02 but its design has no abuse case",
                             lambda: self.edit("bc02-billing/design.yaml", lambda d: d.pop("abuse_cases")))
 
+    def test_an_open_hotspot_is_fine_at_the_checkpoint_but_not_at_done(self):
+        def reopen(d):
+            d["hotspots"].append({"id": "H09", "question": "Which subdomain type?", "status": "open"})
+        self.edit("event-storming.yaml", reopen)
+        (self.folder / "board.md").write_text("Status: checkpoint | waiting\n", encoding="utf-8")
+        self.assertEqual(self.run_validate()[0], 0)
+        (self.folder / "board.md").write_text("Status: done | accepted\n", encoding="utf-8")
+        code, out = self.run_validate()
+        self.assertEqual(code, 1, out)
+        self.assertTrue(any("open Hotspots H09" in p for p in self.problems(out)), out)
+
+    def test_a_schema_error_names_the_failing_key(self):
+        self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("hotspots/0/status", [e["path"] for e in out["schema_errors"]], out)
+
 
 if __name__ == "__main__":
     unittest.main()

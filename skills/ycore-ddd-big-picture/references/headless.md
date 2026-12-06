@@ -4,7 +4,7 @@ No interactive user: ask nothing and invent nothing. An Event Storming needs the
 
 Drive the run from the first message: `intent` (create, update, validate), the idea or product brief, and for update the part to revise. Infer what is absent from the inputs and the model folder.
 
-- Create: build the profile and write the brief as the Fast path of the preparation reference does, every inference tagged `[ASSUMPTION]` and entered as a preliminary Hotspot, every gap that blocks a round as a Hotspot marked "blocks round N". Log each assumption. Then run the rounds, the draft artifacts and the reviewer gate as the Fast path of the facilitation reference describes, and stop where the final acceptance begins: set `Status: checkpoint | waiting for the user`, and return the open Hotspots.
+- Create: build the profile and write the brief as the Fast path of the preparation reference does, the brief's first line `Status: unapproved (headless)` (routing must not count it as approved; the user's approval at the final acceptance removes the line), every inference tagged `[ASSUMPTION]` and entered as a preliminary Hotspot, every gap that blocks a round as a Hotspot marked "blocks round N". Log each assumption. Then run the rounds, the draft artifacts and the reviewer gate as the Fast path of the facilitation reference describes, and stop where the final acceptance begins: set `Status: checkpoint | waiting for the user`, and return the open Hotspots.
 - Update: run the revision round the same way and stop at the checkpoint.
 - Validate: run the reviewer gate loaded with this file in its report mode; it needs no user.
 

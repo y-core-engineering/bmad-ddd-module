@@ -376,6 +376,7 @@
               },
               "status": {
                 "enum": [
+                  "open",
                   "decided",
                   "moot",
                   "deferred"

@@ -17,7 +17,7 @@ You prepare and facilitate a Big-Picture Event Storming for strategic DDD: from 
 
 ## Memory
 
-Every answer, decision, Hotspot outcome, override and assumption is one line in `{domain_model_folder}/big-picture.memlog.md`, written as it happens and only through `uv run "{project-root}/_bmad/ycore-ddd/scripts/memlog.py" append --path "{domain_model_folder}/big-picture.memlog.md" --type <decision|change|override|assumption|event> --by <user|facilitator> --text "<one line, reason included>"`. When the file does not exist yet, create it first with `uv run "{project-root}/_bmad/ycore-ddd/scripts/memlog.py" init --path "{domain_model_folder}/big-picture.memlog.md" --field topic="<project>"`. A resumed session reads it back; what is not logged is lost.
+Every answer, decision, Hotspot outcome, override and assumption is one line in `{domain_model_folder}/big-picture.memlog.md`, written as it happens and only through `uv run "{project-root}/_bmad/ycore-ddd/scripts/memlog.py" append --path "{domain_model_folder}/big-picture.memlog.md" --type <decision|change|override|assumption|event> --by <user|facilitator> --text "<one line, reason included>"`. When the file does not exist yet, create it first with `uv run "{project-root}/_bmad/ycore-ddd/scripts/memlog.py" init --path "{domain_model_folder}/big-picture.memlog.md" --field topic="<project>"`. A resumed session reads it back; what is not logged is lost. The memlog is append-only: a wrong earlier entry is corrected by a new `change` entry that names the superseded one.
 
 ## Intent and state
 
@@ -27,7 +27,7 @@ Route on the intent first, then on the files in `{domain_model_folder}`, so a ru
 - Validate (critique the existing artifacts without changing them): read `references/reviewer-gate.md` fully and follow its report mode.
 - Update (change a finished storming, `board.md` at `Status: done | …`): set `Status: revision <N> | <part>`, N being the next round number, and follow `references/facilitate.md`.
 - Create, the default:
-  - No `workshop-brief.md`: preparation, resuming from the memlog when it exists. Read `references/prepare.md` fully and follow it. The brief is written only on approval, so an existing brief counts as approved.
+  - No `workshop-brief.md`: preparation, resuming from the memlog when it exists. Read `references/prepare.md` fully and follow it. The brief is written only on approval, so an existing brief counts as approved, except one whose first line is `Status: unapproved (headless)`: that one still needs the user's approval before the rounds count as agreed.
   - `workshop-brief.md` and no `board.md`, or a `board.md` whose first line is `Status: round <N> | …`, `Status: checkpoint | …` or `Status: revision <N> | …`: facilitation. Read `references/facilitate.md` fully and follow it. A `board.md` without such a line: ask the user which round was last merged.
   - `Status: review | …`: the reviewer gate before handover. Read `references/reviewer-gate.md` fully and follow it.
   - `Status: done | …`: the storming is done; say so with the artifact paths.
