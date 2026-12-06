@@ -187,6 +187,7 @@ class ValidateTest(unittest.TestCase):
         self.assert_problem("cites source H77", lambda: self.edit("bc01-ordering/design.yaml", change))
 
     def test_source_document_is_checked_under_root(self):
+        (self.folder / "idea.md").unlink()
         p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--root", str(self.folder)],
                            capture_output=True, text=True)
         out = json.loads(p.stdout)
