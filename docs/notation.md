@@ -21,7 +21,7 @@ The scripts live in `skills/bmod-ycore-ddd/scripts/` and are installed by `bmad 
 | `uv run validate.py --folder <model> --root <project>` | The same, and `{doc: …}` sources must exist under the project root |
 | `uv run render.py markdown <model>` | Writes the Markdown views and the `.mmd` sources of their images |
 | `uv run render.py markdown <model> --check` | Reports drift of a generated file and missing images |
-| `mermaid-render.sh <model>/diagrams …` | Renders the `.mmd` sources to SVG (the script is `tools/mermaid-render.sh` of the ddd-agents repository; it uses a local Chrome and a pinned Mermaid CLI) |
+| `mermaid-render.sh <model>/diagrams …` | Renders the `.mmd` sources to SVG (installed by `bmad setup ycore-ddd` with the other scripts; it uses a local Chrome and a pinned Mermaid CLI through `npx`) |
 | `uv run render.py context-map\|design\|event-flow\|goals\|language <yaml>` | One diagram as Mermaid text on stdout |
 | `uv run render.py grl <event-storming.yaml>` | The goal model in the textual syntax of the GRL ontology page |
 

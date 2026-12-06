@@ -97,6 +97,10 @@ Two connections matter for the model check later. Ask Winston to record a table 
 
 The model files are YAML, validated against a schema, and the Markdown views and the SVG diagrams are generated from them: nobody writes them by hand, so the same model always gives the same pictures. The fields, IDs, rules and the notation of every diagram are described in [docs/notation.md](docs/notation.md).
 
+## Documentation
+
+The [guide](docs/guide/README.md) explains the module step by step on one running example: [concepts](docs/guide/01-concepts.md), [setup](docs/guide/02-install.md), a [tour of the finished example model](docs/guide/03-running-example.md), how-tos for the [Big Picture](docs/guide/04-howto-big-picture.md), the [Design Level](docs/guide/05-howto-design-level.md), [building and checking](docs/guide/06-howto-build-and-check.md), and [maintenance, CI and troubleshooting](docs/guide/07-maintain-and-troubleshoot.md). The [notation reference](docs/notation.md) lists every file, field and validator rule.
+
 ## Status
 
 Beta. Version 0.3.0 changed the format: the domain model is YAML, and Markdown and diagrams are generated from it, so models written by 0.2 are not converted; run the Big Picture again. Known limits: no migration script, no export to Context Mapper's CML, no dedicated notation for failure Events, and only Events carry their Bounded Context (Commands and Policies get theirs through the design). The decision behind the format is `docs/adr/ADR-0001-domain-model-format.md`, the notation is `docs/notation.md`.
