@@ -1,6 +1,6 @@
 # ADR-0001: A structured source format for the domain model, diagrams rendered by script
 
-Status: proposed
+Status: accepted
 Date: 2026-12-06
 
 ## Context
@@ -56,16 +56,17 @@ Findings of the consumer check runs that the method now covers:
 - Positive: the format is the stable interface for the model check, CML export and later tools.
 - Negative: all three skills, both checkers, the model check and the README change. YAML needs quoting care (`may: {rule: "Authenticated, own cart"}`), which the example already hit. Human reading goes through the rendered Markdown.
 - Negative: new dependencies. Schema validation in the skills needs a JSON Schema library (`jsonschema`) and a YAML parser (`pyyaml`) in the `uv run` script headers. REQUIRES APPROVAL.
-- Open: the exact Markdown view layout, the IDs inside `design.yaml` (kept as in `design-format.md`), a migration script for existing models, and the version field policy.
+- Open (known limits of 0.3.0-beta.1, found in a headless trial run of the Big Picture on `examples/hello-world`): a timeline row needs an Actor and a Command, so Events without a Command and Commands done by the system are attributed to a person; `conflicts` in the glossary names other contexts only, so a term used two ways inside one context has no field; `protection_need` is required text, so an unknown need is written as free text that points to its Hotspot; `validate.py` cannot see Hotspots that exist only on `board.md`; rounds for a trivial idea (one Actor, one context) have no rule for which participants may be skipped. A migration script for existing models stays out (breaking change).
 
 ## Migration
 
-Done on the branch `feat/yaml-domain-model`, in this order:
+Done in release 0.3.0-beta.1 (branch `feat/yaml-domain-model`), in this order:
 
 1. Toolkit into the module (`skills/bmod-ycore-ddd/scripts/`: `schema.json`, `validate.py`, `render.py`, `mermaid-render.sh`, listed in `bmod.toml`); CI installs `pyyaml` and `jsonschema`.
 2. Big Picture writes `context-map.yaml`, `glossary.yaml`, `event-storming.yaml`; `check_artifacts.py` removed.
 3. Design-Level writes `design-level-catalog.yaml` and `design.yaml`; routing through `validate.py --status` and `--context`; `check_design.py` removed.
 4. Model check names the YAML files as its yardstick; its scripts and the code map (`code-map.md`) are unchanged.
 5. README, module help and evals follow.
+6. Trial run: a headless Big Picture on the hello-world idea produced a valid model and its images; the findings that blocked a clean result (open Hotspots in the YAML, unreadable schema errors, an unapproved headless brief) are fixed, the rest is listed under Open.
 
 Existing Markdown models are not converted (breaking change of the beta; run the Big Picture again). Not done: the optional export to CML.
