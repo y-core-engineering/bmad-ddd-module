@@ -4,7 +4,7 @@ The outcome is `{domain_model_folder}/design-level-catalog.yaml`, approved by th
 
 ## Input
 
-A `design-level-catalog.draft.yaml` from a headless run is a proposal (the validator checks it against the schema and reports `catalog_draft`): show it, settle every `[ASSUMPTION]` with the user or keep it as a Hotspot, and on approval rename it to `design-level-catalog.yaml` and render.
+A `design-level-catalog.draft.yaml` from a headless run is a proposal (the validator checks it against the schema and reports `catalog_draft`): show it, settle every `[ASSUMPTION]` with the user or keep it as a Hotspot (the catalog has no field for assumptions: a draft marks each with a YAML comment and the memlog, and Big-Picture Hotspots stay the only `hotspots` entries), and on approval rename it to `design-level-catalog.yaml` and render.
 
 A memlog with entries is the state of an interrupted catalog: rebuild catalog and clarification list from it and continue with the first open point.
 
@@ -43,6 +43,8 @@ The folder is the ID and the name in lower-case ASCII: umlauts and ß transliter
 Propose a depth per context: `full` for Core and MVP-relevant contexts, a team run; `lean` for Generic, simple Supporting or postponed contexts, a short design note without a team. Propose an order of the full runs by risk: open Hotspots, compliance constraints, external dependencies, upstream position in the Context Map. Both are proposals for the interview, not decisions.
 
 Look before you ask. The brief's `Stakes` (hobby, internal or launch) set the depth here too; ask for them only when the Big Picture has none. What the Big Picture, the memlogs, existing code or the environment already answer is not a question: log it as `evidenced` with its source. For a hobby, propose `lean` for every context unless the user wants a team run.
+
+The order of the catalog (by risk) decides the run; `deepen_next` of `event-storming.yaml` is a suggestion from the Big Picture, and a differing order is logged as a `decision`.
 
 From the gaps that remain, build a clarification list, each entry with what depends on it and a priority: A, no meaningful run without it (context boundaries, depth and order, blocking Hotspots); B, clearly better runs (constraints, roles); C, only if time remains. Before the interview, show at most 15 lines: the judgement of the input, contexts with proposed depth, proposed order, open points per priority. Then offer the working mode. The Coaching path, the default: the interview below, a pause after every round, and each context's checkpoint before its design. The Fast path: you batch the remaining A and B points into one or two consolidated questions and draft the catalog with `[ASSUMPTION]` tags; after the catalog's approval each context runs without a halt up to its own final acceptance, and the next context starts without asking. Each `[ASSUMPTION]` also becomes a Hotspot of its context, so that context's final acceptance puts it to the user; the Fast path skips pauses, never a decision. Log the choice.
 

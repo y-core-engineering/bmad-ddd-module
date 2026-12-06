@@ -347,7 +347,7 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
     for h in model.get("hotspots", []):
         if "from" in h and h["from"] not in bp["hotspots"]:
             problem(f"{h['id']} is from {h['from']}, not a Hotspot of event-storming.yaml")
-        if h["status"] != "deferred" and not h.get("decision"):
+        if h["status"] not in ("deferred", "open") and not h.get("decision"):
             problem(f"{h['id']} is {h['status']} but has no decision")
     own = world["known"] | set(ids)
     for a in model.get("aggregates", []):
