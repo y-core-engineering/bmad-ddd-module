@@ -106,7 +106,7 @@ The model files are YAML, validated against a schema, and the Markdown views and
 - Git: the model check takes its scope from commits, and `bmad-build` ends with a commit.
 - An agent that can run subagents. The workshops run their expert teams and reviewers as subagents, and the model check runs its checker in a fresh one.
 
-The module is tested with Claude Code and OpenCode. `npx skills add` also installs it for other agents that read Agent Skills, such as Codex or Cursor, but none of them has been tried. Where an agent has no subagents, the skills run the roles one after another in the same context and mark the result as not independent; without a question tool, they ask in plain text.
+The module is tested with Claude Code and OpenCode. `npx skills add` also installs it for other agents that read Agent Skills, such as Codex, Cursor or ZCode, but none of them has been tried. Where an agent has no subagents, the skills run the roles one after another in the same context and mark the result as not independent; without a question tool, they ask in plain text.
 
 ## Installation
 
