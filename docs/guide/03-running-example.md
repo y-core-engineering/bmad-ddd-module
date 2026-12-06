@@ -165,6 +165,8 @@ The generated flow and state pictures:
 
 Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants.
 
+A Policy lives in the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering, so the validator checks that an edge from Ordering to Billing exists (`K-01`). Ordering never calls into Billing. How the Event travels is a technical question, so it is listed under `open_for_spec` where Winston finds it.
+
 ```yaml
 policies:
   - {id: BC02-P01, from: P01, when: E01, then: BC02-C01}
@@ -172,8 +174,6 @@ open_for_spec:
   - {note: "BC02-P01 reacts to the placed orders of Ordering: synchronous or asynchronous, delivery guarantee,
      idempotency key and contract versioning are the architecture's decision", board_ref: BC02-P01}
 ```
-
-A Policy lives in the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering, so the validator checks that an edge from Ordering to Billing exists (`K-01`). Ordering never calls into Billing. How the Event travels is a technical question, so it is listed under `open_for_spec` where Winston finds it.
 
 The external payment provider appears as an ACL with what it translates and what it keeps out:
 

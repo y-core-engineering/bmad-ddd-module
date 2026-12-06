@@ -17,7 +17,7 @@ diagrams/*.svg                                              generated pictures
 workshop-brief.md  board.md  rounds/  reviews/  *.memlog.md  the run's state and reviews
 ```
 
-Time and cost: the run grows with the domain, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model at roughly 100,000 tokens. A hobby-level run with DDD-lite is a fraction of a launch run.
+The time and token cost of a run grow with the domain, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model, which costs roughly 100,000 tokens per lens. A hobby-level run with DDD-lite is a fraction of a launch run.
 
 ## 1. Write the idea down
 
@@ -67,7 +67,7 @@ The skill then reads what the project and the machine already answer (the README
 | You are asked | continuously | once, at a single final acceptance |
 | Use it when | the domain is unclear to you, many stakeholders | you know the domain and want to review once |
 
-The mode stands in the brief and can be chosen at the start.
+The brief records the mode, and it can be chosen at the start.
 
 ### Answer the interview
 
@@ -192,7 +192,7 @@ For a launch or several builders, each BMad persona that will work from the mode
 
 ## Editing the YAML by hand
 
-Run `validate.py` after every hand edit, and follow the rules the skill itself writes by:
+Run `validate.py` after every hand edit, and follow the rules the skill itself follows when it writes the files:
 
 - block style, and quotes around every text that contains a comma, a colon or a quote (an unquoted comma inside `{rule: …}` breaks the mapping, and the error then only says that a property was unexpected);
 - keys, IDs and enum values stay English; free-text fields follow the language of the artifacts;

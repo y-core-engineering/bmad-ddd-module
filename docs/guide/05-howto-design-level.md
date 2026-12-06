@@ -113,7 +113,7 @@ big_picture_gaps:
      refs: [K-01, E02], status: open}
 ```
 
-While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. Designs of other contexts that refer to a changed Big-Picture ID get a revision round as well. The loop through the Big Picture, with the `--status` output and the diagram, is on [page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture).
+While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. The skill then has the Big Picture updated on exactly these points, and afterwards this design and every other design that refers to a changed Big-Picture ID get a revision round. The loop through the Big Picture, with the `--status` output and the diagram, is on [page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture).
 
 ## 8. Done
 
@@ -129,4 +129,4 @@ While a gap is open, the context is not done, and `validate.py --status` lists i
 
 ## Cost
 
-Every reviewer lens is one subagent that reads the whole design at roughly 100,000 tokens, so a three-lens gate costs about 300,000. A full run adds one subagent per role per round. To lower the cost, mark contexts lean or choose DDD-lite in the catalog.
+Every reviewer lens is one subagent that reads the whole design and costs roughly 100,000 tokens, so a three-lens gate costs about 300,000. A full run adds one subagent per role per round. To lower the cost, mark contexts lean or choose DDD-lite in the catalog.

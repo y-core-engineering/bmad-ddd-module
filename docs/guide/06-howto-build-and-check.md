@@ -103,7 +103,7 @@ You go through every high and medium finding, high first, one question each. Eac
 
 ## 6. Tie it to the retrospective
 
-Bind it once ([page 2](02-install.md#optional-bindings)). Afterwards every `bmad-retrospective` reads the report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
+Bind the model check to the retrospective once ([page 2](02-install.md#optional-bindings)). Afterwards every `bmad-retrospective` reads the report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
 
 ## A worked loop on the shop
 
