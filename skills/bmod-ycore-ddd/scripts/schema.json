@@ -383,6 +383,18 @@
               "decision": {
                 "type": "string"
               },
+              "assumption": {
+                "$ref": "#/$defs/text",
+                "description": "What work continues under while the Hotspot is open"
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Z]\\d+|BC\\d+|K-\\d+)$"
+                },
+                "description": "IDs of the elements this Hotspot holds up"
+              },
               "deferred": {
                 "type": "object",
                 "required": [
@@ -432,6 +444,10 @@
             ],
             "additionalProperties": false,
             "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^S\\d+$"
+              },
               "note": {
                 "$ref": "#/$defs/text"
               }
@@ -863,6 +879,10 @@
               ],
               "additionalProperties": false,
               "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^T\\d+$"
+                },
                 "term": {
                   "$ref": "#/$defs/text"
                 },

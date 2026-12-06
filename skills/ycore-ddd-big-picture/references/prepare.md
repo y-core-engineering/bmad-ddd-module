@@ -49,6 +49,7 @@ Show the brief before writing it, in at most 25 lines, and write it on approval;
 
 - `Project` and mission in one sentence; source paths of the idea and the memlog.
 - `Stakes`: hobby, internal or launch.
+- An empty list is a valid answer for language conflict candidates and for what was clarified: write `none` when the idea yields none, and invent no candidate to fill the line.
 - `Scope`: from "<start event, past tense>" to "<end event, past tense>", out of scope, constraints, DDD-lite yes or no with reason.
 - `Clarified in preparation`: decisions the team must know, one line each; conjectures such as a Core Domain guess marked "Hypothesis, to be checked by the team".
 - `Team`: Domain Experts as `DE-<role>`, two or three for a hobby or DDD-lite, three to five otherwise, each the actor it speaks for, its goals, activities and own terms. Merge two roles with the same view; propose a missing perspective such as operator, support, legal or finance.

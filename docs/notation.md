@@ -93,7 +93,7 @@ One node per context, labelled with ID, name and subdomain: Core dark, Supportin
 
 ## Ubiquitous Language (`glossary.yaml`)
 
-`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context), optional `ambiguities` (a list of texts: the term is used in more than one way inside this context, not decided yet; shown in the Conflicts column as "unclear here") and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
+`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context), optional `id` (`T##`, so a ticket can cite the term), optional `ambiguities` (a list of texts: the term is used in more than one way inside this context, not decided yet; shown in the Conflicts column as "unclear here") and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
 
 The same term in two contexts is intended and stands in both. A conflict must name a context that defines the term; a relation must name a term of the same context.
 
@@ -118,12 +118,13 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor |
+| `open_for_spec[]` | `{id, note}`; the optional `id` (`S##`) makes a technical point citable |
 | `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; optionally `policy`, `external` (drawn from the Command), `read_model` |
 | `hotspots[]` | `{id, question, status, decision, deferred}` |
 | `open_for_spec[]` | `{note}`: technical detail the rounds raised but did not decide |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |
 
-A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design knows the last three only. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
+A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, optionally the `assumption` work continues under and `blocks`, the IDs it holds up; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design knows the last three only. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
 
 ### Sticky notation
 

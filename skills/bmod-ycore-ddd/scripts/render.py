@@ -362,7 +362,7 @@ def md_context_map(model: dict, diagrams: dict[str, str]) -> str:
     out += table(["ID", "Context", "Subdomain", "Responsibility", "Most sensitive data", "Protection need",
                   "Protection reason"], rows)
     out += ["", "## Edges", ""]
-    out += table(["ID", "From", "To", "Pattern", "What flows", "Trust boundary"], edges)
+    out += none_if_empty(table(["ID", "From", "To", "Pattern", "What flows", "Trust boundary"], edges), edges)
     diagrams["context-map"] = context_map(model)
     out += ["", "## Diagram", ""] + image("Context Map", "context-map")
     return "\n".join(out) + "\n"
@@ -400,6 +400,10 @@ def hotspot_decision(h: dict) -> str:
     if h["status"] == "deferred":
         d = h["deferred"]
         return f"assumption: {d['assumption']}; owner: {d['owner']}; target step: {d['target_step']}"
+    if h["status"] == "open":
+        parts = ([f"assumption: {h['assumption']}"] if h.get("assumption") else []) \
+            + ([f"blocks: {', '.join(h['blocks'])}"] if h.get("blocks") else [])
+        return "; ".join(parts)
     return h.get("decision", "")
 
 
@@ -453,7 +457,7 @@ def md_event_storming(model: dict, context_map_model: dict, diagrams: dict[str, 
     out += table(["ID", "Question", "Status", "Decision"],
                  [[h["id"], h["question"], h["status"], hotspot_decision(h)] for h in model["hotspots"]])
     if model.get("open_for_spec"):
-        out += ["", "## Open for spec", ""] + [f"- {o['note']}" for o in model["open_for_spec"]]
+        out += ["", "## Open for spec", ""] + [f"- {o['id'] + ': ' if o.get('id') else ''}{o['note']}" for o in model["open_for_spec"]]
     out += ["", "## Next", ""]
     if model.get("deepen_next"):
         out.append("Deepen in a Design-Level: " + ", ".join(model["deepen_next"]) + ".")
@@ -596,9 +600,10 @@ def main(argv: list[str]) -> int:
         if len(argv) == 3 and argv[1] in VIEWS:
             sys.stdout.write(render(argv[1], Path(argv[2])))
             return 0
-        flags = set(argv[3:])
-        if len(argv) >= 3 and argv[1] == "markdown" and flags <= {"--check", "--no-images"}:
-            views = markdown_views(Path(argv[2]))
+        flags = {a for a in argv[2:] if a.startswith("--")}
+        folders = [a for a in argv[2:] if not a.startswith("--")]
+        if len(folders) == 1 and argv[1] == "markdown" and flags <= {"--check", "--no-images"}:
+            views = markdown_views(Path(folders[0]))
             if "--check" in flags:
                 drift = [str(p) for p, text in views.items() if not p.is_file() or p.read_text(encoding="utf-8") != text]
                 if "--no-images" not in flags:
@@ -612,7 +617,7 @@ def main(argv: list[str]) -> int:
                 print(f"wrote {path}")
             if any(p.suffix == ".mmd" for p in views):
                 print("images: render the .mmd files with mermaid-render.sh (for example: "
-                      f"mermaid-render.sh {Path(argv[2]) / 'diagrams'})")
+                      f"mermaid-render.sh {Path(folders[0]) / 'diagrams'})")
             return 0
     except (OSError, yaml.YAMLError, KeyError, TypeError) as exc:
         print(f"unreadable: {exc!r}", file=sys.stderr)

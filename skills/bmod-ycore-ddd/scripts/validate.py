@@ -178,7 +178,8 @@ def check_goals(model: dict, problem) -> None:
             if gid not in goals:
                 problem(f"{c['id']} is a means to {gid}, which is not a goal")
                 continue
-            if (goals[gid][0], c["id"]) not in issued:
+            issuers = {a for a, cmd in issued if cmd == c["id"]}
+            if issuers and goals[gid][0] not in issuers:
                 problem(f"{c['id']} is a means to {gid}, but {goals[gid][0]} never issues it on the timeline")
             means.add(gid)
         for link in c.get("contributions", []):
@@ -550,6 +551,10 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
             if c["protection_need"].strip().lower() == "unknown":
                 if not ref:
                     reporter("context-map.yaml")(f"{c['id']} protection need is unknown, so it needs protection_need_hotspot")
+            why = c.get("protection_reason", {}).get("source", {})
+            if ref and why.get("id") == ref:
+                reporter("context-map.yaml")(f"{c['id']} protection reason cites {ref}, the Hotspot that asks for the need: "
+                                             "name the idea, the brief or the user as the source of the reason")
             if ref and es is not None and ref not in known_hotspots:
                 reporter("context-map.yaml")(f"{c['id']} protection_need_hotspot {ref} is not a Hotspot of event-storming.yaml")
         if "design-level-catalog.yaml" in models:

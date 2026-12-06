@@ -41,6 +41,32 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn("unclear here: term used as caller and as process",
                       (self.folder / "ubiquitous-language.md").read_text(encoding="utf-8"))
 
+    def test_flags_may_come_before_the_folder_and_no_edges_say_none(self):
+        self.assertEqual(self.render().returncode, 0)
+        p = subprocess.run([sys.executable, str(RENDER), "markdown", "--check", "--no-images", str(self.folder)],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        import yaml
+        cm = self.folder / "context-map.yaml"
+        d = yaml.safe_load(cm.read_text(encoding="utf-8"))
+        d["edges"] = []
+        cm.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        self.render()
+        self.assertIn("None.", (self.folder / "context-map.md").read_text(encoding="utf-8"))
+
+    def test_open_hotspot_shows_assumption_and_blocks_and_spec_notes_their_id(self):
+        import yaml
+        p = self.folder / "event-storming.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["hotspots"].append({"id": "H09", "question": "Which class?", "status": "open",
+                              "assumption": "Supporting", "blocks": ["BC01"]})
+        d["open_for_spec"] = [{"id": "S01", "note": "Exit status"}]
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        self.assertEqual(self.render().returncode, 0)
+        md = (self.folder / "event-storming.md").read_text(encoding="utf-8")
+        self.assertIn("assumption: Supporting; blocks: BC01", md)
+        self.assertIn("- S01: Exit status", md)
+
     def test_writes_all_views_and_is_stable(self):
         self.assertEqual(self.render().returncode, 0)
         names = sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*.md"))

@@ -518,6 +518,26 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual([p for p in self.problems(out) if "board.md" in p],
                          ["board.md names Hotspot H09, which event-storming.yaml lacks"])
 
+    def test_a_system_command_may_be_a_means_but_not_for_another_actor(self):
+        def system(d):
+            d["timeline"].append({"command": "C03", "event": "E03"})
+            for r in d["timeline"]:
+                if r.get("command") == "C03" and "actor" in r:
+                    r.pop("actor")
+            d["commands"][2]["means_to"] = ["G01"]
+        self.edit("event-storming.yaml", system)
+        code, out = self.run_validate()
+        self.assertFalse([p for p in self.problems(out) if "never issues" in p], out)
+
+    def test_a_protection_reason_must_not_cite_the_hotspot_that_asks_the_question(self):
+        def circular(d):
+            d["contexts"][0]["protection_need"] = "unknown"
+            d["contexts"][0]["protection_need_hotspot"] = "H01"
+            d["contexts"][0]["protection_reason"] = {"reason": "unknown", "source": {"id": "H01"}}
+        self.edit("context-map.yaml", circular)
+        code, out = self.run_validate()
+        self.assertTrue(any("the Hotspot that asks for the need" in p for p in self.problems(out)), out)
+
     def test_a_schema_error_names_the_failing_key(self):
         self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
         code, out = self.run_validate()
