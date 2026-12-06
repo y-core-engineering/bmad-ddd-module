@@ -12,6 +12,8 @@ Spawn each role with its perspective only. The narrowing of view is intended: co
 - `DDD-Modeler`: derives Bounded Contexts, subdomain types, Aggregate candidates and the Ubiquitous Language, in the manner of Evans and Vernon.
 - `Challenger`: adversarial; finds missing Events, edge cases, Hotspots, terms used two ways and unevidenced assumptions.
 
+Skipping a participant: only under DDD-lite (the brief's profile) and only when the round has nothing for that role, for example a second Domain Expert when the idea names one Actor. The Challenger is never skipped in rounds 3 and 5; with one Actor and one context its round 5 check is one logged line that says why no boundary exists. Every skip is logged in the memlog as a `decision` with its reason and named in `iterations-log.md`.
+
 ## Sticky notation
 
 Every sticky on the board carries emoji, stable ID and short label. Events are in the past tense. IDs never change across rounds.
@@ -128,7 +130,7 @@ Write the model into `{domain_model_folder}` as YAML, one file per kind, in the 
 - `glossary.yaml`: per context its terms with `definition`, `conflicts` (the other context and its meaning), `ambiguities` (a term used in more than one way inside this context, until a Hotspot is decided) and `relations` to other terms of the same context. The same term meaning different things in two contexts is intended and stands in both.
 - `event-storming.yaml`: `contexts` with the reason for each subdomain, `actors` with their goals, `commands`, `events` (with the owning context), `policies`, `externals`, `read_models`, the `timeline` (each row has an `event`; `actor` and `command` only where a person issues one, so a system step or a consequence stays without an Actor), `hotspots` (every one that is not settled yet, as in a headless run or at the checkpoint, with `status: open` and no decision; `validate.py` accepts it until the board status is `done`; a deferred one with assumption, owner, target step and, where known, `target_context`), `open_for_spec` for the technical details carried over from the board, and `deepen_next` (the Core contexts to deepen in a Design-Level) or `ddd_lite_reason`.
 
-Board IDs stay (`E01`, `C01`, …). A statement that needs a provenance carries a `source`: `{id: H01}` or `{doc: idea.md, section: Result}`. Write YAML in block style and put every text that contains a comma, a colon or a quote in quotes; keys, IDs and enum values stay English, free-text fields follow the artifact language. Context IDs and names are identical across the files.
+Every Hotspot of `board.md` stands in `event-storming.yaml` with the same ID, its question and its status (`open` until it has an outcome): the YAML is the source, and a Hotspot that only the board holds does not exist for the validator or for the consumers; `validate.py` reports an ID of the board that the YAML lacks. Board IDs stay (`E01`, `C01`, …). A statement that needs a provenance carries a `source`: `{id: H01}` or `{doc: idea.md, section: Result}`. Write YAML in block style and put every text that contains a comma, a colon or a quote in quotes; keys, IDs and enum values stay English, free-text fields follow the artifact language. Context IDs and names are identical across the files.
 
 Never write the Markdown or the diagrams yourself: `render.py markdown` writes `context-map.md`, `ubiquitous-language.md` and `event-storming.md` with the Mermaid sources of their diagrams, and `mermaid-render.sh` turns those into SVG images. `board.md`, `iterations-log.md` and `rounds/` stay the derivation.
 

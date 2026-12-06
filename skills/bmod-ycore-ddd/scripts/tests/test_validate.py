@@ -511,6 +511,13 @@ class ValidateTest(unittest.TestCase):
         self.edit("context-map.yaml", wrong)
         self.assertTrue(any("H77 is not a Hotspot" in p for p in self.problems(self.run_validate()[1])))
 
+    def test_a_hotspot_only_on_the_board_is_reported(self):
+        (self.folder / "board.md").write_text("Status: checkpoint | waiting\n\n| H01 | ok |\n| H09 | missing |\nBC01-H09 is a design id\n", encoding="utf-8")
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertEqual([p for p in self.problems(out) if "board.md" in p],
+                         ["board.md names Hotspot H09, which event-storming.yaml lacks"])
+
     def test_a_schema_error_names_the_failing_key(self):
         self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
         code, out = self.run_validate()

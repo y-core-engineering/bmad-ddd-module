@@ -540,6 +540,11 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
                 f"open Hotspots {', '.join(open_hotspots)} at board status done: "
                 "decide, set them moot or deferred with the user's word, or return to the checkpoint")
         known_hotspots = {h["id"] for h in (es or {}).get("hotspots", [])}
+        board = folder / "board.md"
+        if es is not None and board.is_file():
+            on_board = set(re.findall(r"(?<![\w-])H\d+\b", board.read_text(encoding="utf-8")))
+            for missing in sorted(on_board - known_hotspots):
+                reporter("event-storming.yaml")(f"board.md names Hotspot {missing}, which event-storming.yaml lacks")
         for c in models["context-map.yaml"]["contexts"]:
             ref = c.get("protection_need_hotspot")
             if c["protection_need"].strip().lower() == "unknown":
