@@ -532,6 +532,11 @@ def md_design(model: dict, diagrams: dict[str, str], origins: dict[str, str] | N
     if model.get("open_for_spec"):
         out += ["", "## Open for spec", ""] + [
             f"- {o['note']}" + (f" ({o['board_ref']})" if o.get("board_ref") else "") for o in model["open_for_spec"]]
+    if model.get("big_picture_gaps"):
+        out += ["", "## Big-Picture gaps", ""] + table(
+            ["ID", "Gap", "Refers to", "Status", "Resolution"],
+            [[g["id"], g["gap"], ", ".join(g["refs"]), g["status"], g.get("resolution", "")]
+             for g in model["big_picture_gaps"]])
     if "implementation_order" in model:
         out += ["", "## Implementation order", ""] + [f"{n}. {i}" for n, i in enumerate(model["implementation_order"], 1)]
     return "\n".join(out) + "\n"

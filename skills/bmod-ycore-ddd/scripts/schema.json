@@ -1367,6 +1367,45 @@
         },
         "implementation_order": {
           "$ref": "#/$defs/ids"
+        },
+        "big_picture_gaps": {
+          "type": "array",
+          "description": "What the design found missing or wrong in the Big Picture; open ones send the run back to a Big-Picture revision",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "gap",
+              "refs",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^BC\\d+-U\\d+$"
+              },
+              "gap": {
+                "$ref": "#/$defs/text"
+              },
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "resolved"
+                ]
+              },
+              "resolution": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
         }
       },
       "if": {

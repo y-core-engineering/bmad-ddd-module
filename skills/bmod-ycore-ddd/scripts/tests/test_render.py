@@ -67,6 +67,17 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn("assumption: Supporting; blocks: BC01", md)
         self.assertIn("- S01: Exit status", md)
 
+    def test_big_picture_gaps_show_in_the_design_view(self):
+        import yaml
+        p = self.folder / "bc02-billing" / "design.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["big_picture_gaps"] = [{"id": "BC02-U01", "gap": "K-01 lacks cancelled orders", "refs": ["K-01"], "status": "open"}]
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        self.assertEqual(self.render().returncode, 0)
+        md = (self.folder / "bc02-billing" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("## Big-Picture gaps", md)
+        self.assertIn("BC02-U01", md)
+
     def test_writes_all_views_and_is_stable(self):
         self.assertEqual(self.render().returncode, 0)
         names = sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*.md"))

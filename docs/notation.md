@@ -118,6 +118,7 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor |
+| `big_picture_gaps[]` (design) | `{id, gap, refs, status, resolution}`: what the design found missing or wrong in the Big Picture; `id` is `BC##-U##`, `refs` are Big-Picture IDs that must exist, `status` is `open` or `resolved` (resolved needs a `resolution`). An open gap keeps the context from being done; `--status` lists it under `big_picture_revision_needed` |
 | `open_for_spec[]` | `{id, note}`; the optional `id` (`S##`) makes a technical point citable |
 | `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; optionally `policy`, `external` (drawn from the Command), `read_model` |
 | `hotspots[]` | `{id, question, status, decision, deferred}` |

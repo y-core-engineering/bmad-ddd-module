@@ -546,6 +546,34 @@ class ValidateTest(unittest.TestCase):
         code, out = self.run_validate()
         self.assertEqual(code, 0, out)
 
+    def test_an_open_big_picture_gap_holds_a_design_back_until_it_is_resolved(self):
+        for d in ("bc01-ordering", "bc02-billing"):
+            (self.folder / d / "board.md").write_text("BC: x | Status: done | y\n", encoding="utf-8")
+
+        def gap(d):
+            d["big_picture_gaps"] = [{"id": "BC02-U01", "gap": "K-01 carries no cancelled orders", "refs": ["K-01", "E02"],
+                                      "status": "open"}]
+        self.edit("bc02-billing/design.yaml", gap)
+        st = self.run_args("--status")[1]
+        self.assertFalse(st["all_done"], st)
+        self.assertEqual(st["big_picture_revision_needed"], [{"context": "bc02-billing", "gaps": ["BC02-U01"]}])
+
+        def resolve(d):
+            d["big_picture_gaps"][0].update(status="resolved", resolution="K-01 now names cancelled orders")
+        self.edit("bc02-billing/design.yaml", resolve)
+        st = self.run_args("--status")[1]
+        self.assertTrue(st["all_done"], st)
+
+    def test_a_big_picture_gap_must_name_real_elements(self):
+        def gap(d):
+            d["big_picture_gaps"] = [{"id": "BC02-U01", "gap": "x", "refs": ["E99"], "status": "open"},
+                                     {"id": "BC02-U02", "gap": "y", "refs": ["E01"], "status": "resolved"}]
+        self.edit("bc02-billing/design.yaml", gap)
+        out = self.run_validate()[1]
+        probs = self.problems(out)
+        self.assertTrue(any("E99, which is no element" in p for p in probs), out)
+        self.assertTrue(any("resolved but has no resolution" in p for p in probs), out)
+
     def test_a_schema_error_names_the_failing_key(self):
         self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
         code, out = self.run_validate()
