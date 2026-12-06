@@ -1,0 +1,6 @@
+flowchart TD
+    D["Design Level of a context"] -->|"finds a gap upstream"| G["big_picture_gaps entry<br/>BC##-U##, status open"]
+    G -->|"--status lists it:<br/>big_picture_revision_needed"| U["Big Picture, update intent:<br/>revision round on those points"]
+    U --> R["gap set to resolved<br/>with its resolution"]
+    R --> V["Design Level:<br/>revision round on what changed"]
+    V --> N["context done"]
