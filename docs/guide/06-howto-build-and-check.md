@@ -1,10 +1,8 @@
 # 6. How to build and check
 
-With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the two optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged: they read the model as input, and the model check runs at the end.
+With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the two optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged and read the model as input.
 
 ## 1. From the model to a build
-
-Which BMad skill takes what, and when to use it:
 
 | Step | Skill | What it takes from the model | Use it when |
 |---|---|---|---|
@@ -87,7 +85,7 @@ The report lands in `{review_folder}/domain-model-review-<slug>.md`. Findings ar
 | `medium` | an invariant enforced but without a test that tries to break it; an access past the edge's pattern; a shifted meaning; shared model outside an agreed kernel |
 | `low` | a synonym; an unknown term with no effect on a rule; a model update missing for an accepted decision |
 
-Findings from checks 2 and 4 are context-boundary findings. They are shown apart, because they decide whether the next epic can build on the current boundaries. A `may` that still holds a Hotspot ID is an open permission: the check lists it under "Not checked", never as sound.
+Findings from checks 2 and 4 are context-boundary findings. They are shown apart, because they decide whether the next epic can build on the current boundaries. A `may` that still holds a Hotspot ID is an open permission: the check lists it under "Not checked".
 
 The skill never fixes anything. Before showing the report it validates it with `check_report.py` (every finding has both locations, a severity and a boundary mark; every check is either run or listed as not checked) and sends gaps back to the checker once.
 

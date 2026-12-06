@@ -2,9 +2,7 @@
 
 A small web shop: customers place and cancel orders, every placed order is invoiced, invoices are settled through an external payment provider. The whole idea is [`idea.md`](../domain-model-format/example/idea.md); the finished model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
-This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Paths below are relative to the example folder.
-
-A run also leaves a board, round files, memlogs and reviewer reports beside these files.
+This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Paths below are relative to the example folder. A run also leaves a board, round files, memlogs and reviewer reports beside these files.
 
 ## The idea
 
@@ -70,7 +68,7 @@ contexts:
       definition: The placed basis of an invoice
 ```
 
-The same word meaning different things in two contexts is intended, and it stands in both. In the generated term matrix, each row holds one term across all contexts:
+The same word meaning different things in two contexts is intended, and the glossary lists it in both. In the generated term matrix, each row holds one term across all contexts:
 
 | Term | BC01 Ordering | BC02 Billing |
 |---|---|---|
@@ -165,7 +163,7 @@ The generated flow and state pictures:
 
 ### The lean design of Billing (`bc02-billing/design.yaml`)
 
-Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants. Its Policy and its `open_for_spec` entry:
+Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants.
 
 ```yaml
 policies:

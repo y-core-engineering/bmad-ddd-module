@@ -14,7 +14,7 @@ The skill runs `validate.py --status` and routes from it. With no catalog yet, t
 
 ## 2. The catalog: plan before you design
 
-The catalog decides, for every context of the Context Map, whether it gets a **full** run (a team, seven rounds) or a **lean** note (a design drafted without a team), in which order, and what each run must know beforehand.
+The catalog decides, for every context of the Context Map, whether it gets a `full` run (a team, seven rounds) or a `lean` note (a design drafted without a team), in which order, and what each run must know beforehand.
 
 ```text
 Claude: Proposed catalog, from the Big Picture:
@@ -65,11 +65,11 @@ The team: one `DE-<role>` per Domain Expert named in the catalog, the `DDD-Model
 
 State lives in the context's folder: `bc01-ordering/board.md` (first line `BC: BC01 Ordering | Status: round 3 | …`), `rounds/round-NN/<role>.md`, `iterations-log.md` and `design.memlog.md`.
 
-### Two rules the design follows
+### Policies and domain Hotspots
 
-**A Policy lives in the context that reacts.** `when` is an Event of the context's own design, or the Big-Picture ID of an Event of an upstream context (there must be an edge from that context to this one in the Context Map), and `then` is a Command of its own context. A sender never calls into another context. How the Event travels between the contexts is a technical question: it goes under `open_for_spec` with the Policy's ID, so the architecture finds every hand-over.
+A Policy lives in the context that reacts. `when` is an Event of the context's own design, or the Big-Picture ID of an Event of an upstream context (there must be an edge from that context to this one in the Context Map), and `then` is a Command of its own context. A sender never calls into another context. How the Event travels between the contexts is a technical question: it goes under `open_for_spec` with the Policy's ID, so the architecture finds every hand-over.
 
-**Domain Hotspots.** At the checkpoint every domain Hotspot of the context is put to you, ordered by effect on Aggregate boundaries, invariants and integration; each ends `decided`, `moot` or `deferred` (with an assumption, an owner and the step where it returns, and only on your word). Technical details (storage, formats, protocols, frameworks) are not asked: they become entries under `open_for_spec`.
+At the checkpoint every domain Hotspot of the context is put to you, ordered by effect on Aggregate boundaries, invariants and integration; each ends `decided`, `moot` or `deferred` (with an assumption, an owner and the step where it returns, and only on your word). Technical details (storage, formats, protocols, frameworks) are not asked: they become entries under `open_for_spec`.
 
 ## 5. A lean run
 
@@ -87,7 +87,7 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/bc01-ordering/diagrams
 
 `--context` checks one design with the cross-references it needs and ignores the other files' findings. Then the reviewer gate (fresh-context reviewers for invariants, security and consistency; for a lean context only when you ask for it) writes `reviews/<bc>-review-<lens>.md`, applies only fixes that restore what is already established, and turns everything that needs a domain answer into a Hotspot. In the Fast path you get all of them in one final acceptance per context.
 
-You read `design.md` and the pictures (flow, state diagram per Aggregate). What to look at: [the running example](03-running-example.md#step-3-a-design-per-context).
+You read `design.md` and the pictures (flow, state diagram per Aggregate). What to look for is on [the running example page](03-running-example.md#step-3-a-design-per-context).
 
 ### The fields that need a word
 
@@ -113,9 +113,7 @@ big_picture_gaps:
      refs: [K-01, E02], status: open}
 ```
 
-While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. The skill then runs the update intent of `ycore-ddd-big-picture` with exactly these points as input, you answer the questions of that revision, the gap is set to `resolved` with its `resolution`, and the design gets a revision round on what changed. Designs of other contexts that refer to a changed Big-Picture ID are revised the same way.
-
-![Feedback from a design to the Big Picture](../diagrams/design-feedback.svg)
+While a gap is open, the context is not done, and `validate.py --status` lists it under `big_picture_revision_needed`. Designs of other contexts that refer to a changed Big-Picture ID get a revision round as well. The loop through the Big Picture, with the `--status` output and the diagram, is on [page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture).
 
 ## 8. Done
 
@@ -131,4 +129,4 @@ While a gap is open, the context is not done, and `validate.py --status` lists i
 
 ## Cost
 
-Every reviewer lens is one subagent that reads the whole design; roughly 100,000 tokens each, so a three-lens gate is about 300,000. A full run adds one subagent per role per round. To lower the cost, mark contexts lean or choose DDD-lite in the catalog.
+Every reviewer lens is one subagent that reads the whole design at roughly 100,000 tokens, so a three-lens gate costs about 300,000. A full run adds one subagent per role per round. To lower the cost, mark contexts lean or choose DDD-lite in the catalog.

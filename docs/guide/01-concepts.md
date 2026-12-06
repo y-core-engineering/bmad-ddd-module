@@ -34,9 +34,9 @@ BMad covers requirements and the build, but none of its skills models the domain
 
 ## What the three skills add
 
-- **Strategic design** (Big Picture): which parts of the domain exist, how they relate, what words they use. This is where a team learns that "order" means one thing to the customer and another to the accountant, and draws the boundary between them.
-- **Tactical design** (Design Level): inside one context, which Aggregates guard which invariants, who may issue each Command, which Events follow, where the security-relevant rules and the abuse cases are.
-- **Conformance** (model check): whether the code, after it has been built, still reflects the model.
+- Big Picture (strategic design): which parts of the domain exist, how they relate, what words they use. This is where a team learns that "order" means one thing to the customer and another to the accountant, and draws the boundary between them.
+- Design Level (tactical design): inside one context, which Aggregates guard which invariants, who may issue each Command, which Events follow, where the security-relevant rules and the abuse cases are.
+- Model check (conformance): whether the code, after it has been built, still reflects the model.
 
 ## How the pieces fit
 
@@ -53,9 +53,9 @@ idea / brief ──► Big Picture ──► context-map.yaml, glossary.yaml, ev
                                model check ──► findings ──► you decide: fix code / update model / accept
 ```
 
-**Two ID layers.** The Big Picture numbers its stickies globally (`E01`, `C01`, `P01`, `H01`). A design numbers its own elements per context (`BC01-C01`, `BC01-INV01`). A design links the layers with `from`: its command `BC01-C01` has `from: C01`. The validator checks every link, and `validate.py --status` lists the Big-Picture elements that no design refines yet. The full table of prefixes is in [`docs/notation.md`](../notation.md#identifiers).
+The model has two ID layers. The Big Picture numbers its stickies globally (`E01`, `C01`, `P01`, `H01`). A design numbers its own elements per context (`BC01-C01`, `BC01-INV01`). A design links the layers with `from`: its command `BC01-C01` has `from: C01`. The validator checks every link, and `validate.py --status` lists the Big-Picture elements that no design refines yet. The full table of prefixes is in [`docs/notation.md`](../notation.md#identifiers).
 
-**Generated views.** The YAML files are what agents write and what the scripts read. For people, `render.py markdown` writes `context-map.md`, `ubiquitous-language.md`, `event-storming.md`, `design-level-catalog.md` and one `design.md` per context, with the diagrams as SVG images beside them. You read the Markdown and edit only the YAML. The reasons for YAML are in [ADR-0001](../adr/ADR-0001-domain-model-format.md): a JSON schema validates it, and the diagrams that look the same whichever model wrote the file.
+The YAML files are what agents write and what the scripts read. For people, `render.py markdown` writes `context-map.md`, `ubiquitous-language.md`, `event-storming.md`, `design-level-catalog.md` and one `design.md` per context, with the diagrams as SVG images beside them. You read the Markdown and edit only the YAML. The reasons for YAML are in [ADR-0001](../adr/ADR-0001-domain-model-format.md): a JSON schema validates it, and the diagrams look the same whichever model wrote the file.
 
 ## What stays Markdown
 

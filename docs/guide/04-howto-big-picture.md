@@ -17,7 +17,7 @@ diagrams/*.svg                                              generated pictures
 workshop-brief.md  board.md  rounds/  reviews/  *.memlog.md  the run's state and reviews
 ```
 
-Time and cost: a headless run on a tiny idea (hello world, one context) takes about eight minutes of agent time; a real domain takes longer, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model, roughly 100,000 tokens each. A hobby-level run with DDD-lite is a fraction of a launch run.
+Time and cost: the run grows with the domain, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model at roughly 100,000 tokens. A hobby-level run with DDD-lite is a fraction of a launch run.
 
 ## 1. Write the idea down
 
@@ -115,9 +115,9 @@ After every merge the facilitator sorts each new Hotspot before anyone asks you.
 
 A Hotspot you are asked ends in one of three states, recorded with decision and date:
 
-- **decided**: the answer is worked into the timeline, the context cut and the glossary;
-- **moot**: one sentence why it no longer touches the Big Picture;
-- **deferred**: only on your explicit word, with the assumption work continues under, an owner and the step where it returns (the Design Level of a named context, or the architecture). Without all three it stays open.
+- `decided`: the answer is worked into the timeline, the context cut and the glossary;
+- `moot`: one sentence why it no longer touches the Big Picture;
+- `deferred`: only on your explicit word, with the assumption work continues under, an owner and the step where it returns (the Design Level of a named context, or the architecture). Without all three it stays open.
 
 Each question explains itself: what it is about, who raised it in which round and what follows from each answer. Stickies are named by their label, the ID only in brackets. Answer the question asked; if you cannot, say so and it stays open. A Hotspot that is still open at the end (as in an unattended run) is written into `event-storming.yaml` with `status: open`, the assumption work continues under and the elements it `blocks`.
 
@@ -154,7 +154,7 @@ Reviewers write their full reviews to `reviews/big-picture-review-<lens>.md` and
 
 In the Fast path you then get everything at once: every open domain Hotspot grouped by effect on scope, context boundaries and language, each with its options, and finally one question: *accept the draft?* In the Coaching path you have settled the Hotspots round by round and accept once.
 
-If an answer renames something or introduces a term, the skill carries it into the brief and the board so no file contradicts another, and runs the reviewer gate once more on the changed names. If an answer names a sticky that does not fit (an Event that is not the one meant), the Hotspot stays open with a follow-up question instead of being worked in by guessing.
+If an answer renames something or introduces a term, the skill carries it into the brief and the board so no file contradicts another, and runs the reviewer gate once more on the changed names. If an answer names a sticky that does not fit (an Event that is not the one meant), the Hotspot stays open with a follow-up question.
 
 ## 6. The artifacts
 
@@ -168,7 +168,7 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/diagrams
 
 `validate.py` must report `"ok": true` before the status becomes `review`; `render.py` writes the Markdown views and the diagram sources; `mermaid-render.sh` turns the sources into SVG. After acceptance the board says `Status: done`, and `validate.py` also fails if a Hotspot is still `open` at that point.
 
-You review the generated Markdown, not the YAML: `context-map.md`, `ubiquitous-language.md`, `event-storming.md`. The pictures are on [the example page](03-running-example.md#step-1-the-big-picture-produces-three-files).
+You review the generated Markdown: `context-map.md`, `ubiquitous-language.md`, `event-storming.md`. The pictures are on [the example page](03-running-example.md#step-1-the-big-picture-produces-three-files).
 
 When it is done, the skill offers `ycore-ddd-design-level` for the Core contexts named in `event-storming.yaml` (`deepen_next`), and Sofia and John as the next BMad steps. If you want Sally to work from the model, bind her once ([page 2](02-install.md#optional-bindings)).
 
@@ -192,7 +192,7 @@ For a launch or several builders, each BMad persona that will work from the mode
 
 ## Editing the YAML by hand
 
-You may; run `validate.py` afterwards. The skill itself follows these rules:
+Run `validate.py` after every hand edit, and follow the rules the skill itself writes by:
 
 - block style, and quotes around every text that contains a comma, a colon or a quote (an unquoted comma inside `{rule: …}` breaks the mapping, and the error then only says that a property was unexpected);
 - keys, IDs and enum values stay English; free-text fields follow the language of the artifacts;
@@ -202,7 +202,5 @@ You may; run `validate.py` afterwards. The skill itself follows these rules:
 
 ## Tips
 
-- Pick the stakes that apply: the depth of the whole run follows the answer.
 - Leave a question you cannot answer as a Hotspot. A guessed answer becomes an assumption that the Design Level and the architecture build on.
-- Read the brief. Every later round works within it, so a correction there saves a revision round.
 - One Bounded Context is a valid result for a small idea. The Challenger asks for the reason behind every boundary.
