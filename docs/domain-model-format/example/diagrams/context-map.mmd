@@ -1,0 +1,19 @@
+flowchart LR
+    BC01["BC01 Ordering<br/>Core"]:::core
+    BC02["BC02 Billing<br/>Supporting"]:::supporting
+    X01["X01 Payment provider<br/>External"]:::external
+    BC01 -- "K-01 · PL<br/>Placed orders" --> BC02
+    X01 -- "K-02 · OHS / ACL<br/>Payment results" --> BC02
+    subgraph legend["Legend"]
+        direction TB
+        L_core["Core subdomain"]:::core
+        L_external["External system"]:::external
+        L_supporting["Supporting subdomain"]:::supporting
+        L_up["upstream"]:::generic == "trust boundary" ==> L_down["downstream"]:::generic
+    end
+    style legend fill:#ffffff,stroke:#9ca3af
+    linkStyle 1,2 stroke:#dc2626,stroke-width:4px
+    classDef core fill:#1f2937,stroke:#111827,color:#ffffff
+    classDef external fill:#fbcfe8,stroke:#be185d,color:#111827
+    classDef generic fill:#f3f4f6,stroke:#6b7280,color:#111827
+    classDef supporting fill:#dbeafe,stroke:#1d4ed8,color:#111827

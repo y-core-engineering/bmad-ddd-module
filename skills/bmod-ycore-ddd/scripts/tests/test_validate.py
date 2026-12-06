@@ -1,0 +1,549 @@
+"""Tests for validate.py. Run from the skill folder: uv run --with pyyaml --with jsonschema python -m unittest discover -s scripts/tests"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parents[1]
+SCRIPT = HERE / "validate.py"
+EXAMPLE = HERE.parents[2] / "docs" / "domain-model-format" / "example"
+
+
+class ValidateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name) / "model"
+        shutil.copytree(EXAMPLE, self.folder, ignore=shutil.ignore_patterns("views"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def edit(self, name, fn):
+        path = self.folder / name
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        fn(data)
+        path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+
+    def run_validate(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder)],
+                           capture_output=True, text=True)
+        return p.returncode, json.loads(p.stdout)
+
+    def problems(self, out):
+        return [x["problem"] for x in out["cross_refs"]]
+
+    def assert_problem(self, text, file_edit):
+        file_edit()
+        code, out = self.run_validate()
+        self.assertEqual(code, 1, out)
+        self.assertTrue(any(text in p for p in self.problems(out)), (text, out))
+
+    def test_example_is_clean(self):
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"]), (0, True), out)
+
+    def test_missing_folder(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder / "nope")],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+
+    def test_missing_file(self):
+        (self.folder / "glossary.yaml").unlink()
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertEqual(out["files_missing"], ["glossary.yaml"])
+
+    def test_schema_error(self):
+        self.edit("context-map.yaml", lambda d: d["contexts"][0].update(subdomain="Huge"))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(out["schema_errors"], out)
+
+    def test_edge_endpoint_unknown(self):
+        self.assert_problem("BC09 is not in contexts",
+                            lambda: self.edit("context-map.yaml", lambda d: d["edges"][0].update(downstream="BC09")))
+
+    def test_glossary_section_missing(self):
+        self.assert_problem("has no glossary section",
+                            lambda: self.edit("glossary.yaml", lambda d: d["contexts"].pop("BC02")))
+
+    def test_event_on_no_timeline_row(self):
+        self.assert_problem("appears on no timeline row",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["events"].append(
+                                {"id": "E09", "name": "Orphan happened", "context": "BC01"})))
+
+    def test_timeline_names_undefined_command(self):
+        self.assert_problem("command C99",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["timeline"][0].update(command="C99")))
+
+    def test_event_storming_context_name_differs(self):
+        self.assert_problem("here, 'Billing' in context-map.yaml",
+                            lambda: self.edit("event-storming.yaml",
+                                              lambda d: d["contexts"][1].update(name="Invoicing")))
+
+    def test_design_unknown_aggregate(self):
+        self.assert_problem("aggregate BC01-AGG99",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["commands"][0].update(aggregate="BC01-AGG99")))
+
+    def test_design_event_produced_by_no_command(self):
+        self.assert_problem("is produced by no Command",
+                            lambda: self.edit("bc01-ordering/design.yaml", lambda d: d["events"].append(
+                                {"id": "BC01-E09", "name": "Orphaned", "aggregate": "BC01-AGG01"})))
+
+    def test_design_context_name_differs(self):
+        self.assert_problem("here, 'Ordering' in context-map.yaml",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["context"].update(name="Orders")))
+
+    def test_design_folder_name(self):
+        def rename():
+            (self.folder / "bc01-ordering").rename(self.folder / "ordering")
+        self.assert_problem("is not bc01-<ascii-kebab-name>", rename)
+
+    def test_design_duplicate_id(self):
+        self.assert_problem("used twice",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["events"][1].update(id="E01")))
+
+    def test_design_decided_hotspot_needs_decision(self):
+        def change(d):
+            d["hotspots"][0].pop("deferred")
+            d["hotspots"][0]["status"] = "decided"
+        self.assert_problem("has no decision",
+                            lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def test_catalog_unknown_event(self):
+        self.assert_problem("lists Event E99",
+                            lambda: self.edit("design-level-catalog.yaml",
+                                              lambda d: d["contexts"][0]["events"].append("E99")))
+
+    def test_catalog_event_of_another_context(self):
+        self.assert_problem("which belongs to BC02",
+                            lambda: self.edit("design-level-catalog.yaml",
+                                              lambda d: d["contexts"][0]["events"].append("E03")))
+
+    def test_catalog_stale_against_context_map(self):
+        self.assert_problem("is in context-map.yaml but not in the catalog",
+                            lambda: self.edit("design-level-catalog.yaml", lambda d: d["contexts"].pop(1)))
+
+    def test_catalog_subdomain_differs(self):
+        self.assert_problem("in the catalog",
+                            lambda: self.edit("design-level-catalog.yaml",
+                                              lambda d: d["contexts"][1].update(subdomain="Generic")))
+
+    def test_catalog_full_context_needs_team(self):
+        self.assert_problem("is full but has no team entry",
+                            lambda: self.edit("design-level-catalog.yaml", lambda d: d["team"].clear()))
+
+    def test_catalog_depth_differs_from_design(self):
+        def change(d):
+            d["contexts"][0].update(depth="lean")
+            d["contexts"][0].pop("order")
+        self.assert_problem("its design.yaml full", lambda: self.edit("design-level-catalog.yaml", change))
+
+    def test_catalog_design_misses_a_catalog_event(self):
+        def change(d):
+            d["events"].pop(); d["commands"][1]["events"] = ["E01"]
+        self.assert_problem("is missing from the events of", lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def test_catalog_lean_with_order_is_a_schema_error(self):
+        self.edit("design-level-catalog.yaml", lambda d: d["contexts"][1].update(order=2))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(e["file"] == "design-level-catalog.yaml" for e in out["schema_errors"]), out)
+
+    def test_full_design_needs_implementation_order(self):
+        self.edit("bc01-ordering/design.yaml", lambda d: d.pop("implementation_order"))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(e["file"] == "bc01-ordering/design.yaml" for e in out["schema_errors"]), out)
+
+    def test_status_names_the_next_target_and_design_state(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--status"],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0)
+        st = json.loads(p.stdout)
+        self.assertEqual(st["next_target"], "bc01-ordering")
+        self.assertEqual([c["design_ok"] for c in st["contexts"]], [True, True])
+        (self.folder / "bc01-ordering" / "board.md").write_text("Status: done | x\n", encoding="utf-8")
+        st = json.loads(subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--status"],
+                                       capture_output=True, text=True).stdout)
+        self.assertEqual(st["next_target"], "bc02-billing")
+        self.assertTrue(st["contexts"][0]["done"])
+
+    def test_command_from_must_be_a_big_picture_command(self):
+        self.assert_problem("is from C99",
+                            lambda: self.edit("bc01-ordering/design.yaml", lambda d: d["commands"][0].update({"from": "C99"})))
+
+    def test_source_id_must_resolve(self):
+        def change(d):
+            d["aggregates"][0]["invariants"][1]["source"] = {"id": "H77"}
+        self.assert_problem("cites source H77", lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def test_source_document_is_checked_under_root(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--root", str(self.folder)],
+                           capture_output=True, text=True)
+        out = json.loads(p.stdout)
+        self.assertEqual(p.returncode, 1)
+        self.assertTrue(any("idea.md" in x for x in self.problems(out)), out)
+        (self.folder / "idea.md").write_text("# Idea\n", encoding="utf-8")
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--root", str(self.folder)],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout)
+
+    def test_may_can_hold_a_rule_and_the_hotspot_that_keeps_it_open(self):
+        self.edit("bc01-ordering/design.yaml",
+                  lambda d: d["commands"][1].update(may={"rule": "The owner", "hotspot": "BC01-H01"}))
+        self.assertEqual(self.run_validate()[0], 0)
+
+    def test_may_must_not_be_empty(self):
+        self.edit("bc01-ordering/design.yaml", lambda d: d["commands"][1].update(may={}))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(out["schema_errors"], out)
+
+    def test_a_deferred_hotspot_does_not_block_a_run(self):
+        self.assert_problem("already deferred in event-storming.yaml",
+                            lambda: self.edit("design-level-catalog.yaml", lambda d: d["blocking_hotspots"].append(
+                                {"id": "H01", "question": "Q", "context": "BC01", "round": 3, "source": {"id": "H01"}})))
+
+    def test_actor_from_must_be_a_big_picture_actor(self):
+        self.assert_problem("actor_from A99",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["commands"][0].update(actor_from="A99")))
+
+    def test_actor_name_must_match_the_big_picture_actor(self):
+        self.assert_problem("event-storming.yaml calls A01 'Customer'",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["commands"][0].update(actor="Client")))
+
+    def test_read_model_from_must_be_a_big_picture_read_model(self):
+        self.assert_problem("is from R99",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["read_models"][0].update({"from": "R99"})))
+
+    def test_constraint_ids_are_unique_and_citable(self):
+        self.assert_problem("constraint ID CON01 used twice",
+                            lambda: self.edit("design-level-catalog.yaml", lambda d: d["constraints"].append(
+                                {"id": "CON01", "context": "BC01", "text": "Again", "source": {"doc": "idea.md"}})))
+
+    def test_a_design_can_cite_a_constraint_as_source(self):
+        def change(d):
+            d["aggregates"][0]["invariants"][0]["source"] = {"id": "CON01"}
+        self.edit("bc01-ordering/design.yaml", change)
+        self.assertEqual(self.run_validate()[0], 0)
+
+    def test_a_hard_goal_must_be_served_by_a_command(self):
+        def change(d):
+            d["commands"][0].pop("means_to")
+        self.assert_problem("goal G01 of A01 has no Command as means",
+                            lambda: self.edit("event-storming.yaml", change))
+
+    def test_a_softgoal_needs_a_positive_contribution_not_a_command(self):
+        code, out = self.run_validate()
+        self.assertEqual(code, 0, out)  # G03 is a softgoal, C01 helps it, no Command is a means to it
+
+    def test_a_softgoal_with_only_a_negative_contribution_is_unsupported(self):
+        def change(d):
+            d["commands"][0]["contributions"] = [{"to": "G03", "type": "HURT"}]
+        self.assert_problem("softgoal G03 of A01 receives no positive contribution",
+                            lambda: self.edit("event-storming.yaml", change))
+
+    def test_a_decomposed_goal_is_served_when_all_its_sub_goals_are(self):
+        code, out = self.run_validate()
+        self.assertEqual(code, 0, out)  # G04 has no Command of its own, G05 and G06 have
+
+    def test_a_decomposed_goal_is_not_served_when_one_sub_goal_is_not(self):
+        def change(d):
+            d["commands"][2].pop("means_to")  # C03 was the means to G06
+        self.assert_problem("goal G04 of A02 has no Command as means",
+                            lambda: self.edit("event-storming.yaml", change))
+
+    def test_a_contribution_must_name_a_goal(self):
+        def change(d):
+            d["commands"][0]["contributions"] = [{"to": "G99", "type": "HELP"}]
+        self.assert_problem("contributes to G99", lambda: self.edit("event-storming.yaml", change))
+
+    def test_a_contribution_type_must_be_a_grl_type(self):
+        self.edit("event-storming.yaml", lambda d: d["commands"][0].update(contributions=[{"to": "G03", "type": "MAYBE"}]))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(out["schema_errors"], out)
+
+    def test_means_to_must_name_a_goal(self):
+        self.assert_problem("is a means to G99",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["commands"][0].update(means_to=["G99"])))
+
+    def test_an_actor_must_issue_the_command_that_serves_its_goal(self):
+        self.assert_problem("A02 never issues it on the timeline",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["commands"][0].update(means_to=["G04"])))
+
+    def test_refinement_stays_within_one_actor(self):
+        def change(d):
+            d["actors"][0]["goals"][1]["decomposes"] = "G04"
+        self.assert_problem("a goal of another Actor", lambda: self.edit("event-storming.yaml", change))
+
+    def test_refinement_must_not_be_a_cycle(self):
+        def change(d):
+            d["actors"][1]["goals"][0]["decomposes"] = "G05"
+        self.assert_problem("decomposition cycle", lambda: self.edit("event-storming.yaml", change))
+
+    def test_a_command_may_only_name_states_its_aggregate_lists(self):
+        self.assert_problem("names state 'shipped'",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["commands"][1].update(allowed_in=["shipped"])))
+
+    def test_states_need_an_aggregate_that_lists_them(self):
+        self.assert_problem("names states, but BC01-AGG01 lists none",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["aggregates"][0].pop("states")))
+
+    def test_the_protection_reason_source_must_resolve(self):
+        def change(d):
+            d["contexts"][0]["protection_reason"]["source"] = {"id": "H77"}
+        self.assert_problem("BC01 protection reason cites source H77",
+                            lambda: self.edit("context-map.yaml", change))
+
+    def test_a_term_relation_stays_inside_its_context(self):
+        def change(d):
+            d["contexts"]["BC01"][0]["relations"] = [{"to": "Invoice"}]
+        self.assert_problem("relates to 'Invoice', which BC01 does not define",
+                            lambda: self.edit("glossary.yaml", change))
+
+    def test_a_conflict_must_name_a_context_that_defines_the_term(self):
+        def change(d):
+            d["contexts"]["BC02"] = [t for t in d["contexts"]["BC02"] if t["term"] != "Customer"]
+        self.assert_problem("conflicts with BC02, which does not define it",
+                            lambda: self.edit("glossary.yaml", change))
+
+    def test_design_big_picture_event_unknown(self):
+        def change(d):
+            d["events"][0]["id"] = "E99"
+            d["commands"][0]["events"] = ["E99"]
+        self.assert_problem("not an Event of event-storming.yaml", lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def test_policy_reacts_in_its_own_context(self):
+        self.assert_problem("a Policy reacts in its own context",
+                            lambda: self.edit("bc02-billing/design.yaml", lambda d: d["policies"][0].update(then="BC01-C01")))
+
+    def test_policy_reacts_to_an_event_of_an_upstream_context(self):
+        code, out = self.run_validate()
+        self.assertEqual(code, 0, out)  # BC02-P01 reacts to E01 of BC01, which is upstream of BC02
+
+    def test_policy_must_not_react_to_an_event_of_a_context_that_is_not_upstream(self):
+        self.assert_problem("not upstream of BC01 in the Context Map",
+                            lambda: self.edit("bc01-ordering/design.yaml", lambda d: d["policies"].append(
+                                {"id": "BC01-P09", "when": "E03", "then": "BC01-C02"})))
+
+    def test_policy_reacts_to_an_unknown_event(self):
+        self.assert_problem("not an Event of this file or of an upstream context",
+                            lambda: self.edit("bc02-billing/design.yaml", lambda d: d["policies"][0].update(when="E99")))
+
+    def test_policy_on_an_own_big_picture_event_the_design_does_not_list(self):
+        self.assert_problem("that this design does not list in events",
+                            lambda: self.edit("bc01-ordering/design.yaml", lambda d: d["policies"].append(
+                                {"id": "BC01-P09", "when": "E02", "then": "BC01-C02"}) or d["events"].pop()))
+
+    def test_a_policy_on_an_upstream_event_must_be_listed_for_the_architecture(self):
+        self.assert_problem("list it under open_for_spec",
+                            lambda: self.edit("bc02-billing/design.yaml", lambda d: d.pop("open_for_spec")))
+
+    def test_an_abuse_case_may_be_prevented_by_a_read_model_an_external_system_or_an_edge(self):
+        for target in ("BC01-R01", "K-01"):
+            self.edit("bc01-ordering/design.yaml", lambda d, t=target: d["abuse_cases"][0].update(prevented_by=t))
+            self.assertEqual(self.run_validate()[0], 0, target)
+
+    def test_design_abuse_case_without_defence(self):
+        self.assert_problem("names no invariant, Command, Read Model, External System, edge or Hotspot",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["abuse_cases"][0].update(prevented_by="BC01-INV99")))
+
+    def test_a_catalog_hotspot_must_be_carried_by_the_design_of_its_context(self):
+        self.assert_problem("carries none from it",
+                            lambda: self.edit("bc02-billing/design.yaml", lambda d: d["hotspots"].clear()))
+
+    def test_a_constraint_must_be_cited_by_an_invariant_of_its_design(self):
+        def change(d):
+            d["aggregates"][0]["invariants"].pop()
+        self.assert_problem("constraint CON01 of BC01 is cited by no invariant",
+                            lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def test_a_command_in_an_aggregate_with_states_needs_allowed_in_or_creates(self):
+        self.assert_problem("needs allowed_in or creates: true",
+                            lambda: self.edit("bc01-ordering/design.yaml", lambda d: d["commands"][0].pop("creates")))
+
+    def test_a_creating_command_needs_moves_to_and_no_allowed_in(self):
+        self.assert_problem("creates its Aggregate",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["commands"][0].update(allowed_in=["placed"])))
+
+    def test_status_lists_what_no_design_refines_yet(self):
+        def status():
+            p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--status"],
+                               capture_output=True, text=True)
+            return json.loads(p.stdout)["big_picture_not_yet_refined"]
+        self.assertEqual(status(), {"commands": [], "policies": [], "read_models": [], "hotspots": [], "events": []})
+        self.edit("bc01-ordering/design.yaml", lambda d: d["commands"][0].pop("from"))
+        self.assertEqual(status()["commands"], ["C01"])
+        self.edit("bc02-billing/design.yaml", lambda d: d.pop("read_models"))
+        self.assertEqual(status()["read_models"], ["R01"])
+
+    def run_args(self, *args):
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), *args], capture_output=True, text=True)
+        return p.returncode, json.loads(p.stdout)
+
+    def test_context_mode_limits_the_result_to_one_design(self):
+        self.edit("bc02-billing/design.yaml", lambda d: d["commands"][0].update(aggregate="BC02-AGG99"))
+        self.assertEqual(self.run_args("--context", "bc01-ordering")[0], 0)
+        code, out = self.run_args("--context", "bc02-billing")
+        self.assertEqual(code, 1)
+        self.assertTrue(any("BC02-AGG99" in c["problem"] for c in out["cross_refs"]), out)
+
+    def test_context_mode_reports_a_missing_design(self):
+        code, out = self.run_args("--context", "bc09-nothing")
+        self.assertEqual(code, 1)
+        self.assertEqual(out["files_missing"], ["bc09-nothing/design.yaml"])
+
+    def test_context_mode_rejects_a_folder_name_that_is_not_a_context_folder(self):
+        code, out = self.run_args("--context", "ordering")
+        self.assertEqual(code, 1)
+        self.assertTrue(any("is not bc##-<ascii-kebab-name>" in c["problem"] for c in out["cross_refs"]), out)
+
+    def test_context_mode_accepts_a_trailing_slash_and_backticks(self):
+        for name in ("bc01-ordering/", "`bc01-ordering`"):
+            self.assertEqual(self.run_args("--context", name)[0], 0, name)
+
+    def test_a_folder_with_only_the_big_picture_is_valid(self):
+        for d in ("bc01-ordering", "bc02-billing"):
+            shutil.rmtree(self.folder / d)
+        (self.folder / "design-level-catalog.yaml").unlink()
+        self.assertEqual(self.run_validate()[0], 0)
+
+    def test_status_without_a_catalog(self):
+        (self.folder / "design-level-catalog.yaml").unlink()
+        st = self.run_args("--status")[1]
+        self.assertEqual((st["catalog"], st["contexts"], st["next_target"], st["all_done"]), (False, [], None, False))
+
+    def test_status_reports_a_draft_catalog_and_its_problems(self):
+        shutil.move(self.folder / "design-level-catalog.yaml", self.folder / "design-level-catalog.draft.yaml")
+        st = self.run_args("--status")[1]
+        self.assertEqual((st["catalog"], st["catalog_draft"], st["catalog_draft_problems"]), (False, True, []))
+        self.edit("design-level-catalog.draft.yaml", lambda d: d.update(rounds=3))
+        code, out = self.run_args()
+        st = self.run_args("--status")[1]
+        self.assertEqual(code, 1)
+        self.assertTrue(st["catalog_draft_problems"], st)
+
+    def test_status_reads_an_unreadable_board(self):
+        (self.folder / "bc01-ordering" / "board.md").write_text("what is this\n", encoding="utf-8")
+        st = self.run_args("--status")[1]
+        self.assertEqual(st["contexts"][0]["board_status"], "unreadable")
+        self.assertFalse(st["contexts"][0]["done"])
+
+    def test_status_is_all_done_when_every_design_is_ok_and_every_board_done(self):
+        for d in ("bc01-ordering", "bc02-billing"):
+            (self.folder / d / "board.md").write_text("BC: x | Status: done | y\n", encoding="utf-8")
+        st = self.run_args("--status")[1]
+        self.assertTrue(st["all_done"], st)
+        self.assertIsNone(st["next_target"])
+
+    def test_big_picture_done_comes_from_the_root_board(self):
+        (self.folder / "board.md").write_text("Status: done | review passed\n", encoding="utf-8")
+        self.assertTrue(self.run_args("--status")[1]["big_picture_done"])
+
+    def test_a_deferred_hotspot_must_not_stay_deferred_at_the_step_that_should_close_it(self):
+        def change(d):
+            d["hotspots"][0]["deferred"]["target_step"] = "Design-Level of Billing"
+        self.assert_problem("is deferred to 'Design-Level of Billing' again",
+                            lambda: self.edit("bc02-billing/design.yaml", change))
+
+    def test_a_target_design_may_decide_the_hotspot(self):
+        def change(d):
+            d["hotspots"][0].pop("deferred")
+            d["hotspots"][0].update(status="decided", decision="A cancelled order voids its invoice")
+        self.edit("bc02-billing/design.yaml", change)
+        self.assertEqual(self.run_validate()[0], 0)
+
+    def test_a_context_on_a_trust_boundary_needs_an_abuse_case(self):
+        self.assert_problem("lies on the trust boundary of K-02 but its design has no abuse case",
+                            lambda: self.edit("bc02-billing/design.yaml", lambda d: d.pop("abuse_cases")))
+
+    def test_an_open_hotspot_is_fine_at_the_checkpoint_but_not_at_done(self):
+        def reopen(d):
+            d["hotspots"].append({"id": "H09", "question": "Which subdomain type?", "status": "open"})
+        self.edit("event-storming.yaml", reopen)
+        (self.folder / "board.md").write_text("Status: checkpoint | waiting\n", encoding="utf-8")
+        self.assertEqual(self.run_validate()[0], 0)
+        (self.folder / "board.md").write_text("Status: done | accepted\n", encoding="utf-8")
+        code, out = self.run_validate()
+        self.assertEqual(code, 1, out)
+        self.assertTrue(any("open Hotspots H09" in p for p in self.problems(out)), out)
+
+    def test_a_timeline_row_needs_only_an_event(self):
+        def rows(d):
+            d["timeline"].append({"event": "E02"})
+        self.edit("event-storming.yaml", rows)
+        code, out = self.run_validate()
+        self.assertFalse(out["schema_errors"], out)
+        self.assertFalse([p for p in self.problems(out) if "timeline" in p or "E02" in p and "appears" in p], out)
+
+    def test_an_unknown_protection_need_points_at_a_hotspot(self):
+        def unknown(d):
+            d["contexts"][0]["protection_need"] = "unknown"
+        self.edit("context-map.yaml", unknown)
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(any("needs protection_need_hotspot" in p for p in self.problems(out)), out)
+
+        def point(d):
+            d["contexts"][0]["protection_need_hotspot"] = "H01"
+        self.edit("context-map.yaml", point)
+        self.assertEqual(self.run_validate()[0], 0)
+
+        def wrong(d):
+            d["contexts"][0]["protection_need_hotspot"] = "H77"
+        self.edit("context-map.yaml", wrong)
+        self.assertTrue(any("H77 is not a Hotspot" in p for p in self.problems(self.run_validate()[1])))
+
+    def test_a_hotspot_only_on_the_board_is_reported(self):
+        (self.folder / "board.md").write_text("Status: checkpoint | waiting\n\n| H01 | ok |\n| H09 | missing |\nBC01-H09 is a design id\n", encoding="utf-8")
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertEqual([p for p in self.problems(out) if "board.md" in p],
+                         ["board.md names Hotspot H09, which event-storming.yaml lacks"])
+
+    def test_a_system_command_may_be_a_means_but_not_for_another_actor(self):
+        def system(d):
+            d["timeline"].append({"command": "C03", "event": "E03"})
+            for r in d["timeline"]:
+                if r.get("command") == "C03" and "actor" in r:
+                    r.pop("actor")
+            d["commands"][2]["means_to"] = ["G01"]
+        self.edit("event-storming.yaml", system)
+        code, out = self.run_validate()
+        self.assertFalse([p for p in self.problems(out) if "never issues" in p], out)
+
+    def test_a_protection_reason_must_not_cite_the_hotspot_that_asks_the_question(self):
+        def circular(d):
+            d["contexts"][0]["protection_need"] = "unknown"
+            d["contexts"][0]["protection_need_hotspot"] = "H01"
+            d["contexts"][0]["protection_reason"] = {"reason": "unknown", "source": {"id": "H01"}}
+        self.edit("context-map.yaml", circular)
+        code, out = self.run_validate()
+        self.assertTrue(any("the Hotspot that asks for the need" in p for p in self.problems(out)), out)
+
+    def test_a_schema_error_names_the_failing_key(self):
+        self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertIn("hotspots/0/status", [e["path"] for e in out["schema_errors"]], out)
+
+
+if __name__ == "__main__":
+    unittest.main()

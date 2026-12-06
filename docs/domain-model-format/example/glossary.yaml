@@ -1,0 +1,22 @@
+kind: glossary
+version: 1
+contexts:
+  BC01:
+    - term: Order
+      definition: A customer's request to buy goods
+      conflicts: [{context: BC02, meaning: The basis of an invoice}]
+      relations: [{to: Order line, label: has}, {to: Customer, label: placed by}]
+    - {term: Order line, definition: One product with a quantity within an order}
+    - term: Customer
+      definition: The person who places and cancels orders
+      conflicts: [{context: BC02, meaning: The party that is invoiced}]
+  BC02:
+    - term: Order
+      definition: The placed basis of an invoice
+    - term: Invoice
+      definition: The bill for one placed order
+      relations: [{to: Order, label: bills}, {to: Customer, label: addressed to}]
+    - term: Payment
+      definition: Money received against an invoice
+      relations: [{to: Invoice, label: settles}]
+    - {term: Customer, definition: The party that is invoiced}

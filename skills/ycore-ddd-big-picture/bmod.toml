@@ -8,5 +8,5 @@ recommended_skills = ["ycore-ddd-design-level", "ycore-ddd-model-check"]
 phase = "plan"
 when = "An idea, brief or PRFAQ exists and the Bounded Contexts, Context Map or glossary are open"
 not_when = "One context's Aggregates (ycore-ddd-design-level); requirements (bmad-agent-pm); technical architecture (bmad-agent-architect)"
-writes = "context-map.md, ubiquitous-language.md, event-storming.md in the domain model folder"
+writes = "context-map.yaml, glossary.yaml, event-storming.yaml in the domain model folder, and the Markdown and diagram images generated from them"
 after = ["ycore-ddd-design-level", "bmad-agent-po"]

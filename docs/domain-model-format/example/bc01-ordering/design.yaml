@@ -1,0 +1,34 @@
+kind: design
+version: 1
+context: {id: BC01, name: Ordering}
+depth: full
+aggregates:
+  - id: BC01-AGG01
+    name: Order
+    root: Order
+    entities: [OrderLine]
+    value_objects: [Money, Address]
+    states: [placed, cancelled]
+    invariants:
+      - {id: BC01-INV01, rule: The total equals the sum of its lines, security: false, source: {id: C01}}
+      - {id: BC01-INV02, rule: Only the owner may cancel a placed order, security: true, source: {id: C02}}
+      - {id: BC01-INV03, rule: A placed order is kept for ten years, security: false, source: {id: CON01}}
+commands:
+  - {id: BC01-C01, from: C01, name: Place order, actor: Customer, actor_from: A01, may: {rule: Authenticated customer}, aggregate: BC01-AGG01, events: [E01], creates: true, moves_to: placed}
+  - {id: BC01-C02, from: C02, name: Cancel order, actor: Customer, actor_from: A01, may: {rule: The customer who placed the order}, aggregate: BC01-AGG01, events: [E02], allowed_in: [placed], moves_to: cancelled}
+events:
+  - {id: E01, name: Order placed, aggregate: BC01-AGG01}
+  - {id: E02, name: Order cancelled, aggregate: BC01-AGG01}
+policies: []
+read_models:
+  - {id: BC01-R01, name: My orders, serves: Customer, content: Orders of the signed-in customer with status}
+externals: []
+abuse_cases:
+  - {id: BC01-M01, abuse: A customer cancels another customer's order, stride: [E, T], prevented_by: BC01-INV02, protection_need: High}
+hotspots:
+  - id: BC01-H01
+    from: H01
+    question: Does a cancelled order still produce an invoice?
+    status: deferred
+    deferred: {assumption: A cancelled order voids its invoice, owner: Product owner, target_step: Design-Level of Billing}
+implementation_order: [BC01-AGG01]

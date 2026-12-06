@@ -29,5 +29,5 @@ on_complete = ""
 finalize_reviewers = [
   "Invariants: for every Aggregate, check that each invariant can be enforced inside one transaction of that Aggregate, that no invariant needs data of another Aggregate, and that every writing Command passes through the Aggregate that owns the invariant; name Aggregates too wide or too narrow.",
   "Security: check that every Command has a permission a server can enforce, that every abuse case names a defence that actually blocks it, that every invariant touching tenant separation, permissions, purpose limitation or verifiability is marked Security yes, and that every outward edge has at least one abuse case.",
-  "Consistency: hold design.md against context-map.md, ubiquitous-language.md and the catalog; flag Events of the catalog without a Command, terms that differ from the glossary, External Systems not behind an ACL named in the Context Map, and Hotspots deferred without assumption, owner and target step.",
+  "Consistency: hold design.yaml against context-map.yaml, glossary.yaml and the catalog; flag Events of the catalog without a Command, terms that differ from the glossary, External Systems not behind an ACL named in the Context Map, and Hotspots deferred without assumption, owner and target step.",
 ]

@@ -8,5 +8,5 @@ recommended_skills = ["ycore-ddd-model-check"]
 phase = "plan"
 when = "After the Big Picture, to design the Aggregates, invariants and permissions of a context"
 not_when = "Finding the contexts (ycore-ddd-big-picture); implementing (bmad-build)"
-writes = "design-level-catalog.md and <bc-id>-<name>/design.md in the domain model folder"
+writes = "design-level-catalog.yaml and <bc-id>-<name>/design.yaml in the domain model folder, and the Markdown and diagram images generated from them"
 after = ["bmad-agent-po", "ycore-ddd-model-check"]

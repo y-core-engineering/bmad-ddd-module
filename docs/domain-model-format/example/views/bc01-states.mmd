@@ -1,0 +1,5 @@
+stateDiagram-v2
+    state "placed" as s_placed
+    state "cancelled" as s_cancelled
+    [*] --> s_placed : Place order
+    s_placed --> s_cancelled : Cancel order

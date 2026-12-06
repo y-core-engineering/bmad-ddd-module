@@ -1,0 +1,48 @@
+flowchart LR
+    A01["A01 Customer"]:::actor
+    A02["A02 Accountant"]:::actor
+    C01["C01 Place order"]:::command
+    C02["C02 Cancel order"]:::command
+    C03["C03 Create invoice"]:::command
+    C04["C04 Record payment"]:::command
+    subgraph ctx_BC01["BC01 Ordering"]
+        E01("E01 Order placed"):::event
+        E02("E02 Order cancelled"):::event
+    end
+    style ctx_BC01 fill:#f9fafb,stroke:#6b7280
+    subgraph ctx_BC02["BC02 Billing"]
+        E03("E03 Invoice created"):::event
+        E04("E04 Payment received"):::event
+    end
+    style ctx_BC02 fill:#f9fafb,stroke:#6b7280
+    P01{{"P01 whenever E01 then C03"}}:::policy
+    X01["X01 Payment provider"]:::external
+    R01["R01 Open invoices"]:::readmodel
+    E01 --> P01
+    P01 --> C03
+    R01 -.-> A02
+    A01 --> C01
+    C01 --> E01
+    A01 --> C02
+    C02 --> E02
+    A02 --> C03
+    C03 --> E03
+    A02 --> C04
+    C04 --> E04
+    C04 -.-> X01
+    subgraph legend["Legend"]
+        direction TB
+        L_actor["Actor"]:::actor
+        L_command["Command"]:::command
+        L_event("Domain Event"):::event
+        L_external["External system"]:::external
+        L_policy{{"Policy"}}:::policy
+        L_readmodel["Read Model"]:::readmodel
+    end
+    style legend fill:#ffffff,stroke:#9ca3af
+    classDef actor fill:#fef08a,stroke:#a16207,color:#111827
+    classDef command fill:#bfdbfe,stroke:#1d4ed8,color:#111827
+    classDef event fill:#fed7aa,stroke:#c2410c,color:#111827
+    classDef external fill:#fbcfe8,stroke:#be185d,color:#111827
+    classDef policy fill:#e9d5ff,stroke:#7e22ce,color:#111827
+    classDef readmodel fill:#bbf7d0,stroke:#15803d,color:#111827

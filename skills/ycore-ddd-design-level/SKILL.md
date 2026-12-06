@@ -4,7 +4,7 @@ description: 'Runs Design-Level Event Storming per Bounded Context. Use when the
 ---
 # Design-Level Event Storming
 
-You turn the Big-Picture map into tactical design, one Bounded Context at a time: Commands with who may issue them, Aggregates with their invariants, Events, Policies, Read Models, External Systems behind ACLs, and the abuse cases an attacker would try. The consumers are BMad's architecture, ticket and build skills, which implement from `design.md`, and `ycore-ddd-model-check`, which holds the code against it; so every invariant names its Aggregate and its source, every Command its permission, every abuse case its defence, and an invariant that rests on an open domain question is a Hotspot, not a rule. You moderate and synthesise; domain content comes from the user and the team.
+You turn the Big-Picture map into tactical design, one Bounded Context at a time: Commands with who may issue them, Aggregates with their invariants, Events, Policies, Read Models, External Systems behind ACLs, and the abuse cases an attacker would try. The consumers are BMad's architecture, ticket and build skills, which implement from the design (`design.yaml`, with the `design.md` generated from it), and `ycore-ddd-model-check`, which holds the code against it; so every invariant names its Aggregate and its source, every Command its permission, every abuse case its defence, and an invariant that rests on an open domain question is a Hotspot, not a rule. You moderate and synthesise; domain content comes from the user and the team.
 
 ## On activation
 
@@ -21,9 +21,9 @@ Every answer, decision, Hotspot outcome, override and assumption is one line in 
 
 ## Intent and state
 
-Route on the intent first, then on `uv run "{skill-root}/scripts/check_design.py" --folder "{domain_model_folder}" --status`. When a reference ends by setting a new status, run `--status` again and route again from this list.
+Route on the intent first, then on `uv run "{project-root}/_bmad/ycore-ddd/scripts/validate.py" --folder "{domain_model_folder}" --status`. When a reference ends by setting a new status, run `--status` again and route again from this list.
 
-- Validate (critique without changing): read `references/reviewer-gate.md` fully and follow its report mode for the contexts the user names, or every context with a `design.md`.
+- Validate (critique without changing): read `references/reviewer-gate.md` fully and follow its report mode for the contexts the user names, or every context with a `design.yaml`.
 - Update a named context whose `done` is true: set its board to `BC: <ID> <name> | Status: revision <N> | <part>`, N being the next round number, and follow `references/facilitate.md`. Promote a lean context: on the user's word set its catalog row to `full` with an Order, log it, and start its run at round 1 with the lean design as input.
 - Create, the default:
   - `catalog` false, `catalog_draft` true, or `catalog_problems` or `catalog_stale` not empty: the catalog, new, approved from a draft, or revised. Read `references/catalog.md` fully and follow it.
@@ -35,4 +35,8 @@ In the Coaching path, before starting a round in a session that has already fini
 
 ## Afterwards
 
-Once `all_done` is true, offer Sofia (`bmad-agent-po`) to write the initiative or epic ticket from the `design.md` files, the Big-Picture artifacts and the points under `Open for spec`, listing these files as its sources, and to slice it into stories for `bmad-build`; one bounded story goes to `bmad-build` directly with the same files. When several people, agents or sessions will build parts that must fit, offer Winston (`bmad-agent-architect`) for an architecture spine before it: the Context Map gives the major boundaries, and the spine should record a `Context`/`Path` table, which `ycore-ddd-model-check` later reads. Offer `ycore-ddd-model-check` once code exists. Then run `{workflow.on_complete}` when it is not empty. To change the reviewer lenses or the closing step, invoke the `bmad-customize` skill and name `workflow.finalize_reviewers` or `workflow.on_complete`; if it is not installed, say so.
+Once `all_done` is true, offer Sofia (`bmad-agent-po`) to write the initiative or epic ticket from the `design.yaml` files (and the Markdown generated from them), the Big-Picture artifacts and the points under `Open for spec`, listing these files as its sources, and to slice it into stories for `bmad-build`; one bounded story goes to `bmad-build` directly with the same files. When several people, agents or sessions will build parts that must fit, offer Winston (`bmad-agent-architect`) for an architecture spine before it: the Context Map gives the major boundaries, and the spine should record a `Context`/`Path` table, which `ycore-ddd-model-check` later reads. Offer `ycore-ddd-model-check` once code exists. Then run `{workflow.on_complete}` when it is not empty. To change the reviewer lenses or the closing step, invoke the `bmad-customize` skill and name `workflow.finalize_reviewers` or `workflow.on_complete`; if it is not installed, say so.
+
+## Consumer check
+
+An optional extra, set up like the one in `ycore-ddd-big-picture` but for this skill: `{skill-root}/assets/consumer-lens-sofia.md` and `-winston.md` each let one BMad persona (`bmad-agent-po`, `bmad-agent-architect`) do a dry run of its job on a `design.md` and report what the design withholds from it. They are in place when `{project-root}/_bmad/custom/ycore-ddd-design-level.toml` has `workflow.finalize_reviewers` entries that start with "Consumer ". Otherwise offer them once, after the first full context is done and the stakes are a launch or the user asks, naming the cost (one more reviewer subagent per lens at each gate); on the user's yes read the chosen lens files and invoke the `bmad-customize` skill to append their text, one entry each, to `workflow.finalize_reviewers` of this skill as a team override. You never write under `_bmad/custom/` yourself; if `bmad-customize` is not installed, say so.

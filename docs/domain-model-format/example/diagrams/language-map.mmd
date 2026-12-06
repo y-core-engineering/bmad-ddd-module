@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph ctx_BC01["BC01 Ordering · Ubiquitous Language"]
+        T_BC01_Order("Order"):::term
+        T_BC01_Order_line("Order line"):::term
+        T_BC01_Customer("Customer"):::term
+    end
+    style ctx_BC01 fill:#ffffff,stroke:#6b7280
+    subgraph ctx_BC02["BC02 Billing · Ubiquitous Language"]
+        T_BC02_Order("Order"):::term
+        T_BC02_Invoice("Invoice"):::term
+        T_BC02_Payment("Payment"):::term
+        T_BC02_Customer("Customer"):::term
+    end
+    style ctx_BC02 fill:#ffffff,stroke:#6b7280
+    T_BC01_Order -- "has" --> T_BC01_Order_line
+    T_BC01_Order -- "placed by" --> T_BC01_Customer
+    T_BC02_Invoice -- "bills" --> T_BC02_Order
+    T_BC02_Invoice -- "addressed to" --> T_BC02_Customer
+    T_BC02_Payment -- "settles" --> T_BC02_Invoice
+    T_BC01_Order <-. "same term" .-> T_BC02_Order
+    T_BC01_Customer <-. "same term" .-> T_BC02_Customer
+    classDef term fill:#ffffff,stroke:#111827,color:#111827

@@ -1,16 +1,16 @@
 # The Bounded Context catalog
 
-The outcome is `{domain_model_folder}/design-level-catalog.md`, approved by the user, with the memlog `{domain_model_folder}/design-level.memlog.md` as its derivation. `{domain_model_folder}`, the artifact language, the memlog command and `{skill-root}` come from the skill's activation. The catalog decides which contexts get a full team run, in which order, and what each run must know beforehand, so a run only has to pick its target.
+The outcome is `{domain_model_folder}/design-level-catalog.yaml`, approved by the user, with the memlog `{domain_model_folder}/design-level.memlog.md` as its derivation. `{domain_model_folder}`, the artifact language, the memlog command and `{skill-root}` come from the skill's activation. The catalog decides which contexts get a full team run, in which order, and what each run must know beforehand, so a run only has to pick its target.
 
 ## Input
 
-A `design-level-catalog.draft.md` from a headless run is a proposal: show it, settle every `[ASSUMPTION]` with the user or keep it as a Hotspot, and on approval write it as `design-level-catalog.md` and delete the draft.
+A `design-level-catalog.draft.yaml` from a headless run is a proposal (the validator checks it against the schema and reports `catalog_draft`): show it, settle every `[ASSUMPTION]` with the user or keep it as a Hotspot, and on approval rename it to `design-level-catalog.yaml` and render.
 
 A memlog with entries is the state of an interrupted catalog: rebuild catalog and clarification list from it and continue with the first open point.
 
-A catalog that exists but has problems, or differs from `context-map.md` (the `--status` output names both), is revised rather than rebuilt: show each difference, settle it with the user, keep the IDs and folders of unchanged contexts, and log every change.
+A catalog that exists but has problems, or differs from `context-map.yaml` (the `--status` output names both), is revised rather than rebuilt: show each difference, settle it with the user, keep the IDs and folders of unchanged contexts, and log every change.
 
-Otherwise read the Big Picture: `context-map.md`, `event-storming.md`, `ubiquitous-language.md`, `board.md` with its Hotspot outcomes, `workshop-brief.md` and `big-picture.memlog.md` for the team, constraints and regulation, and the idea or product brief they name. Aggregate candidates live only on `board.md` and in `rounds/`. When `--status` reports `big_picture_done` false, the Big Picture is unfinished: recommend finishing it with `ycore-ddd-big-picture` and continue only on the user's word, logged. Look also for decision records (`**/adr/**`, an architecture document) and earlier Design-Level results. A model from elsewhere (a Miro export, a CSV, another team's board) is fine as input; then name the files you used.
+Otherwise read the Big Picture: `context-map.yaml`, `event-storming.yaml`, `glossary.yaml` (the generated Markdown beside them reads faster), `board.md` with its Hotspot outcomes, `workshop-brief.md` and `big-picture.memlog.md` for the team, constraints and regulation, and the idea or product brief they name. Aggregate candidates live only on `board.md` and in `rounds/`. When `--status` reports `big_picture_done` false, the Big Picture is unfinished: recommend finishing it with `ycore-ddd-big-picture` and continue only on the user's word, logged. Look also for decision records (`**/adr/**`, an architecture document) and earlier Design-Level results. A model from elsewhere (a Miro export, a CSV, another team's board) is fine as input; then name the files you used.
 
 Design-Level needs settled context boundaries. Judge the input first:
 
@@ -56,13 +56,13 @@ Log every answer with its decision and effect, and every catalog field as it bec
 
 ## Writing it
 
-Show the catalog in at most 25 lines and write it on approval; show only changed lines after a correction. `design-level-catalog.md` holds:
+Show the catalog in at most 25 lines and write it on approval; show only changed lines after a correction. `design-level-catalog.yaml` (kind `catalog`) holds:
 
-- `## Contexts`: table `| BC | Context | Folder | Subdomain | MVP | Depth | Order | Events | Aggregate candidates | Hotspots | External systems |`, Depth `full` or `lean`, Order a number for full contexts and `-` for lean ones.
-- `## Constraints`: per full context, each constraint with its source.
-- `## Team`: the Domain Experts per full context.
-- `## Blocking Hotspots`: ID, question, which context and round it blocks, source.
-- `## Working mode`: `coaching` or `fast`.
-- `## Rounds`: the maximum per run.
+- `contexts`: per context `bc`, `name`, `folder`, `subdomain`, `mvp`, `depth` (`full` or `lean`), `order` (a number for full contexts, absent for lean ones), `events`, `aggregate_candidates`, `hotspots`, `external_systems`.
+- `constraints`: per context each constraint with an `id` (`CON##`), its `text` and its `source`.
+- `team`: the Domain Experts per full context.
+- `blocking_hotspots`: `id`, question, which context and round it blocks, source; a Hotspot that is already deferred or decided in the Big Picture does not block.
+- `working_mode`: `coaching` or `fast`.
+- `rounds`: the maximum per run, at least 7.
 
-Done when the catalog is written and its approval logged, `uv run "{skill-root}/scripts/check_design.py" --folder "{domain_model_folder}" --status` reports no `catalog_problems` and no `catalog_stale`, every constraint has a source, every Aggregate candidate is marked as candidate, and every open point is a Hotspot at its context. Then offer the first run, or the lean notes, in this session or a fresh one.
+Done when the catalog is written and its approval logged, `uv run "{project-root}/_bmad/ycore-ddd/scripts/validate.py" --folder "{domain_model_folder}" --status` reports no `catalog_problems` and no `catalog_stale`, every constraint has a source, every Aggregate candidate is marked as candidate, and every open point is a Hotspot at its context. Then render (`render.py markdown`) and offer the first run, or the lean notes, in this session or a fresh one.
