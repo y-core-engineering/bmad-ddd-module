@@ -2,20 +2,34 @@
 
 A small web shop: customers place and cancel orders, every placed order is invoiced, invoices are settled through an external payment provider. The whole idea is [`idea.md`](../domain-model-format/example/idea.md); the finished model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
-This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Everything quoted here is real content of the example; paths below are relative to it.
+This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Everything quoted here is real content of the example (shortened where it says so); paths below are relative to it.
 
 > The example is a hand-written fixture that the module's tests run against, not the output of an agent run. A real run produces more (a board, round files, memlogs, reviewer reports), and its model has the same shape. The excerpts show the shape.
 
 ## The idea
 
-```text
-Customers order products. Every placed order is invoiced, and invoices are settled
-through an external payment provider.
+```markdown
+## What it is about
 
-Result: Orders and invoices are kept apart. Delivery addresses are personal data.
-Payment data is regulated, the shop never stores card data. Orders must be
-traceable for ten years.
+A small web shop. Customers order products. Every placed order is invoiced, and invoices are settled through an external payment provider.
+
+## Who uses it
+
+- Customers place and cancel orders.
+- The accountant makes sure every placed order is invoiced and paid.
+
+## Result
+
+Orders and invoices are kept apart: what the customer ordered, and what the shop bills. Delivery addresses are personal data. Payment data is regulated, and the shop never stores card data; the payment provider does. Orders must be traceable for ten years.
+
+## Not part of the idea
+
+- delivery and returns
+- discounts and loyalty
+- stock keeping
 ```
+
+(The section *Flow* of [`idea.md`](../domain-model-format/example/idea.md) is left out here: the four steps place an order, invoice it, record the payment, and cancel.)
 
 Two things in it matter later: the *Result* section names constraints (ten years, no card data) that end up as `CON01` and as protection reasons, and *Not part of the idea* (delivery, discounts, stock) keeps the scope closed.
 
@@ -40,7 +54,7 @@ Every context carries why it exists (`subdomain`, with its reason in `event-stor
 
 ![Context Map](../domain-model-format/example/diagrams/context-map.svg)
 
-Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider sits outside, behind an Anti-Corruption Layer, across a trust boundary (dashed): Billing must not trust what arrives from it.
+Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider sits outside, behind an Anti-Corruption Layer, across a trust boundary (the thick red arrow): Billing must not trust what arrives from it.
 
 ### `glossary.yaml`: one meaning per term and context
 
@@ -115,7 +129,7 @@ It was deferred with the user's word, an assumption, an owner and the step where
 | BC01 | Ordering | Core | full | 1 | E01, E02 | Order |
 | BC02 | Billing | Supporting | lean | - | E03, E04 | Invoice |
 
-It also holds the constraints (`CON01`: "Orders must be traceable for 10 years", with its source), the team of Domain Experts per context, blocking Hotspots and the working mode.
+The table is an excerpt; the generated one also shows the folder, MVP flag, Hotspots, External Systems and whether a design is written. The catalog also holds the constraints (`CON01`: "Orders must be traceable for 10 years", with its source), the team of Domain Experts per context, blocking Hotspots and the working mode.
 
 ## Step 3: a design per context
 
@@ -151,7 +165,7 @@ The generated flow and state pictures:
 
 ### The lean design of Billing (`bc02-billing/design.yaml`)
 
-Billing is Supporting, so it gets a lean design: Aggregates, Commands, Events and the necessary invariants, without a team run (`why_lean` says why). Two things in it are worth reading:
+Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants. Two things in it are worth reading:
 
 ```yaml
 policies:
@@ -177,7 +191,7 @@ Because Billing lies behind a trust boundary (`K-02`), the validator requires at
 
 ## What the validator checks across the files
 
-Run `validate.py --folder example` and it resolves every link: each `from` points at a Big-Picture element, each `source` at a real ID, each Policy's `when` at an Event of the same design or of an upstream context, each deferred Hotspot at its target. [`docs/notation.md`](../notation.md#what-the-validator-checks-beyond-the-schema) lists every rule. Change one thing and see: rename `E01` in `event-storming.yaml` and the validator reports the references that now dangle.
+Run `validate.py --folder example` and it resolves every link: each `from` points at a Big-Picture element, each `source` at a real ID, each Policy's `when` at an Event of the same design or of an upstream context, each deferred Hotspot at its target. [`docs/notation.md`](../notation.md#what-the-validator-checks-beyond-the-schema) lists every rule. Change one thing and see: rename `E01` to `E99` in `event-storming.yaml` only, and the validator fails with, among others, `E01 is not an Event of event-storming.yaml` for Ordering's design and `BC02-P01 reacts to E01, not an Event of this file or of an upstream context` for Billing's.
 
 ## Where to go from here
 

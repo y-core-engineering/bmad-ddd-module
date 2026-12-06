@@ -49,7 +49,7 @@ The target is the context you name, otherwise `next_target` from `--status`: the
 uv run _bmad/ycore-ddd/scripts/validate.py --folder docs/ddd --status
 ```
 
-The JSON per context shows `board_status` (empty, `round N`, `checkpoint`, `review`, `done`, `revision N`), `design_ok` (the design file is valid) and `done`. Use it to see where a run stands; the skill routes from the same data.
+The JSON per context shows `board_status` (`null` while no board exists, otherwise `round N`, `checkpoint`, `review`, `done`, `revision N`, or `unreadable` when the first line is not a valid status), `design_ok` (the design file is valid) and `done`. Use it to see where a run stands; the skill routes from the same data.
 
 ## 4. A full run: seven rounds
 
@@ -87,7 +87,7 @@ uv run _bmad/ycore-ddd/scripts/render.py markdown docs/ddd
 bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/bc01-ordering/diagrams
 ```
 
-`--context` checks one design with the cross-references it needs and ignores the other files' findings. Then the reviewer gate (fresh-context reviewers for invariants, security and consistency) writes `reviews/<bc>-review-<lens>.md`, applies only fixes that restore what is already established, and turns everything that needs a domain answer into a Hotspot. In the Fast path you get all of them in one final acceptance per context.
+`--context` checks one design with the cross-references it needs and ignores the other files' findings. Then the reviewer gate (fresh-context reviewers for invariants, security and consistency; for a lean context only when you ask for it) writes `reviews/<bc>-review-<lens>.md`, applies only fixes that restore what is already established, and turns everything that needs a domain answer into a Hotspot. In the Fast path you get all of them in one final acceptance per context.
 
 You read `design.md` and the pictures (flow, state diagram per Aggregate). What to look at: [the running example](03-running-example.md#step-3-a-design-per-context).
 
@@ -127,9 +127,9 @@ While a gap is open, the context is not done, and `validate.py --status` lists i
 
 | Say | Effect |
 |---|---|
-| "Update the design of Billing: …" | the context's board goes to `Status: revision <N> | <part>` and a revision round runs, then review again |
+| "Update the design of Billing: …" | the context's board goes to `Status: revision <N> \| <part>` and a revision round runs, then review again |
 | "Validate the design of Ordering" | the reviewers critique without changing anything and write a report |
-| headless | as in the Big Picture: nothing is asked, assumptions become Hotspots, a full context stops at the checkpoint with `BC: <ID> <name> | Status: checkpoint | waiting for the user`, a lean one before its board is written |
+| headless | as in the Big Picture: nothing is asked, assumptions become Hotspots, a full context stops at the checkpoint with `BC: <ID> <name> \| Status: checkpoint \| waiting for the user`, a lean one before its board is written |
 
 ## Cost
 

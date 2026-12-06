@@ -1,6 +1,8 @@
 # 6. How to build and check
 
-With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. ycore-ddd changes nothing about how the BMad skills work; it gives them better input and, at the end, a conformance check.
+With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. ycore-ddd changes nothing about how the BMad skills work, except through the two optional bindings of [page 2](02-install.md#optional-bindings); it gives them better input and, at the end, a conformance check.
+
+> **Maturity.** The scripts of the model check (`scope.py`, `check_report.py`) have unit tests. The check as a whole, with its fresh-context checker, has not yet been run on a real codebase with this version; the five checks and the decision flow below are the intended behaviour as the skill specifies it. The worked loop at the end is illustrative.
 
 ## 1. From the model to a build
 
@@ -113,7 +115,7 @@ Illustrative: you built the cancel-order story without the model.
 
 1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." Place in the code: `src/ordering/cancel.py`; counterpart in the model: `BC01-C02` has no such input.
 2. You decide: **update the model**. The refund reason is real domain knowledge nobody had decided.
-3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02`, perhaps an invariant, and Billing's Hotspot `BC02-H01` (does a cancelled order still produce an invoice?) is decided at last.
+3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02`, perhaps an invariant, and the question whether a cancelled order still produces an invoice (Hotspot `H01` in the Big Picture, `BC02-H01` in Billing's design) is decided at last.
 4. The next check no longer reports it.
 
 The same finding could instead have been **fixed in code** (remove the input) or **accepted** with a reason. The check does not choose; you do.

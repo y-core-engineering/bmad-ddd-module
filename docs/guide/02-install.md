@@ -6,7 +6,7 @@ The [README](../../README.md#installation) holds the installation commands and t
 
 | Need | Why |
 |---|---|
-| An agent that reads Agent Skills and can run subagents (tested: Claude Code, OpenCode) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
+| An agent that reads Agent Skills and can run subagents (the README names Claude Code and OpenCode as tested) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
 | BMad 7.0.0 or later in the project | the module record `bmod.toml` and the installer scripts require it; BMad 6 is not supported |
 | [`uv`](https://docs.astral.sh/uv/) | the scripts are single files with inline dependencies (`pyyaml`, `jsonschema`); `uv run` fetches them on first use |
 | Git | the model check takes its scope from commits, and `bmad-build` ends with a commit |
@@ -50,7 +50,7 @@ The answers land in `_bmad/config.toml` under `[modules.ycore-ddd]`. `bmad setup
 
 ### 4. Check that it worked
 
-Five scripts must now exist:
+Five files must now exist (three Python scripts, the JSON schema and a shell script):
 
 ```bash
 ls _bmad/ycore-ddd/scripts
@@ -60,7 +60,9 @@ ls _bmad/ycore-ddd/scripts
 memlog.py  mermaid-render.sh  render.py  schema.json  validate.py
 ```
 
-If the folder holds only `.gitkeep`, the installed `bmad` is older than version 7 and ignores the module's script list. Update BMad (`npx skills update -p`) and run `bmad setup` again.
+If the folder holds only `.gitkeep`, the installed `bmad` is probably older than version 7 and does not read the module's script list (that is what happened with a 6.13 installer in a test). Update BMad (`npx skills update -p`) and run `bmad setup` again.
+
+The model check's own two scripts, `scope.py` and `check_report.py`, are not copied; the skill runs them from its own folder.
 
 Then see that the validator runs:
 
@@ -68,10 +70,10 @@ Then see that the validator runs:
 uv run _bmad/ycore-ddd/scripts/validate.py --help
 ```
 
-The first run downloads `pyyaml` and `jsonschema`; later runs start at once. To try it on a finished model, copy the [example](../domain-model-format/example/) anywhere and run:
+The first run downloads `pyyaml` and `jsonschema`; later runs start at once. To try it on a finished model, take the [example](../domain-model-format/example/) from the module's repository (it is not installed into your project: `git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module /tmp/ddd`) and run:
 
 ```bash
-uv run _bmad/ycore-ddd/scripts/validate.py --folder path/to/example
+uv run _bmad/ycore-ddd/scripts/validate.py --folder /tmp/ddd/docs/domain-model-format/example
 ```
 
 ```json
@@ -88,10 +90,10 @@ Exit code 0 means no gaps, 1 means gaps were found, 2 means the folder could not
 And that the images can be made (needs Node and Chrome):
 
 ```bash
-bash _bmad/ycore-ddd/scripts/mermaid-render.sh path/to/example/diagrams
+bash _bmad/ycore-ddd/scripts/mermaid-render.sh /tmp/ddd/docs/domain-model-format/example/diagrams
 ```
 
-The last line reads `Done: N rendered, M up to date, 0 failed.` Anything other than `0 failed` means a diagram did not render; the line above it names the file.
+It prints `Done: N rendered, M up to date, 0 failed.` and exits 0. If a diagram does not render, the count of failed is above zero, the lines below it (`Error: <file>`, on stderr) name the files, and the exit code is 1.
 
 ## Optional bindings
 

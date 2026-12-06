@@ -4,6 +4,23 @@ The Big Picture takes an idea and ends with three YAML files: the Bounded Contex
 
 Conversations shown here are **illustrative**: they show the shape of a run, not recorded output.
 
+## In short
+
+```text
+Run a big picture event storming for docs/idea.md
+```
+
+Say that to your agent in a project where the module is set up ([page 2](02-install.md)). You answer a few questions, approve a brief, and either answer Hotspots after each round (Coaching) or once at the end (Fast). What you get, in the domain model folder (`docs/ddd` by default):
+
+```text
+context-map.yaml  glossary.yaml  event-storming.yaml      the model (source)
+context-map.md  ubiquitous-language.md  event-storming.md  generated, for reading
+diagrams/*.svg                                              generated pictures
+workshop-brief.md  board.md  rounds/  reviews/  *.memlog.md  the run's state and reviews
+```
+
+Time and cost: a headless run on a tiny idea (hello world, one context) took about eight minutes of agent time in our trial; a real domain takes longer, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model, roughly 100,000 tokens each. A hobby-level run with DDD-lite is a fraction of a launch run. The Coaching path has not been run end to end with a person yet ([what has been tried](07-maintain-and-troubleshoot.md#what-has-been-tried)).
+
 ## 1. Write the idea down
 
 The skill works from any text: a product brief, a PRFAQ, a PRD draft or a page of notes. It looks for `*brief*`, `*prfaq*`, `*prd*`, `*idea*` and `*vision*` files if you name none and asks you to confirm the hit.
@@ -95,7 +112,7 @@ After every merge the facilitator sorts each new Hotspot before anyone asks you.
 | Kind | Example | What happens |
 |---|---|---|
 | **Domain** | scope, a context boundary, a term, an invariant, a protection need | stays a Hotspot and goes through the checkpoint to you |
-| **Technical** | a format, a code, an exit status, a protocol | becomes a note under `Open for spec` for the ticket and the architecture; nobody is asked |
+| **Technical** | a format, a code, a signal, platform behaviour, how something is implemented | becomes a note under `Open for spec` for the ticket and the architecture; nobody is asked |
 | **Answerable** | the idea, the brief, the memlog or the environment already says | answered by the facilitator, with the source named, logged as decided |
 
 A Hotspot you are asked ends in one of three states, recorded with decision and date:
@@ -117,7 +134,17 @@ hotspots:
 
 ## 5. Review and final acceptance
 
-After the last round the facilitator writes the artifacts as a draft, runs the checks below and starts the reviewer gate: fresh-context agents that see none of the conversation. Three lenses run by default:
+The first line of `board.md` is the status, and the order of its values differs by path:
+
+| Path | Statuses in order |
+|---|---|
+| Coaching | `round N` (each round's Hotspots asked) → `checkpoint` (you settle every remaining domain Hotspot) → `review` (artifacts written, reviewer gate) → `done`; if the gate finds an open domain question the status goes back to `checkpoint` |
+| Fast | `round N` → `review` (the draft artifacts are written and the reviewer gate runs on the draft) → `checkpoint` (the single final acceptance: all open questions at once) → `done` |
+| Headless | as Fast, and stops at `checkpoint` with `Status: checkpoint \| waiting for the user` |
+
+![States of a Big Picture run](../diagrams/big-picture-states.svg)
+
+The reviewer gate is fresh-context agents that see none of the conversation. Three lenses run by default:
 
 | Lens | Checks |
 |---|---|

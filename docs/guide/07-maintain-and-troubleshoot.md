@@ -55,8 +55,8 @@ jobs:
   model:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: python -m pip install "pyyaml>=6" "jsonschema>=4"
       - name: Validate the model
@@ -65,7 +65,7 @@ jobs:
         run: python _bmad/ycore-ddd/scripts/render.py markdown docs/ddd --check --no-images
 ```
 
-`--root .` also requires that every `{doc: …}` source exists. `--no-images` leaves out the check for the SVG files, which need Chrome to produce; drop it if you commit the images.
+`--root .` also requires that every `{doc: …}` source exists; the paths are read relative to the root you give, so with `--root .` cite `docs/idea.md`, not `idea.md`. The job needs the scripts in the repository: commit `_bmad/ycore-ddd/scripts/` (they are small files), or install them in the job the way you did locally. `--no-images` leaves out the check for the SVG files, which need Chrome to produce; drop it if you commit the images.
 
 A pre-commit hook with the same two commands catches a hand edit of a generated file before it is committed.
 
@@ -78,7 +78,7 @@ A pre-commit hook with the same two commands catches a hand edit of a generated 
 | a check inside a build loop or the retrospective | the model check also runs headless when a caller pre-supplies the inputs; the retrospective binding does this when the report is missing |
 | to finish a headless run | open a new interactive session with the same request; the skill routes from the board's status line and the files, and asks for the acceptance |
 
-A headless run never ends `complete`: the final acceptance needs a person, because every domain question is yours.
+A headless Big Picture or Design Level never ends `complete`: the final acceptance needs a person, because every domain question is yours. A headless model check ends `complete` once its report passes `check_report.py`; the decisions on its findings stay pending until you take them.
 
 ## Continue an interrupted run
 
@@ -112,6 +112,10 @@ Overrides land under `_bmad/custom/`; the skills never write there themselves.
 | `--status` says `unreadable` for a context board | the first line of `<bc>/board.md` is not a valid status line; the skill asks which round was last merged |
 | a `.md` model from version 0.2 | not converted (breaking change of 0.3.0); run the Big Picture again |
 | a ycore-ddd skill says BMad is not set up | run `bmad setup`; the skills never install anything themselves |
+| a round of a workshop ends without its participant file, or a subagent fails | the facilitator records a blocked round in the iterations log and the memlog; start the same request again in a new session, it resumes from the status line and the files. Without a subagent tool at all, the roles run one after another in one context and the result is marked as not independent |
+| a run stops with a token or context limit | start a new session with the same request; nothing is lost that was logged. In the Coaching path the skill offers to continue in a fresh session after each round |
+| `check_report.py` lists missing sections or findings without locations | the skill sends the gaps back to the checker once, named; if they remain, the report's frame says so |
+| `scope.py` notes a plan without a baseline or a derived range end | it is a note for the report's frame; the skill asks whether `HEAD` is the end of the work and can run again with `--to <commit>` |
 | a new skill or renamed skill is not found | start a new agent session; a running one keeps the skill list it started with |
 
 ## What has been tried

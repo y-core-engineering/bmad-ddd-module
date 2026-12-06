@@ -14,16 +14,27 @@ This page fixes the words the rest of the guide uses and shows where each one en
 | External System | A system outside the one being built | `externals` (`X01`) | Payment provider |
 | Hotspot | A question nobody can answer from the sources | `hotspots` (`H01`) | Does a cancelled order still produce an invoice? |
 | Bounded Context | A boundary inside which every term has exactly one meaning | `context-map.yaml` (`BC01`) | Ordering, Billing |
-| Subdomain | How much a context matters: Core, Supporting or Generic | `subdomain` on a context | Ordering is Core, Billing Supporting |
+| Subdomain | How much a context matters: Core (what differentiates you), Supporting (needed, not differentiating), Generic (buy it), or External for a system outside | `subdomain` on a context | Ordering is Core, Billing Supporting, the payment provider External |
 | Context Map | The contexts and the relationships between them | `context-map.yaml` (`edges`, `K-01`) | Ordering publishes placed orders to Billing |
 | Ubiquitous Language | The agreed terms of a context | `glossary.yaml` | "Order" in Ordering, "Order" in Billing |
 | Aggregate | A cluster of objects that changes as one unit and guards its rules | `design.yaml` (`BC01-AGG01`) | Order |
 | Invariant | A rule an Aggregate must never break | `design.yaml` (`BC01-INV01`) | The total equals the sum of its lines |
 | Abuse case | How someone could misuse a feature, classified by STRIDE | `design.yaml` (`BC01-M01`) | A customer cancels another customer's order |
+| STRIDE | Six kinds of threat: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege | `stride: [E, T]` on an abuse case | the cancel abuse is Elevation and Tampering |
+| Anti-Corruption Layer (ACL) | A translation layer that keeps another system's model out of a context | `patterns` on an edge, `externals` in a design | Billing translates payment results into its own Events |
+| Published Language, Open Host Service | Context Map patterns: a documented format the upstream publishes; an upstream that offers a stable service interface to everyone | `patterns` on an edge (`K-01`, `K-02`) | Ordering publishes placed orders |
+| Event Storming | A workshop method: lay out the Events of a domain on a timeline and ask where the questions are. Big Picture is the whole-domain variant, Design Level the per-context one | the two skills | |
+| GRL, URN | Goal-oriented Requirement Language and the User Requirements Notation it belongs to (ITU-T Z.151): goals, softgoals (qualities), and how tasks serve them | `goals` of an Actor, `means_to`, `contributions` | "Ordering feels quick" |
+
+## BMad in two paragraphs
+
+The module is a community module for the [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), a set of skills and agent personas for planning and building software with an AI agent. The ones this guide mentions: John (`bmad-agent-pm`) writes a PRD, Sally (`bmad-agent-ux-designer`) the UX contract, Winston (`bmad-agent-architect`) an architecture document that fixes the decisions which keep separately built parts consistent, Sofia (`bmad-agent-po`) the ticket tree. A ticket tree is an initiative that splits into epics and epics into stories, each ticket being the specification at its level. `bmad-build` implements one story or feature (plan, code, review, verify), `bmad-retrospective` closes an epic, and `bmad-customize` changes how a skill behaves per project, which is how this module's two optional bindings are made.
+
+BMad covers requirements and the build, but none of its skills models the domain: Bounded Contexts, a Context Map, a glossary per context, Event Storming and invariants are missing. That is the gap the module fills.
 
 ## What the three skills add
 
-BMad elicits requirements but does not model the domain. The module fills three places:
+Three places:
 
 - **Strategic design** (Big Picture): which parts of the domain exist, how they relate, what words they use. This is where a team learns that "order" means one thing to the customer and another to the accountant, and draws the boundary between them.
 - **Tactical design** (Design Level): inside one context, which Aggregates guard which invariants, who may issue each Command, which Events follow, where the security-relevant rules and the abuse cases are.
