@@ -25,6 +25,22 @@ class MarkdownViewsTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(RENDER), "markdown", str(self.folder), *args],
                               capture_output=True, text=True)
 
+    def test_rows_without_actor_or_command_and_ambiguous_terms_render(self):
+        import yaml
+        p = self.folder / "event-storming.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["timeline"].append({"event": "E02"})
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        g = self.folder / "glossary.yaml"
+        d = yaml.safe_load(g.read_text(encoding="utf-8"))
+        bc = sorted(d["contexts"])[0]
+        d["contexts"][bc][0]["ambiguities"] = ["term used as caller and as process"]
+        g.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        r = self.render()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("unclear here: term used as caller and as process",
+                      (self.folder / "ubiquitous-language.md").read_text(encoding="utf-8"))
+
     def test_writes_all_views_and_is_stable(self):
         self.assertEqual(self.render().returncode, 0)
         names = sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*.md"))

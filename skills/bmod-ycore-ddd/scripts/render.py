@@ -188,9 +188,11 @@ def event_flow(model: dict) -> str:
         out.append(decl(r["id"], f"{r['id']} {r['name']}", "box", "readmodel"))
         link(r["id"], r["serves"], dotted=True)
     for row in model["timeline"]:
-        link(row["actor"], row["command"])
-        link(row["command"], row["event"])
-        if "external" in row:
+        if "actor" in row and "command" in row:
+            link(row["actor"], row["command"])
+        if "command" in row:
+            link(row["command"], row["event"])
+        if "external" in row and "command" in row:
             link(row["command"], row["external"], dotted=True)
     return "\n".join(out + links + legend(used, False) + class_defs(used)) + "\n"
 
@@ -383,7 +385,8 @@ def md_glossary(model: dict, names: dict[str, str], diagrams: dict[str, str]) ->
     for bc in sorted(model["contexts"]):
         out += ["", f"## {bc} {names.get(bc, '')}".rstrip(), ""]
         out += table(["Term", "Definition", "Conflicts"],
-                     [[t["term"], t["definition"], "; ".join(f"{c['context']}: {c['meaning']}" for c in t.get("conflicts", []))]
+                     [[t["term"], t["definition"], "; ".join([f"{c['context']}: {c['meaning']}" for c in t.get("conflicts", [])]
+                                + [f"unclear here: {a}" for a in t.get("ambiguities", [])])]
                       for t in model["contexts"][bc]])
     out += ["", "## Term matrix", ""] + md_term_matrix(model, names)
     out += ["", "## Language map", "",
@@ -425,7 +428,7 @@ def md_event_storming(model: dict, context_map_model: dict, diagrams: dict[str, 
                       for c in model["commands"]])
     out += ["", "## Timeline", ""]
     out += table(["#", "Actor", "Command", "Event", "Policy", "External", "Read Model"],
-                 [[n, label_of(r["actor"]), label_of(r["command"]), label_of(r["event"]),
+                 [[n, label_of(r["actor"]) if "actor" in r else "", label_of(r["command"]) if "command" in r else "", label_of(r["event"]),
                    label_of(r["policy"]) if "policy" in r else "", label_of(r["external"]) if "external" in r else "",
                    label_of(r["read_model"]) if "read_model" in r else ""] for n, r in enumerate(model["timeline"], 1)])
     pol = [[p["id"], label_of(p["when"]), label_of(p["then"])] for p in model.get("policies", [])]

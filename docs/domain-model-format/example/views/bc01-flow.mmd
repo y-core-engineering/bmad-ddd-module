@@ -1,0 +1,25 @@
+flowchart LR
+    BC01_AGG01["«Aggregate»<br/>BC01-AGG01 Order"]:::aggregate
+    BC01_C01["BC01-C01 Place order"]:::command
+    BC01_C02["BC01-C02 Cancel order"]:::command
+    E01("E01 Order placed"):::event
+    E02("E02 Order cancelled"):::event
+    actor_Customer["Customer"]:::actor
+    actor_Customer --> BC01_C01
+    BC01_C01 --> BC01_AGG01
+    BC01_AGG01 --> E01
+    actor_Customer --> BC01_C02
+    BC01_C02 --> BC01_AGG01
+    BC01_AGG01 --> E02
+    subgraph legend["Legend"]
+        direction TB
+        L_actor["Actor"]:::actor
+        L_aggregate["Aggregate"]:::aggregate
+        L_command["Command"]:::command
+        L_event("Domain Event"):::event
+    end
+    style legend fill:#ffffff,stroke:#9ca3af
+    classDef actor fill:#fef08a,stroke:#a16207,color:#111827
+    classDef aggregate fill:#fde68a,stroke:#92400e,color:#111827,stroke-width:3px
+    classDef command fill:#bfdbfe,stroke:#1d4ed8,color:#111827
+    classDef event fill:#fed7aa,stroke:#c2410c,color:#111827

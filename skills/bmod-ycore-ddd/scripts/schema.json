@@ -323,8 +323,6 @@
           "items": {
             "type": "object",
             "required": [
-              "actor",
-              "command",
               "event"
             ],
             "additionalProperties": false,
@@ -717,6 +715,10 @@
               "protection_need": {
                 "$ref": "#/$defs/text"
               },
+              "protection_need_hotspot": {
+                "type": "string",
+                "pattern": "^H\\d+$"
+              },
               "buy_candidate": {
                 "type": "boolean"
               },
@@ -884,6 +886,12 @@
                         "$ref": "#/$defs/text"
                       }
                     }
+                  }
+                },
+                "ambiguities": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/text"
                   }
                 },
                 "relations": {

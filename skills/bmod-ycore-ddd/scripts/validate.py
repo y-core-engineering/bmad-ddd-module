@@ -163,7 +163,7 @@ def check_goals(model: dict, problem) -> None:
                 break
             seen.add(cur)
             cur = goals[cur][1].get("decomposes")
-    issued = {(row["actor"], row["command"]) for row in model["timeline"]}
+    issued = {(row["actor"], row["command"]) for row in model["timeline"] if "actor" in row and "command" in row}
     means: set[str] = set()
     positive: set[str] = set()
 
@@ -539,6 +539,14 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
             reporter("event-storming.yaml")(
                 f"open Hotspots {', '.join(open_hotspots)} at board status done: "
                 "decide, set them moot or deferred with the user's word, or return to the checkpoint")
+        known_hotspots = {h["id"] for h in (es or {}).get("hotspots", [])}
+        for c in models["context-map.yaml"]["contexts"]:
+            ref = c.get("protection_need_hotspot")
+            if c["protection_need"].strip().lower() == "unknown":
+                if not ref:
+                    reporter("context-map.yaml")(f"{c['id']} protection need is unknown, so it needs protection_need_hotspot")
+            if ref and es is not None and ref not in known_hotspots:
+                reporter("context-map.yaml")(f"{c['id']} protection_need_hotspot {ref} is not a Hotspot of event-storming.yaml")
         if "design-level-catalog.yaml" in models:
             report = reporter("design-level-catalog.yaml")
 

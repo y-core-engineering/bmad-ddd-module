@@ -76,7 +76,7 @@ A statement that needs a provenance carries a `source`: either `{id: C01}`, the 
 | `contexts[].id` | `BC##` for a Bounded Context, `X##` for an external system |
 | `contexts[].name` | Unique name |
 | `contexts[].subdomain` | `Core`, `Supporting`, `Generic` for a context; `External` for an `X` row |
-| `contexts[].responsibility`, `most_sensitive_data`, `protection_need` | Required for a Bounded Context |
+| `contexts[].responsibility`, `most_sensitive_data`, `protection_need` | Required for a Bounded Context. A need the idea does not state is written `unknown` together with `protection_need_hotspot: H##`, the Hotspot of `event-storming.yaml` that asks for it; the validator requires the pair and resolves the ID |
 | `contexts[].buy_candidate` | `true` for a Generic subdomain that is better bought |
 | `contexts[].protection_reason` | `{reason, source}`: why the protection need is what it is |
 | `edges[].id` | `K-##` |
@@ -93,7 +93,7 @@ One node per context, labelled with ID, name and subdomain: Core dark, Supportin
 
 ## Ubiquitous Language (`glossary.yaml`)
 
-`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context) and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
+`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context), optional `ambiguities` (a list of texts: the term is used in more than one way inside this context, not decided yet; shown in the Conflicts column as "unclear here") and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
 
 The same term in two contexts is intended and stands in both. A conflict must name a context that defines the term; a relation must name a term of the same context.
 
@@ -118,7 +118,7 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor |
-| `timeline[]` | One row per step: `actor`, `command`, `event`, optionally `policy`, `external`, `read_model` |
+| `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; optionally `policy`, `external` (drawn from the Command), `read_model` |
 | `hotspots[]` | `{id, question, status, decision, deferred}` |
 | `open_for_spec[]` | `{note}`: technical detail the rounds raised but did not decide |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |

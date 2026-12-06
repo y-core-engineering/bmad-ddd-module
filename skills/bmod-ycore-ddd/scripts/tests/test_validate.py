@@ -485,6 +485,32 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertTrue(any("open Hotspots H09" in p for p in self.problems(out)), out)
 
+    def test_a_timeline_row_needs_only_an_event(self):
+        def rows(d):
+            d["timeline"].append({"event": "E02"})
+        self.edit("event-storming.yaml", rows)
+        code, out = self.run_validate()
+        self.assertFalse(out["schema_errors"], out)
+        self.assertFalse([p for p in self.problems(out) if "timeline" in p or "E02" in p and "appears" in p], out)
+
+    def test_an_unknown_protection_need_points_at_a_hotspot(self):
+        def unknown(d):
+            d["contexts"][0]["protection_need"] = "unknown"
+        self.edit("context-map.yaml", unknown)
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(any("needs protection_need_hotspot" in p for p in self.problems(out)), out)
+
+        def point(d):
+            d["contexts"][0]["protection_need_hotspot"] = "H01"
+        self.edit("context-map.yaml", point)
+        self.assertEqual(self.run_validate()[0], 0)
+
+        def wrong(d):
+            d["contexts"][0]["protection_need_hotspot"] = "H77"
+        self.edit("context-map.yaml", wrong)
+        self.assertTrue(any("H77 is not a Hotspot" in p for p in self.problems(self.run_validate()[1])))
+
     def test_a_schema_error_names_the_failing_key(self):
         self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
         code, out = self.run_validate()
