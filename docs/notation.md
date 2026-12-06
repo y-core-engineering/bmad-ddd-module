@@ -124,7 +124,7 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `open_for_spec[]` | `{note}`: technical detail the rounds raised but did not decide |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |
 
-A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, optionally the `assumption` work continues under and `blocks`, the IDs it holds up; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design knows the last three only. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
+A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, optionally the `assumption` work continues under and `blocks`, the IDs it holds up; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design's Hotspot has the same four statuses, and `open` needs no decision. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
 
 ### Sticky notation
 

@@ -538,6 +538,14 @@ class ValidateTest(unittest.TestCase):
         code, out = self.run_validate()
         self.assertTrue(any("the Hotspot that asks for the need" in p for p in self.problems(out)), out)
 
+    def test_a_design_hotspot_may_be_open_without_a_decision(self):
+        def reopen(d):
+            d["hotspots"][0].pop("deferred", None)
+            d["hotspots"][0].update(status="open")
+        self.edit("bc02-billing/design.yaml", reopen)
+        code, out = self.run_validate()
+        self.assertEqual(code, 0, out)
+
     def test_a_schema_error_names_the_failing_key(self):
         self.edit("event-storming.yaml", lambda d: d["hotspots"][0].update(status="maybe"))
         code, out = self.run_validate()
