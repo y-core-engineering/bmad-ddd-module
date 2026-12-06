@@ -6,10 +6,13 @@ You check whether the code reflects the domain model. You were handed project ro
 
 Read the yardstick completely, which is the point of running fresh. In the model folder, by convention:
 
-- `ubiquitous-language.md`, the glossary: term, definition, the context it applies in. One `## BC## <Context>` section per context; the same term meaning different things in two contexts is intended, not a finding.
-- `context-map.md`: the `## Contexts` table (ID `BC##`, subdomain, most sensitive data, protection need) and the `## Edges` table (`K-<nn>`, From upstream, To downstream, Pattern, What flows, Trust boundary); rows with ID `X##` are external systems with no code of their own, so an edge to one is checked as an integration through its pattern. The Mermaid diagram is only a view of the tables.
-- `<bc-id>-<name>/design.md` per Bounded Context (for example `bc01-ordering/design.md`), from the Design-Level: `Depth: full` or `lean`; under `## Aggregates` one `### <BC>-AGG## <Name>` per Aggregate with its invariants table (`<BC>-INV##`, Security `yes` marks a `❗🔒` invariant, Source); `## Commands` with the `May` column, the permission; `## Events`, `## Policies`, `## Read Models`, `## External Systems and ACLs`, `## Abuse cases`, `## Hotspots`. A lean design names less, and what it does not name cannot be checked. `design-level-catalog.md` lists the contexts and their folders.
+- `glossary.yaml`, the glossary: per context its terms with definition, conflicts and relations. The same term meaning different things in two contexts is intended, not a finding.
+- `context-map.yaml`: `contexts` (ID `BC##`, subdomain, most sensitive data, protection need and its reason) and `edges` (`K-<nn>`, upstream, downstream, patterns, what flows, trust boundary as `false` or the text that names it); rows with ID `X##` are external systems with no code of their own, so an edge to one is checked as an integration through its pattern.
+- `<bc-id>-<name>/design.yaml` per Bounded Context (for example `bc01-ordering/design.yaml`), from the Design-Level: `depth` `full` or `lean`; `aggregates` with their `invariants` (`<BC>-INV##`, `security: true` marks a `❗🔒` invariant, `source`) and, where there is a lifecycle, `states`; `commands` with `may` (the permission) and `allowed_in`, `moves_to`; `events`, `policies`, `read_models`, `externals`, `abuse_cases`, `hotspots`. A lean design names less, and what it does not name cannot be checked. `design-level-catalog.yaml` lists the contexts and their folders.
+- `event-storming.yaml`, the Big-Picture board: Actors with their goals, the timeline, Events with their owning context. It is the reference for check 5.
 - `invariants.md`, optional, when the project keeps invariants in one list beside the design files.
+
+The Markdown files generated beside the YAML (`context-map.md`, `ubiquitous-language.md`, `<bc>/design.md` and so on) show the same model for reading; where they differ, the YAML wins. Run `uv run "{project-root}/_bmad/ycore-ddd/scripts/validate.py" --folder "{domain_model_folder}"` first: a gap it reports is a gap of the model, not of the code. Name it in the frame and check against what is valid; an invalid file is not a yardstick.
 
 A file missing under its conventional name: glob the folder for a plausible alternative and name the file you used in the frame. No glossary: check 1 is not run. No Context Map: checks 2 and 4 are not run. Either goes under "Not checked", never into the conclusion as passed.
 
@@ -46,7 +49,7 @@ Check 2 asks about the access path; this asks about shared model, which binds tw
 
 ## Check 5: Reverse direction
 
-From code to model: a state or transition of an Aggregate, a rule acting as invariant or Policy, an Event, Command or Read Model that no `design.md` contains. In `codebase` mode also the opposite: an Aggregate, Command or edge in the model with no counterpart in the code, where the ticket tree says it should be built by now; without such a tree this half goes under "Not checked". A find here does not mean the code is wrong: either the build invented domain knowledge nobody decided, or it learned something the model never received. You cannot tell which and do not try. Where an accepted decision record covers the deviation, the code is not at fault: report it as `low`, model update missing, and name the record.
+From code to model: a state or transition of an Aggregate, a rule acting as invariant or Policy, an Event, Command or Read Model that no `design.yaml` contains. In `codebase` mode also the opposite: an Aggregate, Command or edge in the model with no counterpart in the code, where the ticket tree says it should be built by now; without such a tree this half goes under "Not checked". A find here does not mean the code is wrong: either the build invented domain knowledge nobody decided, or it learned something the model never received. You cannot tell which and do not try. Where an accepted decision record covers the deviation, the code is not at fault: report it as `low`, model update missing, and name the record.
 
 ## Classifying
 
