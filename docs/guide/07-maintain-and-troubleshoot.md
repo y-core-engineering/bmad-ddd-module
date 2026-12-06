@@ -29,13 +29,13 @@ big_picture_gaps:
 "big_picture_revision_needed": [{"context": "bc02-billing", "gaps": ["BC02-U01"]}]
 ```
 
-The Design-Level skill runs the Big Picture's update intent with exactly those points, then you set each gap to `status: resolved` with a `resolution`, and the design gets a revision round on what changed. Until then `all_done` stays false.
+The Design-Level skill runs the Big Picture's update intent with exactly those points, then sets each gap to `status: resolved` with a `resolution`, and the design gets a revision round on what changed. Until then `all_done` stays false.
 
 ![Feedback from a design to the Big Picture](../diagrams/design-feedback.svg)
 
 ### What is not automatic
 
-After a Big-Picture change the scripts do not mark other designs stale: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. The Design-Level skill runs a revision round on every design that refers to a changed ID; run `validate.py --folder docs/ddd` after every Big-Picture change and read what it lists.
+After a Big-Picture change the scripts do not mark other designs stale: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. When the change came from a design's `big_picture_gaps`, the Design-Level skill also runs a revision round on every other design that refers to a changed ID. After any Big-Picture change, run `validate.py --folder docs/ddd` and read what it lists.
 
 ### Renaming
 
