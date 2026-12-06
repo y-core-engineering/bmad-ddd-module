@@ -1,0 +1,259 @@
+# Notation of the domain model
+
+This page describes everything the domain model format uses: the YAML files and their fields, the identifiers, the rules the validator enforces, and the notation of every generated diagram. The decision behind the format is [ADR-0001](adr/ADR-0001-domain-model-format.md). The machine-readable definition is [schema.json](../skills/bmod-ycore-ddd/scripts/schema.json); where this page and the schema differ, the schema wins. A complete example lives in [domain-model-format/example](domain-model-format/example).
+
+## How the pieces fit
+
+```text
+YAML files (the source)  --validate.py-->  checked model
+        |
+        +--render.py markdown-->  Markdown views + diagrams/*.mmd  --mermaid-render.sh-->  diagrams/*.svg
+```
+
+Nobody edits the Markdown or the `.mmd` files by hand. Agents write the YAML; the renderer writes everything else, so the same model always gives the same text and the same pictures.
+
+The scripts live in `skills/bmod-ycore-ddd/scripts/` and are installed by `bmad setup ycore-ddd` into `_bmad/ycore-ddd/scripts/`; the commands below name them without the folder.
+
+| Command | What it does |
+|---|---|
+| `uv run validate.py --folder <model>` | Schema check and cross-reference check, JSON result, exit 0, 1 or 2 |
+| `uv run validate.py --folder <model> --status` | Design-Level run state per catalog context, next target, Big-Picture elements no design refines yet |
+| `uv run validate.py --folder <model> --root <project>` | The same, and `{doc: …}` sources must exist under the project root |
+| `uv run render.py markdown <model>` | Writes the Markdown views and the `.mmd` sources of their images |
+| `uv run render.py markdown <model> --check` | Reports drift of a generated file and missing images |
+| `mermaid-render.sh <model>/diagrams …` | Renders the `.mmd` sources to SVG (the script is `tools/mermaid-render.sh` of the ddd-agents repository; it uses a local Chrome and a pinned Mermaid CLI) |
+| `uv run render.py context-map\|design\|event-flow\|goals\|language <yaml>` | One diagram as Mermaid text on stdout |
+| `uv run render.py grl <event-storming.yaml>` | The goal model in the textual syntax of the GRL ontology page |
+
+## Files
+
+| File | `kind` | Holds |
+|---|---|---|
+| `context-map.yaml` | `context-map` | Bounded Contexts, external systems, the edges between them |
+| `glossary.yaml` | `glossary` | The Ubiquitous Language per context |
+| `event-storming.yaml` | `event-storming` | The Big-Picture board: Actors with goals, Commands, Events, Policies, the timeline, Hotspots |
+| `design-level-catalog.yaml` | `catalog` | The Design-Level plan: contexts with depth and order, constraints, team, blocking Hotspots (optional until the Design-Level starts) |
+| `<bc-folder>/design.yaml` | `design` | One Bounded Context in detail; the folder is `bc<nn>-<ascii-kebab-name>`, for example `bc01-ordering` |
+
+Every file starts with `kind` and `version: 1`. Texts must not contain a vertical bar (`|`), because they end up in Markdown tables. A text with a comma inside a YAML flow mapping (`{rule: …}`) needs quotes.
+
+## Identifiers
+
+There are two layers. The Big Picture numbers its elements globally, a design numbers its own elements per context. A design links the two with `from`.
+
+| Prefix | Element | Layer |
+|---|---|---|
+| `BC01` | Bounded Context | Context Map |
+| `X01` | External system | Context Map, Big Picture, design |
+| `K-01` | Context Map edge | Context Map |
+| `A01` | Actor | Big Picture |
+| `G01` | Goal or softgoal of an Actor | Big Picture |
+| `C01` | Command | Big Picture |
+| `E01` | Domain Event (kept unchanged in a design) | Big Picture |
+| `P01` | Policy | Big Picture |
+| `R01` | Read Model | Big Picture |
+| `H01` | Hotspot | Big Picture |
+| `CON01` | Constraint | Catalog |
+| `BC01-AGG01` | Aggregate | design |
+| `BC01-INV01` | Invariant | design |
+| `BC01-C01` | Command | design |
+| `BC01-E01` | Domain Event the design adds | design |
+| `BC01-P01` | Policy | design |
+| `BC01-R01` | Read Model | design |
+| `BC01-M01` | Abuse case | design |
+| `BC01-H01` | Hotspot | design |
+
+In the generated Markdown, a source that cites a Big-Picture ID reads `C01 (Big Picture)` and a constraint reads `CON01 (constraint)`, so the two layers stay apart.
+
+### Sources
+
+A statement that needs a provenance carries a `source`: either `{id: C01}`, the ID of any element in the model (a constraint, a Command, a Hotspot, an edge), or `{doc: idea.md, section: Result}`, a document with an optional section. The validator resolves IDs; it resolves documents only with `--root`.
+
+## Context Map (`context-map.yaml`)
+
+| Field | Meaning |
+|---|---|
+| `contexts[].id` | `BC##` for a Bounded Context, `X##` for an external system |
+| `contexts[].name` | Unique name |
+| `contexts[].subdomain` | `Core`, `Supporting`, `Generic` for a context; `External` for an `X` row |
+| `contexts[].responsibility`, `most_sensitive_data`, `protection_need` | Required for a Bounded Context |
+| `contexts[].buy_candidate` | `true` for a Generic subdomain that is better bought |
+| `contexts[].protection_reason` | `{reason, source}`: why the protection need is what it is |
+| `edges[].id` | `K-##` |
+| `edges[].upstream`, `downstream` | Context IDs; the edge points from upstream to downstream |
+| `edges[].patterns` | One or two of: Partnership (P), Shared Kernel (SK), Customer/Supplier (CS), Conformist (CF), Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways (SW) |
+| `edges[].flows` | What flows over the edge |
+| `edges[].trust_boundary` | `false`, or the text that says which boundary it crosses |
+
+### Diagram
+
+![Context Map](domain-model-format/example/diagrams/context-map.svg)
+
+One node per context, labelled with ID, name and subdomain: Core dark, Supporting blue, Generic grey, External pink. One arrow per edge, from upstream to downstream, labelled with the edge ID, the pattern abbreviations and what flows. An edge that crosses a trust boundary is a thick red arrow. A legend names exactly the colours and lines the picture uses.
+
+## Ubiquitous Language (`glossary.yaml`)
+
+`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context) and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
+
+The same term in two contexts is intended and stands in both. A conflict must name a context that defines the term; a relation must name a term of the same context.
+
+### Term matrix
+
+`ubiquitous-language.md` holds a table with the terms as rows and the contexts as columns. A term with different meanings reads across one row, `-` where a context does not know the term.
+
+### Language map
+
+![Language map](domain-model-format/example/diagrams/language-map.svg)
+
+Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rounded rectangles with a black outline, relations are arrows (labelled when the model gives a label). A dotted line labelled "same term" joins the same term in two contexts; each keeps its own meaning and relations. The boxes are rectangles, not the overlapping ellipses of the usual sketch, because the diagram language cannot draw those.
+
+## Big Picture (`event-storming.yaml`)
+
+| Field | Meaning |
+|---|---|
+| `contexts[]` | `{id, name, subdomain_reason}`, matching the Context Map |
+| `actors[]` | `{id, name, goals[]}`, see Goals below |
+| `commands[]` | `{id, name, means_to[], contributions[]}` |
+| `events[]` | `{id, name, context}`: the context that owns the Event |
+| `policies[]` | `{id, when, then}`: whenever Event, then Command |
+| `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
+| `read_models[]` | `{id, name, serves}`: serves an Actor |
+| `timeline[]` | One row per step: `actor`, `command`, `event`, optionally `policy`, `external`, `read_model` |
+| `hotspots[]` | `{id, question, status, decision, deferred}` |
+| `open_for_spec[]` | `{note}`: technical detail the rounds raised but did not decide |
+| `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |
+
+A Hotspot has the status `decided`, `moot` or `deferred`. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
+
+### Sticky notation
+
+All event diagrams share these shapes and colours.
+
+| Element | Shape | Colour |
+|---|---|---|
+| Actor | rectangle | yellow |
+| Command | rectangle | blue |
+| Domain Event | rounded rectangle | orange |
+| Policy | hexagon | purple |
+| External system | rectangle | pink |
+| Read Model | rectangle | green |
+| Aggregate | rectangle, thick border, labelled `«Aggregate»` | gold |
+| Element of another context | rectangle, dashed outline | white |
+
+### Event flow
+
+![Event flow](domain-model-format/example/diagrams/event-flow.svg)
+
+Read from left to right. An Actor points to the Command it issues, the Command to the Event it produces. Events sit in a box per Bounded Context. A Policy has an arrow from the Event it reacts to and an arrow to the Command it triggers. An External system hangs dotted from the Command that uses it, a Read Model dotted to the Actor it serves. Goals do not appear here.
+
+## Goals (GRL)
+
+The goals of an Actor follow GRL, the goal language of the User Requirements Notation (ITU-T Z.151). Vocabulary, textual syntax and element shapes are taken over, the tools are not.
+
+| Field | GRL concept |
+|---|---|
+| `actors[].goals[]` with `kind: goal` (default) | Goal |
+| `actors[].goals[]` with `kind: softgoal` | Softgoal, a quality to satisfy |
+| a Command | Task |
+| `goals[].decomposes: G##` | Decomposition link from a sub-element to the goal it decomposes (within one Actor) |
+| `commands[].means_to: [G##]` | Means-ends link from the Command to the goal it achieves |
+| `contributions: [{to, type}]` on a goal or a Command | Contribution link; `type` is one of MAKE, HELP, SOME+, UNKNOWN, SOME-, HURT, BREAK, AND, OR, EQUAL |
+
+Rules the validator applies: a goal that is not a softgoal needs a Command as its means, directly or through all of its sub-goals; the Actor of the goal must issue that Command on the timeline; a softgoal needs at least one positive contribution (any type except HURT, BREAK, SOME-); decomposition stays within one Actor and has no cycle.
+
+![Goals](domain-model-format/example/diagrams/goals.svg)
+
+| Element | Shape |
+|---|---|
+| Actor | boundary box around its goals |
+| Goal | rounded rectangle |
+| Softgoal | cloud |
+| Command (task) | hexagon |
+
+| Link | Drawing |
+|---|---|
+| Decomposition | solid arrow from the sub-goal to the goal, labelled "decomposition" |
+| Means-ends | solid arrow from the Command to the goal, labelled "means-end" |
+| Contribution | dotted arrow, labelled with its type |
+
+The sources describe the element shapes and the textual syntax, but not the drawing of the links; the link drawing is this renderer's own. Not taken over: goal evaluation, importance, resources, beliefs, dependency and correlation links. `render.py grl` writes the model as `ACTOR`, `GOAL`, `SOFTGOAL`, `TASK`, `DECOMPOSITION`, `MEANS-ENDS` and `CONTRIBUTION` lines, written from the examples of the GRL ontology page and not checked by a GRL parser. Goals appear in their own picture and as text in the Actors table, never in the other diagrams.
+
+## Design (`<bc-folder>/design.yaml`)
+
+`context` is `{id, name}`, `depth` is `full` or `lean`. A lean design needs `why_lean`, `aggregates`, `commands`, `externals` and `hotspots`; a full design needs `aggregates`, `commands`, `events`, `policies`, `read_models`, `externals`, `abuse_cases`, `hotspots` and `implementation_order`. A lean design may carry the other sections too.
+
+| Section | Entry |
+|---|---|
+| `aggregates[]` | `{id, name, root, entities, value_objects, states, invariants[]}`; an invariant is `{id, rule, security, source}`, `security: true` marks a security invariant |
+| `commands[]` | `{id, from, name, actor, actor_from, may, aggregate, events, creates, allowed_in, moves_to}` |
+| `events[]` | `{id, name, aggregate}`; a Big-Picture Event keeps its `E##` |
+| `policies[]` | `{id, from, when, then}` |
+| `read_models[]` | `{id, from, name, serves, content}` |
+| `externals[]` | `{id, system, acl_translates, kept_out}`: the anti-corruption layer towards an external system |
+| `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`; `stride` is a set of S, T, R, I, D, E |
+| `hotspots[]` | like the Big-Picture Hotspot, plus `from` |
+| `open_for_spec[]` | `{note, board_ref}` |
+| `implementation_order[]` | Aggregate IDs in build order |
+
+### Fields that need a word
+
+| Field | Meaning |
+|---|---|
+| `from`, `actor_from` | The Big-Picture element (Command, Policy, Read Model, Hotspot, Actor) the design element refines. `--status` lists the Big-Picture elements no design refines yet |
+| `may` | `{rule, hotspot}`: who may issue the Command and under which condition, and the Hotspot that keeps it open, if any |
+| `states` | The lifecycle states of an Aggregate, when it has one |
+| `creates` | The Command creates the Aggregate; it needs `moves_to` and no `allowed_in` |
+| `allowed_in` | The states in which the Command may be issued |
+| `moves_to` | The state after the Command |
+| `prevented_by` | An invariant, Command, Hotspot, Read Model, external system or edge that stops the abuse case |
+
+In an Aggregate with states, every Command either creates the Aggregate or lists `allowed_in`; an unlisted Command never means "any state".
+
+### Policies live in the reacting context
+
+A Policy's `when` is an Event of the same design, or the Big-Picture ID of an Event of an upstream context (a Context Map edge points from that context to this one). Its `then` is always a Command of the same context. A Policy that reacts to an upstream Event needs an `open_for_spec` entry with the Policy's ID as `board_ref`: how that Event reaches the Policy (synchronous or asynchronous, delivery guarantee, idempotency, versioning) is a decision of the architecture, not a gap of the model.
+
+### Flow diagram
+
+![Flow](domain-model-format/example/bc01-ordering/diagrams/flow.svg)
+
+Actor to Command to Aggregate to Event, with the Policy chains, in the sticky notation above; an element of another context is dashed.
+
+### State diagram
+
+![States](domain-model-format/example/bc01-ordering/diagrams/states-bc01-agg01.svg)
+
+One diagram per Aggregate that has states: a transition for every Command with `moves_to`, labelled with the Command's name, from each state in `allowed_in`, or from the initial point for a Command that creates the Aggregate.
+
+## Catalog (`design-level-catalog.yaml`)
+
+| Field | Meaning |
+|---|---|
+| `contexts[]` | `{bc, name, folder, subdomain, mvp, depth, order, events, aggregate_candidates, hotspots, external_systems}`; `order` for a full context only |
+| `constraints[]` | `{id, context, text, source}`; every constraint is cited as `CON##` by an invariant of its context's design |
+| `team[]` | `{context, experts[]}`; a full context needs an entry |
+| `blocking_hotspots[]` | `{id, question, context, round, source}`; a Hotspot that is already `deferred` or `decided` in the Big Picture does not block |
+| `working_mode` | `coaching` or `fast` |
+| `rounds` | The maximum rounds per run, at least 7 |
+
+A Hotspot the catalog assigns to a context is carried by that context's design. The generated catalog shows a column "Design (derived)" that tells whether the context's `design.yaml` exists; it is not part of the YAML.
+
+## Generated Markdown
+
+| File | Content |
+|---|---|
+| `context-map.md` | Contexts and edges as tables, the Context Map image |
+| `ubiquitous-language.md` | One table per context, the term matrix, the language map image |
+| `event-storming.md` | Event flow image, Actors with goals, Commands with goal links, timeline, Policies, Read Models, external systems, goals image, subdomains, per-context Events, Hotspots, next steps |
+| `design-level-catalog.md` | The catalog tables |
+| `<bc-folder>/design.md` | The design as tables, with the flow and state images |
+
+Every generated file starts with a comment that says so. A diagram is an SVG image in `diagrams/` next to the Markdown file, with its Mermaid source `diagrams/<name>.mmd` beside it. Images, not embedded blocks, because the goal view uses cloud shapes that need a newer Mermaid than many Markdown viewers bring. An empty section ends with "None.", so an empty section does not look like an omission. A lean design lists, under "Not part of a lean design", the sections it leaves out.
+
+## What the validator checks beyond the schema
+
+- Context Map: unique IDs and names, at least one Bounded Context, edge ends exist, no edge to itself.
+- Glossary: every context has a section, conflicts and relations resolve as described above, no term defined twice in a context.
+- Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models and goals resolves, every Event appears on the timeline, every external system has an `X##` row in the Context Map.
+- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence, a Hotspot that is not deferred has a decision, state rules as above.
+- Catalog: rows match the Context Map (a difference is reported as stale), Events and Hotspots exist and belong to the row's context, constraints are cited, a full context has a team, the design agrees on depth and Events.

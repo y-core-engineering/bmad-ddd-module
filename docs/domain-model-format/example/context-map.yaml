@@ -1,0 +1,12 @@
+kind: context-map
+version: 1
+contexts:
+  - {id: BC01, name: Ordering, subdomain: Core, responsibility: Accepts and confirms customer orders, most_sensitive_data: Delivery address, protection_need: High,
+     protection_reason: {reason: Delivery addresses are personal data, source: {doc: idea.md, section: Result}}}
+  - {id: BC02, name: Billing, subdomain: Supporting, responsibility: Invoices confirmed orders, most_sensitive_data: Payment data, protection_need: High,
+     protection_reason: {reason: Payment data is regulated, source: {doc: idea.md, section: Result}}}
+  - {id: X01, name: Payment provider, subdomain: External, most_sensitive_data: Card data in transit, protection_need: High,
+     protection_reason: {reason: Card data must not be stored by the shop, source: {doc: idea.md, section: Result}}}
+edges:
+  - {id: K-01, upstream: BC01, downstream: BC02, patterns: [Published Language], flows: Placed orders, trust_boundary: false}
+  - {id: K-02, upstream: X01, downstream: BC02, patterns: [Open Host Service, Anti-Corruption Layer], flows: Payment results, trust_boundary: "Internet to Billing"}

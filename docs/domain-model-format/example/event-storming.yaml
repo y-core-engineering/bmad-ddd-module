@@ -1,0 +1,43 @@
+kind: event-storming
+version: 1
+contexts:
+  - {id: BC01, name: Ordering, subdomain_reason: "Differentiating: the ordering experience wins customers"}
+  - {id: BC02, name: Billing, subdomain_reason: "Needed, but not a differentiator"}
+actors:
+  - id: A01
+    name: Customer
+    goals:
+      - {id: G01, text: Get the goods I ordered}
+      - {id: G02, text: Cancel an order I no longer want}
+      - {id: G03, kind: softgoal, text: Ordering feels quick}
+  - id: A02
+    name: Accountant
+    goals:
+      - {id: G04, text: Get paid for every placed order}
+      - {id: G05, decomposes: G04, text: Know which invoices are paid}
+      - {id: G06, decomposes: G04, text: Invoice every placed order}
+commands:
+  - {id: C01, name: Place order, means_to: [G01], contributions: [{to: G03, type: HELP}]}
+  - {id: C02, name: Cancel order, means_to: [G02]}
+  - {id: C03, name: Create invoice, means_to: [G06]}
+  - {id: C04, name: Record payment, means_to: [G05]}
+events:
+  - {id: E01, name: Order placed, context: BC01}
+  - {id: E02, name: Order cancelled, context: BC01}
+  - {id: E03, name: Invoice created, context: BC02}
+  - {id: E04, name: Payment received, context: BC02}
+policies:
+  - {id: P01, when: E01, then: C03}
+externals:
+  - {id: X01, name: Payment provider}
+read_models:
+  - {id: R01, name: Open invoices, serves: A02}
+timeline:
+  - {actor: A01, command: C01, event: E01, policy: P01}
+  - {actor: A01, command: C02, event: E02}
+  - {actor: A02, command: C03, event: E03, read_model: R01}
+  - {actor: A02, command: C04, event: E04, external: X01}
+hotspots:
+  - {id: H01, question: "Does a cancelled order still produce an invoice?", status: deferred,
+     deferred: {assumption: A cancelled order voids its invoice, owner: Product owner, target_step: Design-Level of Billing, target_context: BC02}}
+deepen_next: [BC01]

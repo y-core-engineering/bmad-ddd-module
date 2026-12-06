@@ -1,0 +1,177 @@
+"""Tests for render.py markdown. Run from the skill folder: uv run --with pyyaml --with jsonschema python -m unittest discover -s scripts/tests"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+RENDER = HERE / "render.py"
+EXAMPLE = HERE.parents[2] / "docs" / "domain-model-format" / "example"
+
+
+class MarkdownViewsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self.tmp.name) / "model"
+        shutil.copytree(EXAMPLE, self.folder, ignore=shutil.ignore_patterns("views", "*.md"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def render(self, *args):
+        return subprocess.run([sys.executable, str(RENDER), "markdown", str(self.folder), *args],
+                              capture_output=True, text=True)
+
+    def test_writes_all_views_and_is_stable(self):
+        self.assertEqual(self.render().returncode, 0)
+        names = sorted(p.relative_to(self.folder).as_posix() for p in self.folder.rglob("*.md"))
+        self.assertEqual(names, ["bc01-ordering/design.md", "bc02-billing/design.md", "context-map.md",
+                                 "design-level-catalog.md", "event-storming.md", "ubiquitous-language.md"])
+        first = (self.folder / "context-map.md").read_text(encoding="utf-8")
+        self.render()
+        self.assertEqual(first, (self.folder / "context-map.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.render("--check").returncode, 0)
+
+    def test_the_board_is_readable_as_text(self):
+        self.render()
+        es = (self.folder / "event-storming.md").read_text(encoding="utf-8")
+        for needle in ("## Timeline", "A02 Accountant | C03 Create invoice", "## Policies", "## Read Models",
+                       "R01 | Open invoices | A02 Accountant", "## External Systems"):
+            self.assertIn(needle, es)
+
+    def test_an_empty_section_says_none_and_a_mapping_is_shown(self):
+        self.render()
+        design = (self.folder / "bc01-ordering" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("## External Systems and ACLs\n\n| ID | System | ACL translates | Kept out |\n|---|---|---|---|\n\nNone.",
+                      design)
+        self.assertIn("| BC01-C01 | Place order | Customer | Authenticated customer | BC01-AGG01 | E01 | C01, actor A01 |", design)
+        billing = (self.folder / "bc02-billing" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("| BC02-P01 | E01 | BC02-C01 | P01 |", billing)
+        self.assertIn("| BC01-INV03 | A placed order is kept for ten years | no | CON01 (constraint) |", design)
+        self.assertIn("| BC01-INV01 | The total equals the sum of its lines | no | C01 (Big Picture) |", design)
+
+    def test_design_explains_its_two_id_layers_and_a_lean_design_says_what_it_leaves_out(self):
+        self.render()
+        full = (self.folder / "bc01-ordering" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("IDs without a context prefix", full)
+        self.assertIn("Refines (Big Picture)", full)
+        self.assertNotIn("Not part of a lean design", full)
+        lean = (self.folder / "bc02-billing" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("## Not part of a lean design", lean)
+        self.assertIn("Implementation order, Flow are left out on purpose", lean)
+        self.assertNotIn("Events, Policies", lean.split("## Not part of a lean design")[1])
+
+    def test_the_catalog_lists_constraint_ids_and_marks_the_design_column_as_derived(self):
+        self.render()
+        catalog = (self.folder / "design-level-catalog.md").read_text(encoding="utf-8")
+        self.assertIn("| ID | Context | Constraint | Source |", catalog)
+        self.assertIn("| CON01 | BC01 |", catalog)
+        self.assertIn("| Design (derived) |", catalog)
+
+    def test_goals_have_their_own_view_and_stay_out_of_the_event_flow(self):
+        self.render()
+        es = (self.folder / "event-storming.md").read_text(encoding="utf-8")
+        self.assertIn("| A01 | Customer | G01 Get the goods I ordered; G02 Cancel an order I no longer want; "
+                      "G03 Ordering feels quick (softgoal) |", es)
+        self.assertIn("## Goals", es)
+        self.assertIn("![Goal model in GRL notation](diagrams/goals.svg)", es)
+        self.assertIn("G03@{ shape: cloud",
+                      (self.folder / "diagrams" / "goals.mmd").read_text(encoding="utf-8"))
+        self.assertIn("G05 Know which invoices are paid (decomposes G04)", es)
+        self.assertIn("| C01 | Place order | means-end G01; HELP G03 |", es)
+        flow = subprocess.run([sys.executable, str(RENDER), "event-flow", str(self.folder / "event-storming.yaml")],
+                              capture_output=True, text=True).stdout
+        self.assertNotIn("Get the goods", flow)
+        goals = subprocess.run([sys.executable, str(RENDER), "goals", str(self.folder / "event-storming.yaml")],
+                               capture_output=True, text=True).stdout
+        self.assertIn("G03@{ shape: cloud", goals)  # a softgoal is a cloud
+        self.assertIn('C01{{"C01 Place order"}}', goals)  # a Command is a task, a hexagon
+        self.assertIn('G05 -- "decomposition" --> G04', goals)
+        self.assertIn('C01 -- "means-end" --> G01', goals)
+        self.assertIn('C01 -. "HELP" .-> G03', goals)
+
+    def test_the_goal_model_can_be_written_in_the_grl_textual_syntax(self):
+        text = subprocess.run([sys.executable, str(RENDER), "grl", str(self.folder / "event-storming.yaml")],
+                              capture_output=True, text=True).stdout.splitlines()
+        for line in ("ACTOR A01_Customer", "SOFTGOAL G03_OrderingFeelsQuick", "TASK C01_PlaceOrder",
+                     "DECOMPOSITION FROM G05_KnowWhichInvoicesArePaid TO G04_GetPaidForEveryPlacedOrder",
+                     "MEANS-ENDS FROM C01_PlaceOrder TO G01_GetTheGoodsIOrdered",
+                     "CONTRIBUTION C01_PlaceOrder HAS HELP CONTRIBUTION-TO G03_OrderingFeelsQuick"):
+            self.assertIn(line, text)
+
+    def test_the_glossary_shows_a_term_matrix_and_a_language_map(self):
+        self.render()
+        ul = (self.folder / "ubiquitous-language.md").read_text(encoding="utf-8")
+        self.assertIn("| Term | BC01 Ordering | BC02 Billing |", ul)
+        self.assertIn("| Customer | The person who places and cancels orders | The party that is invoiced |", ul)
+        self.assertIn("| Invoice | - | The bill for one placed order |", ul)
+        self.assertIn("## Language map", ul)
+        language = (self.folder / "diagrams" / "language-map.mmd").read_text(encoding="utf-8")
+        self.assertIn('T_BC01_Order -- "placed by" --> T_BC01_Customer', language)
+        self.assertIn('T_BC01_Customer <-. "same term" .-> T_BC02_Customer', language)
+
+    def test_states_show_up_as_a_line_a_column_and_a_diagram(self):
+        self.render()
+        design = (self.folder / "bc01-ordering" / "design.md").read_text(encoding="utf-8")
+        self.assertIn("States: placed, cancelled", design)
+        self.assertIn("| Allowed in | Moves to |", design)
+        self.assertIn("| placed | cancelled |", design)
+        self.assertIn("| creates | placed |", design)
+        states = (self.folder / "bc01-ordering" / "diagrams" / "states-bc01-agg01.mmd").read_text(encoding="utf-8")
+        self.assertIn("[*] --> s_placed : Place order", states)
+        self.assertIn("s_placed --> s_cancelled : Cancel order", states)
+
+    def test_the_protection_reason_is_a_column_of_the_context_map(self):
+        self.render()
+        cm = (self.folder / "context-map.md").read_text(encoding="utf-8")
+        self.assertIn("| Protection reason |", cm)
+        self.assertIn("Delivery addresses are personal data (idea.md, section Result)", cm)
+
+    def test_the_catalog_shows_which_designs_exist(self):
+        (self.folder / "bc02-billing" / "design.yaml").unlink()
+        self.render()
+        catalog = (self.folder / "design-level-catalog.md").read_text(encoding="utf-8")
+        self.assertIn("| written |", catalog)
+        self.assertIn("| not yet written |", catalog)
+
+    def test_check_reports_drift_and_missing(self):
+        self.render()
+        (self.folder / "context-map.md").write_text("hand edited\n", encoding="utf-8")
+        (self.folder / "ubiquitous-language.md").unlink()
+        p = self.render("--check")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("context-map.md", p.stdout)
+        self.assertIn("ubiquitous-language.md", p.stdout)
+
+    def test_diagrams_are_images_with_a_generated_mermaid_source(self):
+        self.render()
+        for md in self.folder.rglob("*.md"):
+            self.assertNotIn("```mermaid", md.read_text(encoding="utf-8"), md)
+        cm = (self.folder / "context-map.md").read_text(encoding="utf-8")
+        self.assertIn("![Context Map](diagrams/context-map.svg)", cm)
+        self.assertTrue((self.folder / "diagrams" / "context-map.mmd").read_text(encoding="utf-8")
+                        .startswith("flowchart LR"))
+        for name in ("event-flow", "goals", "language-map"):
+            self.assertTrue((self.folder / "diagrams" / f"{name}.mmd").is_file(), name)
+        for name in ("flow", "states-bc01-agg01"):
+            self.assertTrue((self.folder / "bc01-ordering" / "diagrams" / f"{name}.mmd").is_file(), name)
+
+    def test_no_images_skips_the_image_check(self):
+        self.render()
+        (self.folder / "diagrams" / "goals.svg").unlink()
+        self.assertEqual(self.render("--check", "--no-images").returncode, 0)
+
+    def test_check_reports_a_missing_image(self):
+        self.render()
+        (self.folder / "diagrams" / "goals.svg").unlink()
+        p = self.render("--check")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("goals.svg", p.stdout)
+        self.assertIn("image missing", p.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

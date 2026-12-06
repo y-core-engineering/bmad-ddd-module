@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph act_A01["A01 Customer"]
+        G01("G01 Get the goods I ordered"):::goal
+        G02("G02 Cancel an order I no longer want"):::goal
+        G03@{ shape: cloud, label: "G03 Ordering feels quick" }
+    end
+    style act_A01 fill:#f9fafb,stroke:#6b7280
+    subgraph act_A02["A02 Accountant"]
+        G04("G04 Get paid for every placed order"):::goal
+        G05("G05 Know which invoices are paid"):::goal
+        G06("G06 Invoice every placed order"):::goal
+    end
+    style act_A02 fill:#f9fafb,stroke:#6b7280
+    C01{{"C01 Place order"}}:::command
+    C02{{"C02 Cancel order"}}:::command
+    C03{{"C03 Create invoice"}}:::command
+    C04{{"C04 Record payment"}}:::command
+    G05 -- "decomposition" --> G04
+    G06 -- "decomposition" --> G04
+    C01 -- "means-end" --> G01
+    C01 -. "HELP" .-> G03
+    C02 -- "means-end" --> G02
+    C03 -- "means-end" --> G06
+    C04 -- "means-end" --> G05
+    subgraph legend["Legend"]
+        direction TB
+        L_command{{"Command (GRL task)"}}:::command
+        L_goal("Goal"):::goal
+        L_softgoal@{ shape: cloud, label: "Softgoal (a quality)" }
+    end
+    style legend fill:#ffffff,stroke:#9ca3af
+    class L_softgoal softgoal
+    classDef command fill:#bfdbfe,stroke:#1d4ed8,color:#111827
+    classDef goal fill:#ccfbf1,stroke:#0f766e,color:#111827
+    classDef softgoal fill:#f0fdfa,stroke:#0f766e,color:#111827
+    class G03 softgoal

@@ -1,0 +1,14 @@
+kind: catalog
+version: 1
+contexts:
+  - {bc: BC01, name: Ordering, folder: bc01-ordering, subdomain: Core, mvp: true, depth: full, order: 1,
+     events: [E01, E02], aggregate_candidates: [Order], hotspots: [H01], external_systems: []}
+  - {bc: BC02, name: Billing, folder: bc02-billing, subdomain: Supporting, mvp: true, depth: lean,
+     events: [E03, E04], aggregate_candidates: [Invoice], hotspots: [H01], external_systems: [X01]}
+constraints:
+  - {id: CON01, context: BC01, text: "Orders must be traceable for 10 years", source: {doc: idea.md, section: Result}}
+team:
+  - {context: BC01, experts: [Customer, Shop owner]}
+blocking_hotspots: []
+working_mode: coaching
+rounds: 7

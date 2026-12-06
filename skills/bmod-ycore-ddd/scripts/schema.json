@@ -1,0 +1,1402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/y-core-engineering/bmad-ddd-module/domain-model.schema.json",
+  "title": "ycore-ddd domain model file (draft)",
+  "description": "One schema, four file kinds. The `kind` key selects the shape.",
+  "type": "object",
+  "required": [
+    "kind",
+    "version"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/contextMap"
+    },
+    {
+      "$ref": "#/$defs/glossary"
+    },
+    {
+      "$ref": "#/$defs/design"
+    },
+    {
+      "$ref": "#/$defs/eventStorming"
+    },
+    {
+      "$ref": "#/$defs/catalog"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^|]*$"
+    },
+    "bcId": {
+      "type": "string",
+      "pattern": "^BC\\d+$"
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^(BC|X)\\d+$"
+    },
+    "source": {
+      "description": "Where a statement comes from: the ID of a model element, or a document with an optional section.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "doc"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "$ref": "#/$defs/text"
+            },
+            "section": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      ]
+    },
+    "eventStorming": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "contexts",
+        "actors",
+        "commands",
+        "events",
+        "timeline",
+        "hotspots"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "event-storming"
+        },
+        "version": {
+          "const": 1
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "subdomain_reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/bcId"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "subdomain_reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^A\\d+$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "goals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^G\\d+$"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "kind": {
+                      "enum": [
+                        "goal",
+                        "softgoal"
+                      ],
+                      "description": "goal (rounded rectangle) or softgoal (cloud); a Command is the task"
+                    },
+                    "decomposes": {
+                      "type": "string",
+                      "pattern": "^G\\d+$",
+                      "description": "GRL decomposition link: this element is a part of the goal it decomposes (an Actor's own goals only)"
+                    },
+                    "contributions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/contribution"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^C\\d+$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "means_to": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^G\\d+$"
+                },
+                "description": "GRL means-ends link: this Command (the task) is a means to these goals"
+              },
+              "contributions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/contribution"
+                }
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "context"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^E\\d+$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "context": {
+                "$ref": "#/$defs/bcId"
+              }
+            }
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "when",
+              "then"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^P\\d+$"
+              },
+              "when": {
+                "type": "string",
+                "pattern": "^E\\d+$"
+              },
+              "then": {
+                "type": "string",
+                "pattern": "^C\\d+$"
+              }
+            }
+          }
+        },
+        "externals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^X\\d+$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "read_models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "serves"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^R\\d+$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "serves": {
+                "type": "string",
+                "pattern": "^A\\d+$"
+              }
+            }
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "actor",
+              "command",
+              "event"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^A\\d+$"
+              },
+              "command": {
+                "type": "string",
+                "pattern": "^C\\d+$"
+              },
+              "event": {
+                "type": "string",
+                "pattern": "^E\\d+$"
+              },
+              "policy": {
+                "type": "string",
+                "pattern": "^P\\d+$"
+              },
+              "external": {
+                "type": "string",
+                "pattern": "^X\\d+$"
+              },
+              "read_model": {
+                "type": "string",
+                "pattern": "^R\\d+$"
+              }
+            }
+          }
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "question",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^H\\d+$"
+              },
+              "question": {
+                "$ref": "#/$defs/text"
+              },
+              "status": {
+                "enum": [
+                  "decided",
+                  "moot",
+                  "deferred"
+                ]
+              },
+              "decision": {
+                "type": "string"
+              },
+              "deferred": {
+                "type": "object",
+                "required": [
+                  "assumption",
+                  "owner",
+                  "target_step"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "assumption": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "owner": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "target_step": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "target_context": {
+                    "type": "string",
+                    "pattern": "^BC\\d+$",
+                    "description": "The context whose design is meant to close the Hotspot; once that design exists it must decide it or defer it to a different step"
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "deferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "deferred"
+              ]
+            }
+          }
+        },
+        "open_for_spec": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "note"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "deepen_next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bcId"
+          }
+        },
+        "ddd_lite_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "contexts",
+        "constraints",
+        "team",
+        "blocking_hotspots",
+        "working_mode",
+        "rounds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "catalog"
+        },
+        "version": {
+          "const": 1
+        },
+        "contexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "bc",
+              "name",
+              "folder",
+              "subdomain",
+              "mvp",
+              "depth",
+              "events",
+              "aggregate_candidates",
+              "hotspots",
+              "external_systems"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "bc": {
+                "$ref": "#/$defs/bcId"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "folder": {
+                "type": "string",
+                "pattern": "^bc\\d+-[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "subdomain": {
+                "enum": [
+                  "Core",
+                  "Supporting",
+                  "Generic"
+                ]
+              },
+              "mvp": {
+                "type": "boolean"
+              },
+              "depth": {
+                "enum": [
+                  "full",
+                  "lean"
+                ]
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "events": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^E\\d+$"
+                }
+              },
+              "aggregate_candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "hotspots": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^H\\d+$"
+                }
+              },
+              "external_systems": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^X\\d+$"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "depth": {
+                  "const": "full"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "order"
+              ]
+            },
+            "else": {
+              "properties": {
+                "order": false
+              }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "context",
+              "text",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^CON\\d+$"
+              },
+              "context": {
+                "$ref": "#/$defs/bcId"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "team": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "context",
+              "experts"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "context": {
+                "$ref": "#/$defs/bcId"
+              },
+              "experts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "blocking_hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "question",
+              "context",
+              "round",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^H\\d+$"
+              },
+              "question": {
+                "$ref": "#/$defs/text"
+              },
+              "context": {
+                "$ref": "#/$defs/bcId"
+              },
+              "round": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "working_mode": {
+          "enum": [
+            "coaching",
+            "fast"
+          ]
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 7
+        }
+      }
+    },
+    "contextMap": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "contexts",
+        "edges"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "context-map"
+        },
+        "version": {
+          "const": 1
+        },
+        "contexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "subdomain"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/ref"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "subdomain": {
+                "enum": [
+                  "Core",
+                  "Supporting",
+                  "Generic",
+                  "External"
+                ]
+              },
+              "responsibility": {
+                "$ref": "#/$defs/text"
+              },
+              "most_sensitive_data": {
+                "$ref": "#/$defs/text"
+              },
+              "protection_need": {
+                "$ref": "#/$defs/text"
+              },
+              "buy_candidate": {
+                "type": "boolean"
+              },
+              "protection_reason": {
+                "type": "object",
+                "required": [
+                  "reason",
+                  "source"
+                ],
+                "additionalProperties": false,
+                "description": "Why the protection need is what it is, and where that comes from",
+                "properties": {
+                  "reason": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "id": {
+                  "pattern": "^BC"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "responsibility",
+                "most_sensitive_data",
+                "protection_need"
+              ],
+              "properties": {
+                "subdomain": {
+                  "enum": [
+                    "Core",
+                    "Supporting",
+                    "Generic"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "subdomain": {
+                  "const": "External"
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "upstream",
+              "downstream",
+              "patterns",
+              "flows",
+              "trust_boundary"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^K-\\d+$"
+              },
+              "upstream": {
+                "$ref": "#/$defs/ref"
+              },
+              "downstream": {
+                "$ref": "#/$defs/ref"
+              },
+              "patterns": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "Partnership",
+                    "Shared Kernel",
+                    "Customer/Supplier",
+                    "Conformist",
+                    "Anti-Corruption Layer",
+                    "Open Host Service",
+                    "Published Language",
+                    "Separate Ways"
+                  ]
+                }
+              },
+              "flows": {
+                "$ref": "#/$defs/text"
+              },
+              "trust_boundary": {
+                "oneOf": [
+                  {
+                    "const": false
+                  },
+                  {
+                    "$ref": "#/$defs/text"
+                  }
+                ],
+                "description": "false, or the description of the boundary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "contexts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "glossary"
+        },
+        "version": {
+          "const": 1
+        },
+        "contexts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/bcId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "term",
+                "definition"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "term": {
+                  "$ref": "#/$defs/text"
+                },
+                "definition": {
+                  "$ref": "#/$defs/text"
+                },
+                "conflicts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "context",
+                      "meaning"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "context": {
+                        "$ref": "#/$defs/bcId"
+                      },
+                      "meaning": {
+                        "$ref": "#/$defs/text"
+                      }
+                    }
+                  }
+                },
+                "relations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "to"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A relation to another term of the same context, drawn as an arrow in the language map",
+                    "properties": {
+                      "to": {
+                        "$ref": "#/$defs/text"
+                      },
+                      "label": {
+                        "$ref": "#/$defs/text"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "kind",
+        "version",
+        "context",
+        "depth"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "design"
+        },
+        "version": {
+          "const": 1
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/bcId"
+            },
+            "name": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "depth": {
+          "enum": [
+            "full",
+            "lean"
+          ]
+        },
+        "why_lean": {
+          "type": "string"
+        },
+        "aggregates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "root",
+              "invariants"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "root": {
+                "$ref": "#/$defs/text"
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "value_objects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "invariants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "rule",
+                    "security",
+                    "source"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "rule": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "security": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/source"
+                    }
+                  }
+                }
+              },
+              "states": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/text"
+                },
+                "description": "The lifecycle states of the Aggregate, when it has one"
+              }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "actor",
+              "may",
+              "aggregate",
+              "events"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "actor": {
+                "$ref": "#/$defs/text"
+              },
+              "may": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "description": "Who may issue the Command under which condition (rule), and the Hotspot that keeps it open, if any.",
+                "properties": {
+                  "rule": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "hotspot": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^C\\d+$",
+                "description": "The Big-Picture Command this one refines"
+              },
+              "actor_from": {
+                "type": "string",
+                "pattern": "^A\\d+$",
+                "description": "The Big-Picture Actor named in `actor`"
+              },
+              "aggregate": {
+                "$ref": "#/$defs/id"
+              },
+              "events": {
+                "$ref": "#/$defs/ids"
+              },
+              "allowed_in": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/text"
+                },
+                "description": "States of the Aggregate in which the Command may be issued; none listed means any state"
+              },
+              "moves_to": {
+                "$ref": "#/$defs/text",
+                "description": "The state the Aggregate is in after the Command"
+              },
+              "creates": {
+                "type": "boolean",
+                "description": "The Command creates the Aggregate; in an Aggregate with states it replaces allowed_in"
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "aggregate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "aggregate": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "when",
+              "then"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "when": {
+                "$ref": "#/$defs/id"
+              },
+              "then": {
+                "$ref": "#/$defs/id"
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^P\\d+$"
+              }
+            }
+          }
+        },
+        "read_models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "serves",
+              "content"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "serves": {
+                "$ref": "#/$defs/id"
+              },
+              "content": {
+                "$ref": "#/$defs/text"
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^R\\d+$"
+              }
+            }
+          }
+        },
+        "externals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "system",
+              "acl_translates",
+              "kept_out"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^X\\d+$"
+              },
+              "system": {
+                "$ref": "#/$defs/text"
+              },
+              "acl_translates": {
+                "$ref": "#/$defs/text"
+              },
+              "kept_out": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "abuse_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "abuse",
+              "stride",
+              "prevented_by",
+              "protection_need"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "abuse": {
+                "$ref": "#/$defs/text"
+              },
+              "stride": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "S",
+                    "T",
+                    "R",
+                    "I",
+                    "D",
+                    "E"
+                  ]
+                }
+              },
+              "prevented_by": {
+                "$ref": "#/$defs/id"
+              },
+              "protection_need": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "hotspots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "question",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "question": {
+                "$ref": "#/$defs/text"
+              },
+              "status": {
+                "enum": [
+                  "decided",
+                  "moot",
+                  "deferred"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^H\\d+$"
+              },
+              "decision": {
+                "type": "string"
+              },
+              "deferred": {
+                "type": "object",
+                "required": [
+                  "assumption",
+                  "owner",
+                  "target_step"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "assumption": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "owner": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "target_step": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "target_context": {
+                    "type": "string",
+                    "pattern": "^BC\\d+$",
+                    "description": "The context whose design is meant to close the Hotspot; once that design exists it must decide it or defer it to a different step"
+                  }
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "deferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "deferred"
+              ]
+            }
+          }
+        },
+        "open_for_spec": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "note"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "$ref": "#/$defs/text"
+              },
+              "board_ref": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "implementation_order": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "if": {
+        "properties": {
+          "depth": {
+            "const": "lean"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "why_lean",
+          "aggregates",
+          "commands",
+          "externals",
+          "hotspots"
+        ]
+      },
+      "else": {
+        "required": [
+          "aggregates",
+          "commands",
+          "events",
+          "policies",
+          "read_models",
+          "externals",
+          "abuse_cases",
+          "hotspots",
+          "implementation_order"
+        ]
+      }
+    },
+    "contribution": {
+      "type": "object",
+      "required": [
+        "to",
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "A GRL contribution link to a goal or softgoal; the type labels are those of the GRL ontology",
+      "properties": {
+        "to": {
+          "type": "string",
+          "pattern": "^G\\d+$"
+        },
+        "type": {
+          "enum": [
+            "MAKE",
+            "HELP",
+            "SOME+",
+            "UNKNOWN",
+            "SOME-",
+            "HURT",
+            "BREAK",
+            "AND",
+            "OR",
+            "EQUAL"
+          ]
+        }
+      }
+    }
+  }
+}

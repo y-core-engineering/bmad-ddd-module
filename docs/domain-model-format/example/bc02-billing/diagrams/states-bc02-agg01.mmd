@@ -1,0 +1,5 @@
+stateDiagram-v2
+    state "open" as s_open
+    state "paid" as s_paid
+    [*] --> s_open : Create invoice
+    s_open --> s_paid : Record payment
