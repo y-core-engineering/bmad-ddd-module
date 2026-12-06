@@ -24,7 +24,9 @@ Output, one JSON object on stdout:
   status: {"catalog": bool, "catalog_draft": bool, "catalog_problems": [...], "catalog_stale": [...],
            "big_picture_done": bool, "contexts": [{"bc", "context", "folder", "depth", "order", "board_status",
            "last_round_folder", "design_ok", "done"}], "next_target": folder|null, "all_done": bool,
-           "big_picture_not_yet_refined": {"commands"|"policies"|"read_models"|"hotspots"|"events": [IDs]}}
+           "big_picture_not_yet_refined": {"commands"|"policies"|"read_models"|"hotspots"|"events": [IDs]},
+           "big_picture_revision_needed": [{"context": folder, "gaps": [IDs]}]}  (open big_picture_gaps of a design;
+           such a design is not done until the Big Picture is revised and the gaps are resolved)
 Exit 0 when no gaps (status: always after a readable folder), 1 when gaps were found, 2 when the folder
 cannot be read.
 """
@@ -349,6 +351,14 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
             problem(f"{h['id']} is from {h['from']}, not a Hotspot of event-storming.yaml")
         if h["status"] not in ("deferred", "open") and not h.get("decision"):
             problem(f"{h['id']} is {h['status']} but has no decision")
+    for g in model.get("big_picture_gaps", []):
+        if not g["id"].startswith(f"{bc}-U"):
+            problem(f"{g['id']} does not start with {bc}-U")
+        for ref in g["refs"]:
+            if ref not in world["known"]:
+                problem(f"{g['id']} refers to {ref}, which is no element of the Big Picture")
+        if g["status"] == "resolved" and not g.get("resolution"):
+            problem(f"{g['id']} is resolved but has no resolution")
     own = world["known"] | set(ids)
     for a in model.get("aggregates", []):
         for inv in a["invariants"]:
@@ -613,7 +623,7 @@ def status(folder: Path, schema_path: Path, root: Path | None = None) -> dict:
            "catalog_draft_problems": [f"{e['path']}: {e['message']}" for e in result["schema_errors"]
                                       if e["file"] == "design-level-catalog.draft.yaml"],
            "big_picture_done": board_status(folder / "board.md") == "done",
-           "big_picture_not_yet_refined": not_yet_refined(folder), "contexts": [],
+           "big_picture_not_yet_refined": not_yet_refined(folder), "contexts": [], "big_picture_revision_needed": [],
            "next_target": None, "all_done": False}
     if not path.is_file():
         return out
@@ -629,10 +639,17 @@ def status(folder: Path, schema_path: Path, root: Path | None = None) -> dict:
         board = board_status(ctx / "board.md")
         design_ok = (ctx / "design.yaml").is_file() and not any(
             e["file"] == file for e in result["schema_errors"] + result["cross_refs"])
+        gaps = []
+        if design_ok:
+            design = yaml.safe_load((ctx / "design.yaml").read_text(encoding="utf-8"))
+            gaps = [g["id"] for g in design.get("big_picture_gaps", []) if g["status"] == "open"]
         out["contexts"].append({"bc": r["bc"], "context": r["name"], "folder": r["folder"], "depth": r["depth"],
                                 "order": str(r["order"]) if "order" in r else "-", "board_status": board,
                                 "last_round_folder": rounds[-1] if rounds else None, "design_ok": design_ok,
-                                "done": design_ok and board == "done"})
+                                "open_big_picture_gaps": gaps,
+                                "done": design_ok and board == "done" and not gaps})
+    out["big_picture_revision_needed"] = [{"context": c["folder"], "gaps": c["open_big_picture_gaps"]}
+                                          for c in out["contexts"] if c["open_big_picture_gaps"]]
     full = sorted((c for c in out["contexts"] if c["depth"] == "full"), key=lambda c: int(c["order"]))
     pending = [c for c in full + [c for c in out["contexts"] if c["depth"] == "lean"] if not c["done"]]
     out["next_target"] = pending[0]["folder"] if pending else None

@@ -25,7 +25,7 @@ Route on the intent first, then on the files in `{domain_model_folder}`, so a ru
 
 - Bind the UX (make Sally, `bmad-agent-ux-designer`, work from the domain model): follow the section on binding the UX and stop there; no storming runs.
 - Validate (critique the existing artifacts without changing them): read `references/reviewer-gate.md` fully and follow its report mode.
-- Update (change a finished storming, `board.md` at `Status: done | …`): set `Status: revision <N> | <part>`, N being the next round number, and follow `references/facilitate.md`.
+- Update (change a finished storming, `board.md` at `Status: done | …`; the input may be the open `big_picture_gaps` of Design-Levels, which `validate.py --status` lists under `big_picture_revision_needed`: the revision round works on exactly those points, and the design that raised a gap gets a revision round afterwards): set `Status: revision <N> | <part>`, N being the next round number, and follow `references/facilitate.md`.
 - Create, the default:
   - No `workshop-brief.md`: preparation, resuming from the memlog when it exists. Read `references/prepare.md` fully and follow it. The brief is written only on approval, so an existing brief counts as approved, except one whose first line is `Status: unapproved (headless)`: that one still needs the user's approval before the rounds count as agreed.
   - `workshop-brief.md` and no `board.md`, or a `board.md` whose first line is `Status: round <N> | …`, `Status: checkpoint | …` or `Status: revision <N> | …`: facilitation. Read `references/facilitate.md` fully and follow it. A `board.md` without such a line: ask the user which round was last merged.
