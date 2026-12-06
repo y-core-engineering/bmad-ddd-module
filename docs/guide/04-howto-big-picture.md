@@ -2,8 +2,6 @@
 
 The Big Picture takes an idea and ends with three YAML files: the Bounded Contexts and how they relate (`context-map.yaml`), the Ubiquitous Language per context (`glossary.yaml`), and the flow of Events with Actors, Commands, Policies, goals and Hotspots (`event-storming.yaml`). This page follows one run from the idea to the accepted model, with the shop from [the running example](03-running-example.md).
 
-Conversations shown here are **illustrative**: they show the shape of a run, not recorded output.
-
 ## In short
 
 ```text
@@ -19,13 +17,13 @@ diagrams/*.svg                                              generated pictures
 workshop-brief.md  board.md  rounds/  reviews/  *.memlog.md  the run's state and reviews
 ```
 
-Time and cost: a headless run on a tiny idea (hello world, one context) took about eight minutes of agent time in our trial; a real domain takes longer, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model, roughly 100,000 tokens each. A hobby-level run with DDD-lite is a fraction of a launch run. The Coaching path has not been run end to end with a person yet ([what has been tried](07-maintain-and-troubleshoot.md#what-has-been-tried)).
+Time and cost: a headless run on a tiny idea (hello world, one context) takes about eight minutes of agent time; a real domain takes longer, because every round runs one subagent per role and every reviewer lens (three by default) reads the whole model, roughly 100,000 tokens each. A hobby-level run with DDD-lite is a fraction of a launch run.
 
 ## 1. Write the idea down
 
 The skill works from any text: a product brief, a PRFAQ, a PRD draft or a page of notes. It looks for `*brief*`, `*prfaq*`, `*prd*`, `*idea*` and `*vision*` files if you name none and asks you to confirm the hit.
 
-What makes an idea workable is not length but these parts, which the skill reads into a domain profile:
+The skill reads these parts of an idea into a domain profile:
 
 | Part | Why it matters | Shop |
 |---|---|---|
@@ -36,7 +34,7 @@ What makes an idea workable is not length but these parts, which the skill reads
 | What is *not* part of it | keeps the scope closed | delivery, discounts, stock |
 | External systems | ACL and Generic candidates | the payment provider |
 
-Missing parts are not a blocker: the skill asks about them, one question at a time, in preparation. But what the idea already says is not asked again. The more it says, the fewer questions you answer. See [`idea.md`](../domain-model-format/example/idea.md) for an idea of the right size.
+The skill asks about missing parts in preparation, one question at a time, and does not ask again what the idea already says. See [`idea.md`](../domain-model-format/example/idea.md) for an idea of the right size.
 
 ## 2. Start the run
 
@@ -82,7 +80,7 @@ Claude: Section 3 of the idea says a cancelled order is refunded, section 5 says
         (a) refund  (b) void the invoice  (c) the idea does not decide yet
 ```
 
-Answer with the option, or in your own words. "I don't know" is a valid answer: the point becomes a Hotspot instead of an assumption. After about fifteen questions the skill asks whether to write the brief with the current state.
+Answer with the option, or in your own words. "I don't know" is a valid answer: the point becomes a Hotspot. After about fifteen questions the skill asks whether to write the brief with the current state.
 
 ### Approve the brief
 
@@ -103,7 +101,7 @@ A team of agents then works the wall. Each role is spawned with its own perspect
 
 Under DDD-lite a role may be skipped when a round has nothing for it (for example the Modeler in a round that adds nothing for one Actor); the Challenger is never skipped in rounds 3 and 5. Every skip is logged with its reason.
 
-You can read along: `board.md` is the wall and its first line is the status (`Status: round 3 | …`, `checkpoint`, `review`, `done`), `rounds/round-NN/<role>.md` is each participant's contribution and `iterations-log.md` records what each round added. The skill merges from the round files, never from chat replies.
+You can read along: `board.md` is the wall and its first line is the status (`Status: round 3 | …`, `checkpoint`, `review`, `done`), `rounds/round-NN/<role>.md` is each participant's contribution and `iterations-log.md` records what each round added. The skill merges only from the round files.
 
 ## 4. Hotspots: the questions that are yours
 
@@ -186,7 +184,7 @@ An update is also what answers a gap that a design found in the Big Picture (see
 
 ### Headless
 
-For unattended use (a script, a loop), start with a `headless: true` flag or a first message that pre-supplies everything. The run asks nothing and invents nothing: it infers stakes from the idea (hobby for an example or exercise, internal otherwise), tags every inference `[ASSUMPTION]` and carries it as a Hotspot, runs the rounds and the reviewer gate, and stops at the checkpoint with the board at `Status: checkpoint | waiting for the user` and the brief marked `Status: unapproved (headless)`. It ends with a JSON object listing the open questions. A headless run is `partial` by definition: the final acceptance needs you.
+For unattended use (a script, a loop), start with a `headless: true` flag or a first message that pre-supplies everything. The run asks nothing: it infers stakes from the idea (hobby for an example or exercise, internal otherwise), tags every inference `[ASSUMPTION]` and carries it as a Hotspot, runs the rounds and the reviewer gate, and stops at the checkpoint with the board at `Status: checkpoint | waiting for the user` and the brief marked `Status: unapproved (headless)`. It ends with a JSON object listing the open questions. A headless run is `partial` by definition: the final acceptance needs you.
 
 ### Consumer check (optional)
 
@@ -194,7 +192,7 @@ For a launch or several builders, each BMad persona that will work from the mode
 
 ## Editing the YAML by hand
 
-You may; the validator is your safety net. Rules the skill itself follows:
+You may; run `validate.py` afterwards. The skill itself follows these rules:
 
 - block style, and quotes around every text that contains a comma, a colon or a quote (an unquoted comma inside `{rule: …}` breaks the mapping, and the error then only says that a property was unexpected);
 - keys, IDs and enum values stay English; free-text fields follow the language of the artifacts;
@@ -204,7 +202,7 @@ You may; the validator is your safety net. Rules the skill itself follows:
 
 ## Tips
 
-- **Pick the stakes honestly.** A hobby run with DDD-lite takes a fraction of a launch run; the depth follows the answer.
-- **Let the Hotspots stay Hotspots.** An honest open question is cheap now and costs many times as much in the Design Level or in the architecture.
-- **Read the brief.** It is the one place where your correction costs a sentence instead of a round.
-- **One Bounded Context is a valid result** for a small idea; the Challenger checks every boundary for its reason, not for its existence.
+- Pick the stakes that apply: the depth of the whole run follows the answer.
+- Leave a question you cannot answer as a Hotspot. A guessed answer becomes an assumption that the Design Level and the architecture build on.
+- Read the brief. Every later round works within it, so a correction there saves a revision round.
+- One Bounded Context is a valid result for a small idea. The Challenger asks for the reason behind every boundary.

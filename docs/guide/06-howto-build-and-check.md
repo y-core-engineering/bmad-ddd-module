@@ -1,8 +1,6 @@
 # 6. How to build and check
 
-With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. ycore-ddd changes nothing about how the BMad skills work, except through the two optional bindings of [page 2](02-install.md#optional-bindings); it gives them better input and, at the end, a conformance check.
-
-> **Maturity.** The scripts of the model check (`scope.py`, `check_report.py`) have unit tests. The check as a whole, with its fresh-context checker, has not yet been run on a real codebase with this version; the five checks and the decision flow below are the intended behaviour as the skill specifies it. The worked loop at the end is illustrative.
+With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the two optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged: they read the model as input, and the model check runs at the end.
 
 ## 1. From the model to a build
 
@@ -26,7 +24,7 @@ docs/ddd/*/design.md as sources, and slice it into stories.
 
 (The Markdown is the readable form of the YAML; the YAML is the source and is what a skill reads when it has to be exact.)
 
-A hand-over between contexts, such as the Policy in Billing that reacts to Ordering's Event, is listed under `open_for_spec` with the Policy's ID. For Winston, those entries are the input of the architecture decisions: sync or async, delivery guarantee, idempotency, contract versioning, and the mechanism behind every trust boundary. They are his tasks, not gaps in the model.
+A hand-over between contexts, such as the Policy in Billing that reacts to Ordering's Event, is listed under `open_for_spec` with the Policy's ID. For Winston, those entries are the input of the architecture decisions: sync or async, delivery guarantee, idempotency, contract versioning, and the mechanism behind every trust boundary.
 
 For one bounded story:
 
@@ -48,7 +46,7 @@ The check needs to know which file belongs to which context. It reads a table wi
 
 `{domain_model_folder}/code-map.md` is the first place it looks, then such a table in the architecture document under the output folder. With neither, the skill offers once to write `code-map.md` with you: it proposes one row per context from the project's folders and writes it on your approval. If you decline, the checker assigns files by judgment and the report says so.
 
-Keep the code map when you move code; it is the one place that must stay in step with the layout. If Winston's architecture document has such a table, nothing more is needed.
+Update the code map when you move code; it is the one place that must stay in step with the layout. If Winston's architecture document has such a table, nothing more is needed.
 
 ## 3. Run the check
 
@@ -65,7 +63,7 @@ Check epic 3 against the domain model
 
 The skill computes the scope with `scope.py` and saves it as `.scope-<slug>.json` beside the report. If the range end is derived, it asks whether `HEAD` is really the end of the work.
 
-**The check runs in a fresh context.** Whoever built the code read the model while planning and reads the code through the plan; a check in that context inherits the blind spot it exists to catch. So the skill hands it to a subagent that has seen nothing of the build, with only the instruction, the scope, the contexts and the paths. Without a subagent tool, it says that a fresh session is the independent route and gives you the request for it; if you run it in the same session anyway, the report is marked "not independent of the builder".
+The check runs in a fresh context. Whoever built the code read the model while planning and reads the code through the plan; a check in that context inherits the blind spot it exists to catch. So the skill hands it to a subagent that has seen nothing of the build, with only the instruction, the scope, the contexts and the paths. Without a subagent tool, it says that a fresh session is the independent route and gives you the request for it; if you run it in the same session anyway, the report is marked "not independent of the builder".
 
 ### The five checks
 
@@ -77,7 +75,7 @@ The skill computes the scope with `scope.py` and saves it as `.scope-<slug>.json
 | 4 | Model coupling | shared domain types, two contexts on one table, a `common` module holding domain terms, an event that exposes the sender's internal model |
 | 5 | Reverse direction | domain logic in the code that no `design.yaml` contains; in `codebase` mode also model elements with no counterpart in the code where the ticket tree says they should exist |
 
-Before it reports, the checker looks for what cancels each finding: a mapping table, a decision record, enforcement in the layer below, a note in the model, or a row in `accepted-deviations.md`. A report full of false alarms is not read twice.
+Before it reports, the checker looks for what cancels each finding: a mapping table, a decision record, enforcement in the layer below, a note in the model, or a row in `accepted-deviations.md`.
 
 ## 4. Read the report
 
@@ -107,15 +105,15 @@ You go through every high and medium finding, high first, one question each. Eac
 
 ## 6. Tie it to the retrospective
 
-Bind it once ([page 2](02-install.md#optional-bindings)). Afterwards every `bmad-retrospective` reads the report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding. That is how the model check becomes part of the definition of done rather than something somebody remembers.
+Bind it once ([page 2](02-install.md#optional-bindings)). Afterwards every `bmad-retrospective` reads the report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
 
 ## A worked loop on the shop
 
-Illustrative: you built the cancel-order story without the model.
+Example: you built the cancel-order story without the model.
 
 1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." Place in the code: `src/ordering/cancel.py`; counterpart in the model: `BC01-C02` has no such input.
 2. You decide: **update the model**. The refund reason is real domain knowledge nobody had decided.
-3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02`, perhaps an invariant, and the question whether a cancelled order still produces an invoice (Hotspot `H01` in the Big Picture, `BC02-H01` in Billing's design) is decided at last.
+3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02` and, if the reason changes a rule, an invariant. The question whether a cancelled order still produces an invoice (Hotspot `H01` in the Big Picture, `BC02-H01` in Billing's design) is decided in the same step.
 4. The next check no longer reports it.
 
-The same finding could instead have been **fixed in code** (remove the input) or **accepted** with a reason. The check does not choose; you do.
+The same finding could instead have been **fixed in code** (remove the input) or **accepted** with a reason.

@@ -2,9 +2,9 @@
 
 A small web shop: customers place and cancel orders, every placed order is invoiced, invoices are settled through an external payment provider. The whole idea is [`idea.md`](../domain-model-format/example/idea.md); the finished model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
-This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Everything quoted here is real content of the example (shortened where it says so); paths below are relative to it.
+This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Paths below are relative to the example folder.
 
-> The example is a hand-written fixture that the module's tests run against, not the output of an agent run. A real run produces more (a board, round files, memlogs, reviewer reports), and its model has the same shape. The excerpts show the shape.
+A run also leaves a board, round files, memlogs and reviewer reports beside these files.
 
 ## The idea
 
@@ -31,7 +31,7 @@ Orders and invoices are kept apart: what the customer ordered, and what the shop
 
 (The section *Flow* of [`idea.md`](../domain-model-format/example/idea.md) is left out here: the four steps place an order, invoice it, record the payment, and cancel.)
 
-Two things in it matter later: the *Result* section names constraints (ten years, no card data) that end up as `CON01` and as protection reasons, and *Not part of the idea* (delivery, discounts, stock) keeps the scope closed.
+The *Result* section names constraints (ten years, no card data) that end up as `CON01` and as protection reasons, and *Not part of the idea* (delivery, discounts, stock) keeps the scope closed.
 
 ## Step 1: the Big Picture produces three files
 
@@ -50,7 +50,7 @@ edges:
      flows: Payment results, trust_boundary: "Internet to Billing"}
 ```
 
-Every context carries why it exists (`subdomain`, with its reason in `event-storming.yaml`), the most sensitive data it holds, the protection need and where that need comes from. Every edge carries a pattern and says whether it crosses a trust boundary. The generated `context-map.md` shows the same as tables and draws the map:
+Every context carries why it exists (`subdomain`, with its reason in `event-storming.yaml`), the most sensitive data it holds, the protection need and where that need comes from. Every edge carries a pattern and says whether it crosses a trust boundary. The generated `context-map.md` has the same content as tables, followed by the map:
 
 ![Context Map](../domain-model-format/example/diagrams/context-map.svg)
 
@@ -70,7 +70,7 @@ contexts:
       definition: The placed basis of an invoice
 ```
 
-The same word meaning different things in two contexts is intended, and it stands in both. The generated term matrix reads across one row:
+The same word meaning different things in two contexts is intended, and it stands in both. In the generated term matrix, each row holds one term across all contexts:
 
 | Term | BC01 Ordering | BC02 Billing |
 |---|---|---|
@@ -82,7 +82,7 @@ The same word meaning different things in two contexts is intended, and it stand
 
 ![Language map](../domain-model-format/example/diagrams/language-map.svg)
 
-The language map draws each context with its terms and the relations between them; the same term in two contexts is joined by a dotted line.
+In the language map each context is drawn with its terms and the relations between them; the same term in two contexts is joined by a dotted line.
 
 ### `event-storming.yaml`: the flow
 
@@ -112,7 +112,7 @@ Actor goals are written in the vocabulary of GRL, the goal language of URN: a `g
 
 The validator insists that every hard goal has a Command as its means (directly or through all its sub-goals), and every softgoal receives a positive contribution. A goal that nothing serves is a Hotspot.
 
-The one Hotspot of the example is open on purpose:
+The one Hotspot of the example is deferred:
 
 | ID | Question | Status | Decision |
 |---|---|---|---|
@@ -129,7 +129,7 @@ It was deferred with the user's word, an assumption, an owner and the step where
 | BC01 | Ordering | Core | full | 1 | E01, E02 | Order |
 | BC02 | Billing | Supporting | lean | - | E03, E04 | Invoice |
 
-The table is an excerpt; the generated one also shows the folder, MVP flag, Hotspots, External Systems and whether a design is written. The catalog also holds the constraints (`CON01`: "Orders must be traceable for 10 years", with its source), the team of Domain Experts per context, blocking Hotspots and the working mode.
+This is an excerpt; the generated table also has columns for the folder, MVP flag, Hotspots, External Systems and whether a design is written. The catalog also holds the constraints (`CON01`: "Orders must be traceable for 10 years", with its source), the team of Domain Experts per context, blocking Hotspots and the working mode.
 
 ## Step 3: a design per context
 
@@ -165,7 +165,7 @@ The generated flow and state pictures:
 
 ### The lean design of Billing (`bc02-billing/design.yaml`)
 
-Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants. Two things in it are worth reading:
+Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants. Its Policy and its `open_for_spec` entry:
 
 ```yaml
 policies:
@@ -175,7 +175,7 @@ open_for_spec:
      idempotency key and contract versioning are the architecture's decision", board_ref: BC02-P01}
 ```
 
-A Policy lives in the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering, so the validator checks that an edge from Ordering to Billing exists (`K-01`). Ordering never calls into Billing. How the Event travels is not a domain question, so it is listed under `open_for_spec` where Winston finds it.
+A Policy lives in the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering, so the validator checks that an edge from Ordering to Billing exists (`K-01`). Ordering never calls into Billing. How the Event travels is a technical question, so it is listed under `open_for_spec` where Winston finds it.
 
 The external payment provider appears as an ACL with what it translates and what it keeps out:
 

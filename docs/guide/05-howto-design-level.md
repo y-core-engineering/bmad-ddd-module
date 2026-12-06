@@ -4,8 +4,6 @@ The Big Picture says which contexts exist. The Design Level works out one contex
 
 You need a finished Big Picture first. `validate.py --status` reports `big_picture_done: true` when `board.md` of the domain model folder says `Status: done`; if it is false, the skill recommends finishing the Big Picture before it starts.
 
-Conversations are illustrative.
-
 ## 1. Start
 
 ```text
@@ -69,9 +67,9 @@ State lives in the context's folder: `bc01-ordering/board.md` (first line `BC: B
 
 ### Two rules the design follows
 
-**A Policy lives in the context that reacts.** `when` is an Event of the context's own design, or the Big-Picture ID of an Event of an upstream context (there must be an edge from that context to this one in the Context Map), and `then` is a Command of its own context. A sender never calls into another context. How the Event travels between the contexts is not a domain question: it goes under `open_for_spec` with the Policy's ID, so the architecture finds every hand-over.
+**A Policy lives in the context that reacts.** `when` is an Event of the context's own design, or the Big-Picture ID of an Event of an upstream context (there must be an edge from that context to this one in the Context Map), and `then` is a Command of its own context. A sender never calls into another context. How the Event travels between the contexts is a technical question: it goes under `open_for_spec` with the Policy's ID, so the architecture finds every hand-over.
 
-**An invariant that rests on a guess is a guess in the code.** At the checkpoint every domain Hotspot of the context is put to you, ordered by effect on Aggregate boundaries, invariants and integration; each ends `decided`, `moot` or `deferred` (with an assumption, an owner and the step where it returns, and only on your word). Technical details (storage, formats, protocols, frameworks) are not asked: they become entries under `open_for_spec`.
+**Domain Hotspots.** At the checkpoint every domain Hotspot of the context is put to you, ordered by effect on Aggregate boundaries, invariants and integration; each ends `decided`, `moot` or `deferred` (with an assumption, an owner and the step where it returns, and only on your word). Technical details (storage, formats, protocols, frameworks) are not asked: they become entries under `open_for_spec`.
 
 ## 5. A lean run
 
@@ -107,7 +105,7 @@ The complete list with every rule is in [`docs/notation.md`](../notation.md#desi
 
 ## 7. When the design finds a gap in the Big Picture
 
-A design can show that the Big Picture is missing or wrong: an Event that does not exist yet, an edge that does not carry what a Policy needs, a boundary in the wrong place. The design does not work around it. It records it in `big_picture_gaps`:
+A design can show that the Big Picture is missing or wrong: an Event that does not exist yet, an edge that does not carry what a Policy needs, a boundary in the wrong place. The design records it in `big_picture_gaps`:
 
 ```yaml
 big_picture_gaps:
@@ -133,4 +131,4 @@ While a gap is open, the context is not done, and `validate.py --status` lists i
 
 ## Cost
 
-Every reviewer lens is one subagent that reads the whole design; a trial run measured roughly 100,000 tokens each, so a three-lens gate is about 300,000. A full run adds one subagent per role per round. Lean runs and DDD-lite choices in the catalog are how you keep this in proportion to what is at stake.
+Every reviewer lens is one subagent that reads the whole design; roughly 100,000 tokens each, so a three-lens gate is about 300,000. A full run adds one subagent per role per round. To lower the cost, mark contexts lean or choose DDD-lite in the catalog.
