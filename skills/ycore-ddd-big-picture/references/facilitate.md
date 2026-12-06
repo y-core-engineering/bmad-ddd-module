@@ -120,6 +120,8 @@ After the last round's merge, set the status to `checkpoint`; a resumed checkpoi
 - moot: one sentence why it no longer touches the Big Picture;
 - deferred: only on the user's explicit word, with the assumption work continues under, an owner, and the step where it returns (Design-Level of a named context, or architecture). Missing any of the three, it counts as open.
 
+An answer that names a sticky which does not fit (an Event that is not the one meant, an ID that does not exist) is not worked in by guessing: the Hotspot stays open with the follow-up question, and an Event is added only on the user's word. An answer that renames things or introduces a term is carried into `workshop-brief.md` and `board.md` so no file contradicts another; round files and earlier memlog entries keep their wording (append-only), and the reviewer gate runs once more on the changed names before the status becomes `done`.
+
 Log each outcome in the memlog as it is given. What is not settled here returns in the Design-Level or the architecture and costs many times as much there.
 
 ## Final artifacts
