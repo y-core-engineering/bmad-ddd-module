@@ -33,7 +33,7 @@ Claude: Final acceptance: 3 Hotspots, grouped by scope, context boundaries and l
         booking still produce an invoice? (a) yes, a cancellation fee (b) no ...
 You:    (a)
 
-Claude: Accept the draft? context-map.md, ubiquitous-language.md, event-storming.md
+Claude: Accept the draft? context-map.yaml, glossary.yaml, event-storming.yaml
 You:    Yes.
 ```
 
@@ -56,7 +56,7 @@ Then ask in your own words or call a skill by name. These phrasings started thei
 | --- | --- | --- |
 | "Run a big picture event storming for docs/idea.md" | `ycore-ddd-big-picture` | interview, brief, six rounds with an agent team, Context Map and glossary |
 | "Build the context map and the ubiquitous language for this product" | `ycore-ddd-big-picture` | the same, from a brief or PRFAQ |
-| "Design the aggregates for the Billing context" | `ycore-ddd-design-level` | a catalog of the contexts, then seven rounds per context into `design.md` |
+| "Design the aggregates for the Billing context" | `ycore-ddd-design-level` | a catalog of the contexts, then seven rounds per context into `design.yaml` |
 | "Find the invariants of the Shipping bounded context and the abuse cases along STRIDE" | `ycore-ddd-design-level` | the same, for one named context |
 | "Check epic 3 against the domain model" | `ycore-ddd-model-check` | a fresh-context check of the code, then your decision on every high and medium finding |
 | "Bind the model check to the retrospective" | `ycore-ddd-model-check` | `bmad-retrospective` refuses an epic while a high finding is undecided |
@@ -91,14 +91,18 @@ Two connections matter for the model check later. Ask Winston to record a table 
 
 | Skill | What it produces | Typical request |
 | --- | --- | --- |
-| `ycore-ddd-big-picture` | `context-map.md`, `ubiquitous-language.md`, `event-storming.md` | "big picture event storming", "find the bounded contexts" |
-| `ycore-ddd-design-level` | `design-level-catalog.md`, one `<bc-id>-<name>/design.md` per context | "design the aggregates for Ordering", "find the invariants of a bounded context" |
+| `ycore-ddd-big-picture` | `context-map.yaml`, `glossary.yaml`, `event-storming.yaml` | "big picture event storming", "find the bounded contexts" |
+| `ycore-ddd-design-level` | `design-level-catalog.yaml`, one `<bc-id>-<name>/design.yaml` per context | "design the aggregates for Ordering", "find the invariants of a bounded context" |
 | `ycore-ddd-model-check` | a review report with findings `FM-<n>` and your decision on each; accepted deviations in `accepted-deviations.md` | "check epic 3 against the domain model", "domain model check" |
+
+The model files are YAML, validated against a schema, and the Markdown views and the SVG diagrams are generated from them: nobody writes them by hand, so the same model always gives the same pictures. The fields, IDs, rules and the notation of every diagram are described in [docs/notation.md](docs/notation.md).
 
 ## Requirements
 
 - BMad 7, see [BMad version](#bmad-version) below.
 - [uv](https://docs.astral.sh/uv/): every skill runs its own scripts and BMad's shared scripts with `uv run`, and `uv` provides Python 3.11 or later for them.
+- Python packages `pyyaml` and `jsonschema`: `validate.py` and `render.py` declare them, so `uv` fetches them on the first run (network or cache needed).
+- Node and Chrome or Chromium, for the SVG images of the generated Markdown only. Without them the images are missing and the model stays valid; `render.py markdown --check --no-images` ignores them.
 - Git: the model check takes its scope from commits, and `bmad-build` ends with a commit.
 - An agent that can run subagents. The workshops run their expert teams and reviewers as subagents, and the model check runs its checker in a fresh one.
 
@@ -208,7 +212,7 @@ The state lives in the files, so a run can stop after any round and continue in 
 Run the design level event storming
 ```
 
-The first run builds a catalog of the contexts with you: which get a full team run and which a short lean note, in which order, with which constraints. Each full run then works one context through seven rounds: Commands with who may issue them, Aggregates, invariants (security-relevant ones marked `❗🔒`), Policies and Read Models, External Systems behind ACLs, abuse cases along STRIDE, synthesis. Domain Hotspots (an Aggregate boundary, an invariant, a permission, a defence) come to you; storage, formats and frameworks go on under `Open for spec`. For a hobby the catalog proposes lean notes. The result is a `design.md` per context in a fixed format that Sofia, Winston and the model check can read.
+The first run builds a catalog of the contexts with you: which get a full team run and which a short lean note, in which order, with which constraints. Each full run then works one context through seven rounds: Commands with who may issue them, Aggregates, invariants (security-relevant ones marked `❗🔒`), Policies and Read Models, External Systems behind ACLs, abuse cases along STRIDE, synthesis. Domain Hotspots (an Aggregate boundary, an invariant, a permission, a defence) come to you; storage, formats and frameworks go on under `Open for spec`. For a hobby the catalog proposes lean notes. The result is a `design.yaml` per context, validated against a schema, with a generated `design.md` and diagrams that Sofia, Winston and the model check can read.
 
 ### 3. Build with BMad
 
@@ -257,7 +261,7 @@ Accept the defaults; the domain model then lands in `docs/ddd`.
 claude "/ycore-ddd-big-picture docs/idea.md"
 ```
 
-Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path when asked: the rounds then run without a halt, and you decide the domain Hotspots in one final acceptance. Even this idea raises many questions once a user's and an operator's view meet, for example whether the line ends with a newline, which exit code a closed pipe produces, and whether colour codes may reach a pipe. Most are technical and go on under `Open for spec`; what reaches you are questions such as what "output" and "end" mean to each side. The result is `context-map.md`, `ubiquitous-language.md` and `event-storming.md` in `docs/ddd`.
+Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path when asked: the rounds then run without a halt, and you decide the domain Hotspots in one final acceptance. Even this idea raises many questions once a user's and an operator's view meet, for example whether the line ends with a newline, which exit code a closed pipe produces, and whether colour codes may reach a pipe. Most are technical and go on under `Open for spec`; what reaches you are questions such as what "output" and "end" mean to each side. The result is `context-map.yaml`, `glossary.yaml` and `event-storming.yaml`, with the Markdown and the diagrams generated from them, in `docs/ddd`.
 
 ### 2. Design Level: design the contexts
 
@@ -265,7 +269,7 @@ Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path whe
 claude "/ycore-ddd-design-level"
 ```
 
-It reads the Big Picture, builds the catalog of contexts with you, and writes a `design.md` per context with Commands, invariants and their sources. The catalog proposes a full team run or a lean note per context; for this idea a lean note is a reasonable choice.
+It reads the Big Picture, builds the catalog of contexts with you, and writes a `design.yaml` per context with Commands, invariants and their sources. The catalog proposes a full team run or a lean note per context; for this idea a lean note is a reasonable choice.
 
 ### 3. Build the MVP
 
@@ -339,14 +343,17 @@ docs/ddd/                          domain_model_folder
 ├── big-picture.memlog.md          Big Picture: decisions
 ├── board.md                       Big Picture: the wall and its status
 ├── rounds/round-NN/<role>.md      Big Picture: each participant's contribution
-├── event-storming.md              Big Picture: flow, subdomains, contexts
-├── context-map.md                 Big Picture: Contexts and Edges tables
-├── ubiquitous-language.md         Big Picture: glossary per context
-├── design-level-catalog.md        Design Level: contexts, depth, order
+├── event-storming.yaml            Big Picture: Actors and goals, flow, subdomains, Hotspots
+├── context-map.yaml               Big Picture: contexts and edges
+├── glossary.yaml                  Big Picture: terms per context
+├── design-level-catalog.yaml      Design Level: contexts, depth, order, constraints
+├── event-storming.md, context-map.md, ubiquitous-language.md, design-level-catalog.md, diagrams/
+│                                  generated from the YAML files (Markdown and SVG), never edited by hand
 ├── design-level.memlog.md         Design Level: catalog decisions
 ├── bc01-ordering/
 │   ├── board.md, rounds/, design.memlog.md
-│   └── design.md                  Design Level: the tactical design
+│   ├── design.yaml                Design Level: the tactical design
+│   └── design.md, diagrams/       generated from design.yaml
 ├── code-map.md                    Model check: which path belongs to which context
 ├── accepted-deviations.md         Model check: deviations you accepted, with reason
 └── reviews/                       reviewer gate and validation reports
@@ -365,7 +372,7 @@ npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill bmad --skill 
 npx skills add bmad-code-org/BMAD-METHOD/skills/toolsmith --skill '*' -a claude-code -y
 ```
 
-Then ask the `bmad` skill for `setup`. The scripts in each skill have tests: `uv run python -m unittest discover -s scripts/tests` inside the skill folder.
+Then ask the `bmad` skill for `setup`. The scripts in each skill have tests: `uv run --with pyyaml --with jsonschema python -m unittest discover -s scripts/tests` inside the skill folder. The model scripts (`validate.py`, `render.py`, `schema.json`, `mermaid-render.sh`) live in `skills/bmod-ycore-ddd/scripts/` and are installed by `bmad setup ycore-ddd`; their example model is `docs/domain-model-format/example`.
 
 The diagrams in this README are rendered from their Mermaid sources in `docs/diagrams/*.mmd` to SVG. After changing a source, render it again with the local renderer from the Y-Core tools (`mermaid-render.sh docs/diagrams`) and commit the `.mmd` together with its `.svg`.
 

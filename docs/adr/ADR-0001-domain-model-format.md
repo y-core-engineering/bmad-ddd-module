@@ -58,10 +58,14 @@ Findings of the consumer check runs that the method now covers:
 - Negative: new dependencies. Schema validation in the skills needs a JSON Schema library (`jsonschema`) and a YAML parser (`pyyaml`) in the `uv run` script headers. REQUIRES APPROVAL.
 - Open: the exact Markdown view layout, the IDs inside `design.yaml` (kept as in `design-format.md`), a migration script for existing models, and the version field policy.
 
-## Migration (proposed order)
+## Migration
 
-1. Review the schema (all four kinds exist as a draft with examples).
-2. Finish `render.py` (context map, aggregate flow and event flow exist as a prototype, glossary conflicts do not) and wire in the drift check; generate the Markdown views.
-3. Replace `check_artifacts.py` and `check_design.py` by `validate.py` (schema plus cross-reference checks; prototype with 18 tests exists, not yet wired into the skills; the design catalog check is not ported).
-4. Switch the skills' write instructions and `ycore-ddd-model-check` to the YAML.
-5. Optional: CML export.
+Done on the branch `feat/yaml-domain-model`, in this order:
+
+1. Toolkit into the module (`skills/bmod-ycore-ddd/scripts/`: `schema.json`, `validate.py`, `render.py`, `mermaid-render.sh`, listed in `bmod.toml`); CI installs `pyyaml` and `jsonschema`.
+2. Big Picture writes `context-map.yaml`, `glossary.yaml`, `event-storming.yaml`; `check_artifacts.py` removed.
+3. Design-Level writes `design-level-catalog.yaml` and `design.yaml`; routing through `validate.py --status` and `--context`; `check_design.py` removed.
+4. Model check names the YAML files as its yardstick; its scripts and the code map (`code-map.md`) are unchanged.
+5. README, module help and evals follow.
+
+Existing Markdown models are not converted (breaking change of the beta; run the Big Picture again). Not done: the optional export to CML.
