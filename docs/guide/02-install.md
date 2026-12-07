@@ -6,7 +6,7 @@ The [README](../../README.md#installation) holds the installation commands and t
 
 | Need | Why |
 |---|---|
-| An agent that reads Agent Skills and can run subagents (the README names Claude Code and OpenCode as tested) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
+| An agent that reads Agent Skills and can run subagents (Claude Code or OpenCode) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
 | BMad 7.0.0 or later in the project | the module record `bmod.toml` and the installer scripts require it; BMad 6 is not supported |
 | [`uv`](https://docs.astral.sh/uv/) | the scripts are single files with inline dependencies (`pyyaml`, `jsonschema`); `uv run` fetches them on first use |
 | Git | the model check takes its scope from commits, and `bmad-build` ends with a commit |
@@ -29,7 +29,7 @@ npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
 ```
 
-`npx skills add` copies skill folders and nothing else; it does not read the dependencies the module declares. That is the next step's job.
+`npx skills add` copies the skill folders and does not read the dependencies the module declares. `bmad setup` in the next step reads them.
 
 ### 3. Run `bmad setup`
 
@@ -60,7 +60,7 @@ ls _bmad/ycore-ddd/scripts
 memlog.py  mermaid-render.sh  render.py  schema.json  validate.py
 ```
 
-If the folder holds only `.gitkeep`, the installed `bmad` is probably older than version 7 and does not read the module's script list (that is what happened with a 6.13 installer in a test). Update BMad (`npx skills update -p`) and run `bmad setup` again.
+If the folder holds only `.gitkeep`, the installed `bmad` is older than version 7 and does not read the module's script list. Update BMad (`npx skills update -p`) and run `bmad setup` again.
 
 The model check's own two scripts, `scope.py` and `check_report.py`, are not copied; the skill runs them from its own folder.
 
@@ -87,7 +87,7 @@ uv run _bmad/ycore-ddd/scripts/validate.py --folder /tmp/ddd/docs/domain-model-f
 
 Exit code 0 means no gaps, 1 means gaps were found, 2 means the folder could not be read.
 
-And that the images can be made (needs Node and Chrome):
+Then see that the images can be made (needs Node and Chrome):
 
 ```bash
 bash _bmad/ycore-ddd/scripts/mermaid-render.sh /tmp/ddd/docs/domain-model-format/example/diagrams
@@ -104,8 +104,8 @@ claude "/ycore-ddd-model-check bind the retrospective"
 claude "/ycore-ddd-big-picture bind the ux to the domain model"
 ```
 
-- **Retrospective.** Every `bmad-retrospective` then reads the check's report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
-- **UX.** Every UX run through Sally then loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. The paths are written into `_bmad/custom/bmad-agent-ux-designer.toml`; after moving the domain model folder, bind again.
+- After the retrospective binding, every `bmad-retrospective` reads the check's report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
+- After the UX binding, every UX run through Sally loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. The paths are written into `_bmad/custom/bmad-agent-ux-designer.toml`; after moving the domain model folder, bind again.
 
 ## Updating
 

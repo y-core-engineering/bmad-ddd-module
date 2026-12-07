@@ -1,6 +1,6 @@
 # 7. Maintain, automate, troubleshoot
 
-A domain model is not finished when the workshop ends. This page covers how it changes, how to keep it honest in CI, how to resume and customise runs, and what to do when something fails.
+This page covers how the domain model changes after the workshop, how to keep it consistent in CI, how to resume and customise runs, and what to do when something fails.
 
 ## When the model has to change
 
@@ -29,13 +29,13 @@ big_picture_gaps:
 "big_picture_revision_needed": [{"context": "bc02-billing", "gaps": ["BC02-U01"]}]
 ```
 
-The Design-Level skill runs the Big Picture's update intent with exactly those points, then you set each gap to `status: resolved` with a `resolution`, and the design gets a revision round on what changed. Until then `all_done` stays false.
+The Design-Level skill runs the Big Picture's update intent with exactly those points, then sets each gap to `status: resolved` with a `resolution`, and the design gets a revision round on what changed. Until then `all_done` stays false.
 
 ![Feedback from a design to the Big Picture](../diagrams/design-feedback.svg)
 
 ### What is not automatic
 
-Be aware of what the scripts do not do. After a Big-Picture change they do not mark other designs stale by themselves: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. The Design-Level skill's text asks for a revision round on every design that refers to a changed ID; run `validate.py --folder docs/ddd` after every Big-Picture change and read what it lists.
+After a Big-Picture change the scripts do not mark other designs stale: `validate.py` reports dangling references (a design that refers to an ID that no longer exists fails), but a design whose referenced element only changed its meaning is found by a reviewer or by you. When the change came from a design's `big_picture_gaps`, the Design-Level skill also runs a revision round on every other design that refers to a changed ID. After any Big-Picture change, run `validate.py --folder docs/ddd` and read what it lists.
 
 ### Renaming
 
@@ -43,7 +43,7 @@ IDs stay when names change (`E02` keeps its ID when "Order cancelled" becomes "O
 
 ## Check the model in CI
 
-The module's own CI runs the script tests; your project can run the model checks. `validate.py` exits 0 when there are no gaps, 1 when gaps were found, 2 when the folder cannot be read; `render.py markdown --check` exits 1 when a generated file differs from what the YAML would produce.
+Your project can run the model checks in CI. `validate.py` exits 0 when there are no gaps, 1 when gaps were found, 2 when the folder cannot be read; `render.py markdown --check` exits 1 when a generated file differs from what the YAML would produce.
 
 ```yaml
 # .github/workflows/domain-model.yml
@@ -65,7 +65,7 @@ jobs:
         run: python _bmad/ycore-ddd/scripts/render.py markdown docs/ddd --check --no-images
 ```
 
-`--root .` also requires that every `{doc: …}` source exists; the paths are read relative to the root you give, so with `--root .` cite `docs/idea.md`, not `idea.md`. The job needs the scripts in the repository: commit `_bmad/ycore-ddd/scripts/` (they are small files), or install them in the job the way you did locally. `--no-images` leaves out the check for the SVG files, which need Chrome to produce; drop it if you commit the images.
+`--root .` also requires that every `{doc: …}` source exists; the paths are read relative to the root you give, so with `--root .` cite `docs/idea.md`, not `idea.md`. The job needs the scripts in the repository: commit `_bmad/ycore-ddd/scripts/`, or install them in the job the way you did locally. `--no-images` leaves out the check for the SVG files, which need Chrome to produce; drop it if you commit the images.
 
 A pre-commit hook with the same two commands catches a hand edit of a generated file before it is committed.
 
@@ -117,15 +117,3 @@ Overrides land under `_bmad/custom/`; the skills never write there themselves.
 | `check_report.py` lists missing sections or findings without locations | the skill sends the gaps back to the checker once, named; if they remain, the report's frame says so |
 | `scope.py` notes a plan without a baseline or a derived range end | it is a note for the report's frame; the skill asks whether `HEAD` is the end of the work and can run again with `--to <commit>` |
 | a new skill or renamed skill is not found | start a new agent session; a running one keeps the skill list it started with |
-
-## What has been tried
-
-Honest scope of what was run, so you know where the edges are:
-
-- **Unit tests:** the scripts (`validate.py`, `render.py`, `scope.py`, `check_report.py`, `memlog.py`) have tests that run in CI on every pull request.
-- **Big Picture, headless, two runs** on the hello-world idea (a program that prints `hello world`), with Claude Code subagents: the first found schema gaps that were fixed; the second produced a valid model with rendered diagrams, was then closed with simulated answers to its open Hotspots, and was read by four BMad persona lenses (Sofia and Sally found it designable and sliceable; Winston gave a yes after the answers; John still found the goal "see hello world appear in the shell" without an Event that evidences it).
-- **Design Level, headless, one run** on a shop model: catalog draft, approval with simulated answers, one full context to the checkpoint. Reviewer lenses found real gaps. Because of cost, the facilitator wrote some rounds itself instead of spawning the role, so this run does not show how well all roles work independently.
-- **Installation** with the BMad 7 installer into a throwaway project: all five scripts installed, `--status` current.
-- **Not run:** the model check on a real codebase with this version, the skill evals (`bmad-eval`), and an interactive Coaching run end to end with a person.
-
-Findings of these runs became the rules this guide describes, among them open Hotspots in the YAML, `big_picture_gaps`, and the rule that an answer naming a sticky that does not fit stays open instead of being worked in by guessing.
