@@ -2,7 +2,7 @@
 
 [bmod]
 code = "ycore-ddd"
-version = "0.3.0-beta.4"
+version = "0.3.0-beta.5"
 update_source = "github:y-core-engineering/bmad-ddd-module/skills"
 skills = ["ycore-ddd-big-picture", "ycore-ddd-design-level", "ycore-ddd-model-check"]
 required_skills = [{ skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
