@@ -386,7 +386,7 @@ npx skills add bmad-code-org/BMAD-METHOD/skills/toolsmith --skill '*' -a claude-
 
 Then ask the `bmad` skill for `setup`. The scripts in each skill have tests: `uv run --with pyyaml --with jsonschema python -m unittest discover -s scripts/tests` inside the skill folder. The model scripts (`validate.py`, `render.py`, `schema.json`, `mermaid-render.sh`) live in `skills/bmod-ycore-ddd/scripts/` and are installed by `bmad setup ycore-ddd`; their example model is `docs/domain-model-format/example`.
 
-The diagrams in this README are rendered from their Mermaid sources in `docs/diagrams/*.mmd` to SVG. After changing a source, render it again with the local renderer from the Y-Core tools (`mermaid-render.sh docs/diagrams`) and commit the `.mmd` together with its `.svg`.
+The diagrams in this README are rendered from their Mermaid sources in `docs/diagrams/*.mmd` to SVG. After changing a source, render it again with the module's renderer (`bash skills/bmod-ycore-ddd/scripts/mermaid-render.sh docs/diagrams`) and commit the `.mmd` together with its `.svg`.
 
 ## Licence
 
