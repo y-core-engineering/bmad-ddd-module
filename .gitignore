@@ -3,6 +3,11 @@
 _bmad/
 skills-lock.json
 _bmad-output/
+.agents/
+# links `npx skills add` drops beside the module's own skills
+skills/bmad-*
+skills/bmod-*
+!skills/bmod-ycore-ddd/
 
 # Python
 __pycache__/
