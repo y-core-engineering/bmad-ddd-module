@@ -80,7 +80,7 @@ A statement that needs a provenance carries a `source`: either `{id: C01}`, the 
 | `contexts[].buy_candidate` | `true` for a Generic subdomain that is better bought |
 | `contexts[].protection_reason` | `{reason, source}`: why the protection need is what it is |
 | `edges[].id` | `K-##` |
-| `edges[].upstream`, `downstream` | Context IDs; the edge points from upstream to downstream |
+| `edges[].upstream`, `downstream` | Context IDs; the edge points from upstream to downstream. An Anti-Corruption Layer belongs to the downstream context, so an External System on an ACL edge is upstream; the validator reports the reverse |
 | `edges[].patterns` | One or two of: Partnership (P), Shared Kernel (SK), Customer/Supplier (CS), Conformist (CF), Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways (SW) |
 | `edges[].flows` | What flows over the edge |
 | `edges[].trust_boundary` | `false`, or the text that says which boundary it crosses |
@@ -93,9 +93,9 @@ One node per context, labelled with ID, name and subdomain: Core dark, Supportin
 
 ## Ubiquitous Language (`glossary.yaml`)
 
-`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning}]`: the same term means something else in that context), optional `id` (`T##`, so a ticket can cite the term), optional `ambiguities` (a list of texts: the term is used in more than one way inside this context, not decided yet; shown in the Conflicts column as "unclear here") and optional `relations` (`[{to, label}]`: an arrow to another term of the same context).
+`contexts` maps each `BC##` to a list of terms. A term has `term`, `definition`, optional `conflicts` (`[{context, meaning, term}]`: the same term means something else in that context; `term`, optional, names the word that context uses for it when it differs), optional `id` (`T##`, so a ticket can cite the term), optional `ambiguities` (a list of texts: the term is used in more than one way inside this context, not decided yet; shown in the Conflicts column as "unclear here") and optional `relations` (`[{to, label, context}]`: an arrow to another term of the same context, or of the context that `context` names).
 
-The same term in two contexts is intended and stands in both. A conflict must name a context that defines the term; a relation must name a term of the same context.
+The same term in two contexts is intended and stands in both. A conflict must name a context that defines the term (or the `term` it gives); a relation must name a term of its own context, or of the context it names.
 
 ### Term matrix
 
@@ -105,25 +105,25 @@ The same term in two contexts is intended and stands in both. A conflict must na
 
 ![Language map](domain-model-format/example/diagrams/language-map.svg)
 
-Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rounded rectangles with a black outline, relations are arrows (labelled when the model gives a label). A dotted line labelled "same term" joins the same term in two contexts; each keeps its own meaning and relations. The boxes are rectangles, not the overlapping ellipses of the usual sketch, because the diagram language cannot draw those.
+Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rounded rectangles with a black outline, relations are arrows (labelled when the model gives a label), also from one box into another for a relation across contexts. A dotted line labelled "same term" joins the same term in two contexts; each keeps its own meaning and relations. The boxes are rectangles, not the overlapping ellipses of the usual sketch, because the diagram language cannot draw those.
 
 ## Big Picture (`event-storming.yaml`)
 
 | Field | Meaning |
 |---|---|
 | `contexts[]` | `{id, name, subdomain_reason}`, matching the Context Map |
-| `actors[]` | `{id, name, goals[]}`, see Goals below |
+| `actors[]` | `{id, name, goals[]}`, see Goals below. An Actor is a person or role that issues at least one Command on the timeline; the validator reports an Actor that issues none, and one named like a context or External System |
 | `commands[]` | `{id, name, means_to[], contributions[]}` |
 | `events[]` | `{id, name, context}`: the context that owns the Event |
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor |
-| `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; optionally `policy`, `external` (drawn from the Command), `read_model` |
-| `hotspots[]` | `{id, question, status, decision, assumption, blocks, deferred}` |
+| `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; an `actor` needs a `command` on its row; optionally `policy`, `external` (drawn from the Command), `read_model`. Every Event and every Command appears on a row |
+| `hotspots[]` | `{id, question, status, decision, assumption, blocks, deferred, merged_into}` |
 | `open_for_spec[]` | `{id, note}`: technical detail the rounds raised but did not decide; the optional `id` (`S##`) makes a point citable |
-| `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; not both |
+| `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; exactly one of the two |
 
-A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, optionally the `assumption` work continues under and `blocks`, the IDs it holds up; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot` or `deferred`; a design's Hotspot has the same four statuses, and `open` needs no decision. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
+A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, with the `assumption` work continues under and `blocks`, the IDs it holds up, both required; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot`, `deferred` or `merged` (it asks what another Hotspot asks, named in `merged_into`, which must exist and not be merged itself); a design's Hotspot has the same four statuses, and `open` needs no decision. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
 
 ### Sticky notation
 
@@ -255,6 +255,8 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 
 - Context Map: unique IDs and names, at least one Bounded Context, edge ends exist, no edge to itself.
 - Glossary: every context has a section, conflicts and relations resolve as described above, no term defined twice in a context.
-- Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models and goals resolves, every Event appears on the timeline, every external system has an `X##` row in the Context Map.
+- Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
+- Context Map: an External System on an edge with an Anti-Corruption Layer is upstream.
+- Folder: a YAML file that is none of the model's files (a partial file, for example) is reported.
 - Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence, a Hotspot that is not deferred has a decision, state rules as above.
 - Catalog: rows match the Context Map (a difference is reported as stale), Events and Hotspots exist and belong to the row's context, constraints are cited, a full context has a team, the design agrees on depth and Events.

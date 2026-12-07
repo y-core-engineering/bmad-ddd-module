@@ -78,6 +78,7 @@ def check_source(src: dict, owner: str, known: set[str], root: Path | None, prob
 
 def check_context_map(model: dict, problem) -> dict[str, str]:
     contexts = {c["id"]: c["name"] for c in model["contexts"]}
+    external = {c["id"] for c in model["contexts"] if c.get("subdomain") == "External"}
     for i in duplicates(c["id"] for c in model["contexts"]):
         problem(f"context ID {i} repeated")
     names = [c["name"] for c in model["contexts"]]
@@ -93,6 +94,9 @@ def check_context_map(model: dict, problem) -> dict[str, str]:
                 problem(f"edge {e['id']} {end} {e[end]} is not in contexts")
         if e["upstream"] == e["downstream"]:
             problem(f"edge {e['id']} connects {e['upstream']} to itself")
+        if "Anti-Corruption Layer" in e.get("patterns", []) and e["downstream"] in external:
+            problem(f"edge {e['id']} has an Anti-Corruption Layer with the External System {e['downstream']} "
+                    "downstream: the ACL protects the downstream context, so the External System is upstream")
     return contexts
 
 
@@ -119,21 +123,23 @@ def check_glossary(model: dict, contexts: dict[str, str], problem) -> None:
                     problem(f"term '{t['term']}' in {bc} lists its own context as a conflict")
         for t in duplicates(t["term"] for t in terms):
             problem(f"term '{t}' defined twice in {bc}")
-    for bc, terms in model["contexts"].items():
-        own = {t["term"].casefold() for t in terms}
-        for t in terms:
-            for rel in t.get("relations", []):
-                if rel["to"].casefold() not in own:
-                    problem(f"term '{t['term']}' in {bc} relates to '{rel['to']}', which {bc} does not define")
-                elif rel["to"].casefold() == t["term"].casefold():
-                    problem(f"term '{t['term']}' in {bc} relates to itself")
     defined = {bc: {t["term"].casefold() for t in terms} for bc, terms in model["contexts"].items()}
     for bc, terms in model["contexts"].items():
         for t in terms:
+            for rel in t.get("relations", []):
+                where = rel.get("context", bc)
+                if where not in bcs:
+                    problem(f"term '{t['term']}' in {bc} relates to '{rel['to']}' in unknown context {where}")
+                elif rel["to"].casefold() not in defined.get(where, set()):
+                    problem(f"term '{t['term']}' in {bc} relates to '{rel['to']}', which {where} does not define")
+                elif where == bc and rel["to"].casefold() == t["term"].casefold():
+                    problem(f"term '{t['term']}' in {bc} relates to itself")
+    for bc, terms in model["contexts"].items():
+        for t in terms:
             for conflict in t.get("conflicts", []):
-                other = conflict["context"]
-                if other in defined and t["term"].casefold() not in defined[other]:
-                    problem(f"term '{t['term']}' in {bc} conflicts with {other}, which does not define it")
+                other, name = conflict["context"], conflict.get("term", t["term"])
+                if other in defined and name.casefold() not in defined[other]:
+                    problem(f"term '{t['term']}' in {bc} conflicts with '{name}' in {other}, which does not define it")
 
 
 NEGATIVE_CONTRIBUTIONS = {"HURT", "BREAK", "SOME-"}
@@ -141,7 +147,9 @@ NEGATIVE_CONTRIBUTIONS = {"HURT", "BREAK", "SOME-"}
 
 def check_goals(model: dict, problem) -> None:
     """GRL-style goals per Actor: links resolve, decomposition is a tree within one Actor, hard goals have a
-    Command as means (directly or through all their sub-goals), a softgoal gets a positive contribution."""
+    Command as means (directly or through all their sub-goals), a softgoal gets a positive contribution.
+    A goal that an open Hotspot names under `blocks` waits for the user's answer and is not reported."""
+    held = {i for h in model.get("hotspots", []) if h["status"] == "open" for i in h.get("blocks", [])}
     goals: dict[str, tuple[str, dict]] = {}
     for a in model["actors"]:
         for g in a.get("goals", []):
@@ -197,6 +205,8 @@ def check_goals(model: dict, problem) -> None:
         return bool(hard) and gid not in trail and all(served(k, trail | {gid}) for k in hard)
 
     for gid, (actor, g) in goals.items():
+        if gid in held:
+            continue
         if g.get("kind", "goal") == "goal":
             if not served(gid):
                 problem(f"goal {gid} of {actor} has no Command as means, directly or through all its sub-goals")
@@ -204,7 +214,7 @@ def check_goals(model: dict, problem) -> None:
             problem(f"softgoal {gid} of {actor} receives no positive contribution")
 
 
-def check_event_storming(model: dict, contexts: dict[str, str], problem) -> None:
+def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: frozenset = frozenset()) -> None:
     same_contexts("event-storming.yaml", model["contexts"], contexts, problem)
     bcs = {i for i in contexts if i.startswith("BC")}
     for bc in sorted(bcs - {c["id"] for c in model["contexts"]}):
@@ -233,14 +243,48 @@ def check_event_storming(model: dict, contexts: dict[str, str], problem) -> None
                           ("policy", "policies"), ("external", "externals"), ("read_model", "read_models")):
             if key in row and row[key] not in ids[kind]:
                 problem(f"timeline row {n} names {key} {row[key]}, which is not defined")
+        if "actor" in row and "command" not in row:
+            problem(f"timeline row {n} names actor {row['actor']} without a command: an Actor stands on a row "
+                    "only where it issues a Command")
     used = {row[k] for row in model["timeline"] for k in row}
     for e in sorted(ids["events"] - used):
         problem(f"{e} appears on no timeline row")
+    for c in sorted(ids["commands"] - used):
+        problem(f"{c} appears on no timeline row")
+    issuing = {row["actor"] for row in model["timeline"] if "actor" in row and "command" in row}
+    names = {n.casefold(): i for i, n in contexts.items()}
+    for a in model["actors"]:
+        if a["id"] not in issuing:
+            problem(f"{a['id']} {a['name']} issues no Command on the timeline: an Actor is a person or role "
+                    "who issues Commands, a system is an External System or a context")
+        if a["name"].casefold() in names:
+            problem(f"{a['id']} {a['name']} has the name of {names[a['name'].casefold()]}: a system is no Actor")
+    goal_ids = {g["id"] for a in model["actors"] for g in a.get("goals", [])}
+    hotspot_ids = {h["id"]: h for h in model["hotspots"]}
+    blockable = set(every) | goal_ids | set(hotspot_ids) | set(contexts) | set(edges)
+    for h in model["hotspots"]:
+        if h["status"] == "open":
+            if not h.get("assumption"):
+                problem(f"open Hotspot {h['id']} has no assumption that work continues under")
+            if not h.get("blocks"):
+                problem(f"open Hotspot {h['id']} names nothing under blocks")
+        for b in h.get("blocks", []):
+            if b not in blockable:
+                problem(f"Hotspot {h['id']} blocks {b}, which exists nowhere in the model")
+        if h["status"] == "merged":
+            target = hotspot_ids.get(h.get("merged_into"))
+            if target is None or target["id"] == h["id"]:
+                problem(f"Hotspot {h['id']} is merged into {h.get('merged_into')}, not another Hotspot")
+            elif target["status"] == "merged":
+                problem(f"Hotspot {h['id']} is merged into {target['id']}, which is merged itself")
     for bc in model.get("deepen_next", []):
         if bc not in bcs:
             problem(f"deepen_next names {bc}, not a Bounded Context")
     if model.get("deepen_next") and model.get("ddd_lite_reason"):
         problem("deepen_next and ddd_lite_reason are both set")
+    if not model.get("deepen_next") and not model.get("ddd_lite_reason"):
+        problem("neither deepen_next nor ddd_lite_reason is set: name the contexts to design next, "
+                "or why a lightweight approach suffices")
     check_goals(model, problem)
 
 
@@ -523,7 +567,8 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
         if "glossary.yaml" in models:
             check_glossary(models["glossary.yaml"], contexts, reporter("glossary.yaml"))
         if "event-storming.yaml" in models:
-            check_event_storming(models["event-storming.yaml"], contexts, reporter("event-storming.yaml"))
+            check_event_storming(models["event-storming.yaml"], contexts, reporter("event-storming.yaml"),
+                                 frozenset(e["id"] for e in models["context-map.yaml"]["edges"]))
         es = models.get("event-storming.yaml")
         world = {"bp": {k: {x["id"] for x in (es or {}).get(k, [])}
                         for k in ("events", "commands", "policies", "hotspots", "read_models")},
@@ -585,6 +630,9 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
         result["cross_refs"].append({"file": "context-map.yaml",
                                      "problem": "unusable, so cross references were not checked"})
 
+    for stray in sorted(p.name for p in folder.glob("*.y*ml") if p.name not in files):
+        result["cross_refs"].append({"file": stray, "problem": f"{stray} is no file of the domain model: "
+                                     "merge a partial file into its source and delete it"})
     result["ok"] = not any(result[k] for k in ("files_missing", "schema_errors", "cross_refs"))
     return result, info
 
