@@ -83,7 +83,8 @@ A statement that needs a provenance carries a `source`: either `{id: C01}`, the 
 | `edges[].upstream`, `downstream` | Context IDs; the edge points from upstream to downstream. An Anti-Corruption Layer belongs to the downstream context, so an External System on an ACL edge is upstream; the validator reports the reverse |
 | `edges[].patterns` | One or two of: Partnership (P), Shared Kernel (SK), Customer/Supplier (CS), Conformist (CF), Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways (SW) |
 | `edges[].flows` | What flows over the edge |
-| `edges[].trust_boundary` | `false`, or the text that says which boundary it crosses |
+| `edges[].trust_boundary` | `true` or `false`: whether the edge crosses a trust boundary |
+| `edges[].trust_boundary_note` | Which boundary the edge crosses; required when `trust_boundary` is `true`, allowed when it is `false` ("internal, same operator") |
 
 ### Diagram
 
@@ -112,13 +113,13 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | Field | Meaning |
 |---|---|
 | `contexts[]` | `{id, name, subdomain_reason}`, matching the Context Map |
-| `actors[]` | `{id, name, goals[]}`, see Goals below. An Actor is a person or role that issues at least one Command on the timeline; the validator reports an Actor that issues none, and one named like a context or External System |
+| `actors[]` | `{id, name, goals[]}`, see Goals below. An Actor is a person or role that issues at least one Command on the timeline; the validator reports an Actor that issues none, and one named like a context or External System, also where the name or a part of it in parentheses is that name ("Orchestration (App)") |
 | `commands[]` | `{id, name, means_to[], contributions[]}` |
 | `events[]` | `{id, name, context}`: the context that owns the Event |
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
-| `read_models[]` | `{id, name, serves}`: serves an Actor |
-| `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; an `actor` needs a `command` on its row; optionally `policy`, `external` (drawn from the Command), `read_model`. Every Event and every Command appears on a row |
+| `read_models[]` | `{id, name, serves}`: serves an Actor, or a list of Actors |
+| `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; an `actor` needs a `command` on its row; optionally `policy`, the Policy that the row's Event triggers (its `when` is the row's Event), `external` (drawn from the Command), `read_model`. Every Event and every Command appears on a row |
 | `hotspots[]` | `{id, question, status, decision, assumption, blocks, deferred, merged_into}` |
 | `open_for_spec[]` | `{id, note}`: technical detail the rounds raised but did not decide; the optional `id` (`S##`) makes a point citable |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; exactly one of the two |
@@ -255,7 +256,7 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 
 - Context Map: unique IDs and names, at least one Bounded Context, edge ends exist, no edge to itself.
 - Glossary: every context has a section, conflicts and relations resolve as described above, no term defined twice in a context.
-- Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
+- Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System (in parentheses either), a row's `policy` reacts to the row's Event, no Policy triggers the Command that produces its own `when` Event, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
 - Context Map: an External System on an edge with an Anti-Corruption Layer is upstream.
 - Folder: a YAML file that is none of the model's files (a partial file, for example) is reported.
 - Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence, a Hotspot that is not deferred has a decision, state rules as above.

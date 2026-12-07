@@ -9,4 +9,5 @@ contexts:
      protection_reason: {reason: Card data must not be stored by the shop, source: {doc: idea.md, section: Result}}}
 edges:
   - {id: K-01, upstream: BC01, downstream: BC02, patterns: [Published Language], flows: Placed orders, trust_boundary: false}
-  - {id: K-02, upstream: X01, downstream: BC02, patterns: [Open Host Service, Anti-Corruption Layer], flows: Payment results, trust_boundary: "Internet to Billing"}
+  - {id: K-02, upstream: X01, downstream: BC02, patterns: [Open Host Service, Anti-Corruption Layer], flows: Payment results, trust_boundary: true,
+     trust_boundary_note: Internet to Billing}

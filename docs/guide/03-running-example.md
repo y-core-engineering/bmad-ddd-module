@@ -45,7 +45,8 @@ contexts:
 edges:
   - {id: K-01, upstream: BC01, downstream: BC02, patterns: [Published Language], flows: Placed orders, trust_boundary: false}
   - {id: K-02, upstream: X01, downstream: BC02, patterns: [Open Host Service, Anti-Corruption Layer],
-     flows: Payment results, trust_boundary: "Internet to Billing"}
+     flows: Payment results, trust_boundary: true,
+     trust_boundary_note: Internet to Billing}
 ```
 
 Every context carries why it exists (`subdomain`, with its reason in `event-storming.yaml`), the most sensitive data it holds, the protection need and where that need comes from. Every edge carries a pattern and says whether it crosses a trust boundary. The generated `context-map.md` has the same content as tables, followed by the map:
