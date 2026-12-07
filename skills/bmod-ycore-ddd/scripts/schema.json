@@ -312,8 +312,22 @@
                 "$ref": "#/$defs/text"
               },
               "serves": {
-                "type": "string",
-                "pattern": "^A\\d+$"
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^A\\d+$"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^A\\d+$"
+                    }
+                  }
+                ],
+                "description": "The Actor the Read Model serves, or a list of Actors"
               }
             }
           }
@@ -858,17 +872,30 @@
                 "$ref": "#/$defs/text"
               },
               "trust_boundary": {
-                "oneOf": [
-                  {
-                    "const": false
-                  },
-                  {
-                    "$ref": "#/$defs/text"
-                  }
-                ],
-                "description": "false, or the description of the boundary"
+                "type": "boolean",
+                "description": "Whether the edge crosses a trust boundary"
+              },
+              "trust_boundary_note": {
+                "$ref": "#/$defs/text",
+                "description": "Which boundary the edge crosses; required when trust_boundary is true"
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "trust_boundary": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "trust_boundary_note"
+                  ]
+                }
+              }
+            ]
           }
         }
       }

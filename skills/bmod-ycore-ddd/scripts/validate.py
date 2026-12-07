@@ -214,6 +214,19 @@ def check_goals(model: dict, problem) -> None:
             problem(f"softgoal {gid} of {actor} receives no positive contribution")
 
 
+def served_actors(read_model: dict) -> list[str]:
+    serves = read_model["serves"]
+    return [serves] if isinstance(serves, str) else list(serves)
+
+
+def name_parts(name: str) -> list[str]:
+    """The name with its parenthesised parts taken out, and each of those parts, casefolded:
+    'Orchestration (App Workshop)' gives 'orchestration' and 'app workshop'."""
+    inner = re.findall(r"\(([^()]*)\)", name)
+    outer = re.sub(r"\([^()]*\)", " ", name)
+    return [" ".join(p.split()).casefold() for p in [outer, *inner] if p.strip()]
+
+
 def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: frozenset = frozenset()) -> None:
     same_contexts("event-storming.yaml", model["contexts"], contexts, problem)
     bcs = {i for i in contexts if i.startswith("BC")}
@@ -227,14 +240,16 @@ def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: 
     for e in model["events"]:
         if e["context"] not in bcs:
             problem(f"{e['id']} belongs to {e['context']}, not a Bounded Context")
+    policies = {p["id"]: p for p in model.get("policies", [])}
     for p in model.get("policies", []):
         if p["when"] not in ids["events"]:
             problem(f"{p['id']} reacts to {p['when']}, not an Event")
         if p["then"] not in ids["commands"]:
             problem(f"{p['id']} triggers {p['then']}, not a Command")
     for r in model.get("read_models", []):
-        if r["serves"] not in ids["actors"]:
-            problem(f"{r['id']} serves {r['serves']}, not an Actor")
+        for a in served_actors(r):
+            if a not in ids["actors"]:
+                problem(f"{r['id']} serves {a}, not an Actor")
     for x in model.get("externals", []):
         if contexts.get(x["id"]) is None:
             problem(f"{x['id']} has no X row in context-map.yaml")
@@ -246,6 +261,18 @@ def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: 
         if "actor" in row and "command" not in row:
             problem(f"timeline row {n} names actor {row['actor']} without a command: an Actor stands on a row "
                     "only where it issues a Command")
+        policy = policies.get(row.get("policy"))
+        if policy and policy["when"] != row["event"]:
+            problem(f"timeline row {n} names {policy['id']}, which reacts to {policy['when']}, not to the row's "
+                    f"Event {row['event']}: a row's policy is the one its Event triggers")
+    produced: dict[str, set[str]] = {}
+    for row in model["timeline"]:
+        if "command" in row:
+            produced.setdefault(row["command"], set()).add(row["event"])
+    for p in policies.values():
+        if p["when"] in produced.get(p["then"], ()):
+            problem(f"{p['id']} reacts to {p['when']} with {p['then']}, which produces {p['when']} again: "
+                    "a Policy cannot trigger the Command that causes its own Event")
     used = {row[k] for row in model["timeline"] for k in row}
     for e in sorted(ids["events"] - used):
         problem(f"{e} appears on no timeline row")
@@ -257,8 +284,10 @@ def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: 
         if a["id"] not in issuing:
             problem(f"{a['id']} {a['name']} issues no Command on the timeline: an Actor is a person or role "
                     "who issues Commands, a system is an External System or a context")
-        if a["name"].casefold() in names:
-            problem(f"{a['id']} {a['name']} has the name of {names[a['name'].casefold()]}: a system is no Actor")
+        for part in name_parts(a["name"]):
+            if part in names:
+                problem(f"{a['id']} {a['name']} has the name of {names[part]}: a system is no Actor")
+                break
     goal_ids = {g["id"] for a in model["actors"] for g in a.get("goals", [])}
     hotspot_ids = {h["id"]: h for h in model["hotspots"]}
     blockable = set(every) | goal_ids | set(hotspot_ids) | set(contexts) | set(edges)

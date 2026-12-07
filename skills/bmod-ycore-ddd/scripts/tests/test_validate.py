@@ -624,6 +624,58 @@ class ValidateTest(unittest.TestCase):
             d["actors"][1]["name"] = "Payment provider"
         self.assert_problem("has the name of X01", lambda: self.edit("event-storming.yaml", system))
 
+    def test_actor_named_like_a_context_with_a_parenthesis(self):
+        def system(d):
+            d["actors"][1]["name"] = "Billing (the shop system)"
+        self.assert_problem("has the name of BC02", lambda: self.edit("event-storming.yaml", system))
+
+    def test_actor_whose_parenthesis_names_a_system(self):
+        def system(d):
+            d["actors"][1]["name"] = "Settlement (Payment provider)"
+        self.assert_problem("has the name of X01", lambda: self.edit("event-storming.yaml", system))
+
+    def test_a_role_with_a_parenthesis_is_no_system(self):
+        self.edit("event-storming.yaml", lambda d: d["actors"][1].update(name="Accountant (back office)"))
+        probs = self.problems(self.run_validate()[1])
+        self.assertFalse(any("has the name of" in p for p in probs), probs)
+
+    def test_a_policy_cannot_trigger_the_command_of_its_own_event(self):
+        def cycle(d):
+            d["policies"].append({"id": "P02", "when": "E03", "then": "C03"})
+        self.assert_problem("P02 reacts to E03 with C03, which produces E03 again",
+                            lambda: self.edit("event-storming.yaml", cycle))
+
+    def test_a_row_policy_reacts_to_the_row_event(self):
+        def shifted(d):
+            d["timeline"][0].pop("policy")
+            d["timeline"][2]["policy"] = "P01"
+        self.assert_problem("timeline row 3 names P01, which reacts to E01, not to the row's Event E03",
+                            lambda: self.edit("event-storming.yaml", shifted))
+
+    def test_a_read_model_may_serve_several_actors(self):
+        self.edit("event-storming.yaml", lambda d: d["read_models"][0].update(serves=["A01", "A02"]))
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"]), (0, True), out)
+
+    def test_every_actor_a_read_model_serves_must_exist(self):
+        self.assert_problem("R01 serves A09, not an Actor", lambda: self.edit(
+            "event-storming.yaml", lambda d: d["read_models"][0].update(serves=["A02", "A09"])))
+
+    def test_a_trust_boundary_is_true_or_false_and_true_needs_a_note(self):
+        self.edit("context-map.yaml", lambda d: d["edges"][0].update(trust_boundary="no (internal)"))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(out["schema_errors"], out)
+        self.edit("context-map.yaml", lambda d: d["edges"][0].update(trust_boundary=True))
+        code, out = self.run_validate()
+        self.assertEqual(code, 1)
+        self.assertTrue(any("trust_boundary_note" in e["message"] for e in out["schema_errors"]), out)
+
+    def test_an_edge_without_trust_boundary_may_carry_a_note(self):
+        self.edit("context-map.yaml", lambda d: d["edges"][0].update(trust_boundary_note="internal, same operator"))
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"]), (0, True), out)
+
     def test_open_hotspot_needs_assumption_and_blocks(self):
         def bare(d):
             d["hotspots"].append({"id": "H02", "question": "Who refunds?", "status": "open"})

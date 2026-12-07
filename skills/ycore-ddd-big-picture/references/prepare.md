@@ -52,7 +52,7 @@ Show the brief before writing it, in at most 25 lines, and write it on approval;
 - An empty list is a valid answer for language conflict candidates and for what was clarified: write `none` when the idea yields none, and invent no candidate to fill the line.
 - `Scope`: from "<start event, past tense>" to "<end event, past tense>", out of scope, constraints, DDD-lite yes or no with reason.
 - `Clarified in preparation`: decisions the team must know, one line each; conjectures such as a Core Domain guess marked "Hypothesis, to be checked by the team".
-- `Team`: Domain Experts as `DE-<role>`, two or three for a hobby or DDD-lite, three to five otherwise, each the actor it speaks for, its goals, activities and own terms. Merge two roles with the same view; propose a missing perspective such as operator, support, legal or finance.
+- `Team`: Domain Experts as `DE-<role>`, two or three for a hobby or DDD-lite, three to five otherwise, each the actor it speaks for, its goals, activities and own terms. A Domain Expert speaks for a person or role; a perspective that speaks for a system (an agent persona, the product's own automation) may add Events and terms, but it stands for no Actor and its goals are no Actor goals: they become Hotspots or entries under Open for spec. Merge two roles with the same view; propose a missing perspective such as operator, support, legal or finance.
 - `External systems`, with bought-in ones marked.
 - `Preliminary Hotspots`: `🔥 [H01]` onward, question, status open, source entry in the memlog. IDs H01 to the last one are reserved on the board.
 - `Language conflict candidates`: term, meaning for role A versus role B.

@@ -186,7 +186,8 @@ def event_flow(model: dict) -> str:
         out.append(decl(x["id"], f"{x['id']} {x['name']}", "box", "external"))
     for r in sorted(model.get("read_models", []), key=lambda r: r["id"]):
         out.append(decl(r["id"], f"{r['id']} {r['name']}", "box", "readmodel"))
-        link(r["id"], r["serves"], dotted=True)
+        for actor in ([r["serves"]] if isinstance(r["serves"], str) else r["serves"]):
+            link(r["id"], actor, dotted=True)
     for row in model["timeline"]:
         if "actor" in row and "command" in row:
             link(row["actor"], row["command"])
@@ -360,7 +361,8 @@ def md_context_map(model: dict, diagrams: dict[str, str]) -> str:
         rows.append([c["id"], c["name"], c["subdomain"], resp.strip(), c.get("most_sensitive_data", ""),
                      c.get("protection_need", ""), f"{why['reason']} ({source_text(why['source'])})" if why else ""])
     edges = [[e["id"], e["upstream"], e["downstream"], " / ".join(e["patterns"]), e["flows"],
-              f"yes: {e['trust_boundary']}" if e["trust_boundary"] else "no"] for e in model["edges"]]
+              ("yes" if e["trust_boundary"] else "no") + (f": {e['trust_boundary_note']}" if e.get("trust_boundary_note") else "")]
+             for e in model["edges"]]
     out = ["# Context Map", "", GENERATED.format(src="context-map.yaml"), "", "## Contexts", ""]
     out += table(["ID", "Context", "Subdomain", "Responsibility", "Most sensitive data", "Protection need",
                   "Protection reason"], rows)
@@ -443,7 +445,8 @@ def md_event_storming(model: dict, context_map_model: dict, diagrams: dict[str, 
                    label_of(r["read_model"]) if "read_model" in r else ""] for n, r in enumerate(model["timeline"], 1)])
     pol = [[p["id"], label_of(p["when"]), label_of(p["then"])] for p in model.get("policies", [])]
     out += ["", "## Policies", ""] + none_if_empty(table(["ID", "Whenever", "Then"], pol), pol)
-    rms = [[r["id"], r["name"], label_of(r["serves"])] for r in model.get("read_models", [])]
+    rms = [[r["id"], r["name"], ", ".join(label_of(a) for a in ([r["serves"]] if isinstance(r["serves"], str) else r["serves"]))]
+           for r in model.get("read_models", [])]
     out += ["", "## Read Models", ""] + none_if_empty(table(["ID", "Read Model", "Serves"], rms), rms)
     exts = [[x["id"], x["name"]] for x in model.get("externals", [])]
     out += ["", "## External Systems", ""] + none_if_empty(table(["ID", "System"], exts), exts)

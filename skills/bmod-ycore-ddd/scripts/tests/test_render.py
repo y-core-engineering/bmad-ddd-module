@@ -183,6 +183,23 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn("| Protection reason |", cm)
         self.assertIn("Delivery addresses are personal data (idea.md, section Result)", cm)
 
+    def test_the_trust_boundary_note_and_several_served_actors_are_shown(self):
+        import yaml
+        cm_path = self.folder / "context-map.yaml"
+        cm = yaml.safe_load(cm_path.read_text(encoding="utf-8"))
+        cm["edges"][0]["trust_boundary_note"] = "internal, same operator"
+        cm_path.write_text(yaml.safe_dump(cm, allow_unicode=True), encoding="utf-8")
+        es_path = self.folder / "event-storming.yaml"
+        es = yaml.safe_load(es_path.read_text(encoding="utf-8"))
+        es["read_models"][0]["serves"] = ["A01", "A02"]
+        es_path.write_text(yaml.safe_dump(es, allow_unicode=True), encoding="utf-8")
+        self.render()
+        cm_md = (self.folder / "context-map.md").read_text(encoding="utf-8")
+        self.assertIn("| no: internal, same operator |", cm_md)
+        self.assertIn("| yes: Internet to Billing |", cm_md)
+        es_md = (self.folder / "event-storming.md").read_text(encoding="utf-8")
+        self.assertRegex(es_md, r"\| R01 \| [^|]+ \| A01 [^|,]+, A02 [^|]+ \|")
+
     def test_the_catalog_shows_which_designs_exist(self):
         (self.folder / "bc02-billing" / "design.yaml").unlink()
         self.render()
