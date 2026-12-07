@@ -377,7 +377,8 @@
                   "open",
                   "decided",
                   "moot",
-                  "deferred"
+                  "deferred",
+                  "merged"
                 ]
               },
               "decision": {
@@ -419,20 +420,43 @@
                     "description": "The context whose design is meant to close the Hotspot; once that design exists it must decide it or defer it to a different step"
                   }
                 }
+              },
+              "merged_into": {
+                "type": "string",
+                "pattern": "^H\\d+$",
+                "description": "The Hotspot that asks the same question; set with status merged"
               }
             },
-            "if": {
-              "properties": {
-                "status": {
-                  "const": "deferred"
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "deferred"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "deferred"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "merged"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "merged_into"
+                  ]
                 }
               }
-            },
-            "then": {
-              "required": [
-                "deferred"
-              ]
-            }
+            ]
           }
         },
         "open_for_spec": {
@@ -904,6 +928,10 @@
                       },
                       "meaning": {
                         "$ref": "#/$defs/text"
+                      },
+                      "term": {
+                        "$ref": "#/$defs/text",
+                        "description": "The term that context uses for this meaning, when it differs from this term's name"
                       }
                     }
                   }
@@ -922,13 +950,17 @@
                       "to"
                     ],
                     "additionalProperties": false,
-                    "description": "A relation to another term of the same context, drawn as an arrow in the language map",
+                    "description": "A relation to another term, drawn as an arrow in the language map; to a term of another context when `context` names it",
                     "properties": {
                       "to": {
                         "$ref": "#/$defs/text"
                       },
                       "label": {
                         "$ref": "#/$defs/text"
+                      },
+                      "context": {
+                        "$ref": "#/$defs/bcId",
+                        "description": "The context that defines the related term, when it is not this term's own context"
                       }
                     }
                   }

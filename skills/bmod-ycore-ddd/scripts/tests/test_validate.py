@@ -320,7 +320,7 @@ class ValidateTest(unittest.TestCase):
     def test_a_conflict_must_name_a_context_that_defines_the_term(self):
         def change(d):
             d["contexts"]["BC02"] = [t for t in d["contexts"]["BC02"] if t["term"] != "Customer"]
-        self.assert_problem("conflicts with BC02, which does not define it",
+        self.assert_problem("in BC02, which does not define it",
                             lambda: self.edit("glossary.yaml", change))
 
     def test_design_big_picture_event_unknown(self):
@@ -477,7 +477,8 @@ class ValidateTest(unittest.TestCase):
 
     def test_an_open_hotspot_is_fine_at_the_checkpoint_but_not_at_done(self):
         def reopen(d):
-            d["hotspots"].append({"id": "H09", "question": "Which subdomain type?", "status": "open"})
+            d["hotspots"].append({"id": "H09", "question": "Which subdomain type?", "status": "open",
+                                  "assumption": "Ordering is Core", "blocks": ["BC01"]})
         self.edit("event-storming.yaml", reopen)
         (self.folder / "board.md").write_text("Status: checkpoint | waiting\n", encoding="utf-8")
         self.assertEqual(self.run_validate()[0], 0)
@@ -580,6 +581,93 @@ class ValidateTest(unittest.TestCase):
         code, out = self.run_validate()
         self.assertEqual(code, 1)
         self.assertIn("hotspots/0/status", [e["path"] for e in out["schema_errors"]], out)
+
+    # Rules from the review of a headless Big Picture (ACL direction, Actors, timeline, Hotspots, scope of files)
+
+    def test_acl_with_an_external_system_downstream(self):
+        def flip(d):
+            k = d["edges"][1]
+            k["upstream"], k["downstream"] = k["downstream"], k["upstream"]
+        self.assert_problem("External System X01 downstream", lambda: self.edit("context-map.yaml", flip))
+
+    def test_conflict_may_name_the_term_the_other_context_uses(self):
+        def other_name(d):
+            d["contexts"]["BC02"][3]["term"] = "Debtor"
+            d["contexts"]["BC02"][1]["relations"][1]["to"] = "Debtor"
+            d["contexts"]["BC01"][2]["conflicts"][0]["term"] = "Debtor"
+        self.edit("glossary.yaml", other_name)
+        self.assertEqual(self.run_validate()[0], 0)
+        self.assert_problem("conflicts with 'Payer' in BC02", lambda: self.edit(
+            "glossary.yaml", lambda d: d["contexts"]["BC01"][2]["conflicts"][0].update(term="Payer")))
+
+    def test_relation_may_point_into_another_context(self):
+        rel = lambda to: lambda d: d["contexts"]["BC01"][0]["relations"].append(
+            {"to": to, "label": "billed by", "context": "BC02"})
+        self.edit("glossary.yaml", rel("Invoice"))
+        self.assertEqual(self.run_validate()[0], 0)
+        self.assert_problem("'Receipt', which BC02 does not define", lambda: self.edit("glossary.yaml", rel("Receipt")))
+
+    def test_actor_on_a_row_without_command(self):
+        self.assert_problem("timeline row 2 names actor A01 without a command",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["timeline"][1].pop("command")))
+
+    def test_command_on_no_timeline_row(self):
+        self.assert_problem("C09 appears on no timeline row", lambda: self.edit(
+            "event-storming.yaml", lambda d: d["commands"].append({"id": "C09", "name": "Archive order"})))
+
+    def test_actor_that_issues_nothing_is_no_actor(self):
+        self.assert_problem("A03 Payment gateway issues no Command", lambda: self.edit(
+            "event-storming.yaml", lambda d: d["actors"].append({"id": "A03", "name": "Payment gateway"})))
+
+    def test_actor_named_like_a_system(self):
+        def system(d):
+            d["actors"][1]["name"] = "Payment provider"
+        self.assert_problem("has the name of X01", lambda: self.edit("event-storming.yaml", system))
+
+    def test_open_hotspot_needs_assumption_and_blocks(self):
+        def bare(d):
+            d["hotspots"].append({"id": "H02", "question": "Who refunds?", "status": "open"})
+        self.edit("event-storming.yaml", bare)
+        probs = self.problems(self.run_validate()[1])
+        self.assertTrue(any("H02 has no assumption" in p for p in probs), probs)
+        self.assertTrue(any("H02 names nothing under blocks" in p for p in probs), probs)
+
+    def test_hotspot_blocks_must_resolve(self):
+        self.assert_problem("blocks E77, which exists nowhere", lambda: self.edit(
+            "event-storming.yaml", lambda d: d["hotspots"].append(
+                {"id": "H02", "question": "q", "status": "open", "assumption": "a", "blocks": ["E77"]})))
+
+    def test_open_hotspot_that_blocks_a_goal_holds_its_check(self):
+        def unserved(d):
+            d["actors"][0]["goals"].append({"id": "G07", "text": "Track my parcel"})
+        self.assert_problem("goal G07 of A01 has no Command", lambda: self.edit("event-storming.yaml", unserved))
+        self.edit("event-storming.yaml", lambda d: d["hotspots"].append(
+            {"id": "H02", "question": "Is tracking in scope?", "status": "open",
+             "assumption": "Tracking is out of scope", "blocks": ["G07"]}))
+        self.assertEqual(self.run_validate()[0], 0)
+
+    def test_merged_hotspot(self):
+        dup = lambda **kw: lambda d: d["hotspots"].append({"id": "H02", "question": "Void on cancel?",
+                                                          "status": "merged", **kw})
+        self.edit("event-storming.yaml", dup(merged_into="H01"))
+        self.assertEqual(self.run_validate()[0], 0)
+        self.tearDown()
+        self.setUp()
+        self.edit("event-storming.yaml", dup())
+        self.assertTrue(self.run_validate()[1]["schema_errors"])
+        self.tearDown()
+        self.setUp()
+        self.assert_problem("merged into H02, not another Hotspot",
+                            lambda: self.edit("event-storming.yaml", dup(merged_into="H02")))
+
+    def test_deepen_next_or_ddd_lite_reason_is_required(self):
+        self.assert_problem("neither deepen_next nor ddd_lite_reason",
+                            lambda: self.edit("event-storming.yaml", lambda d: d.pop("deepen_next")))
+
+    def test_stray_yaml_file_in_the_model_folder(self):
+        def stray():
+            (self.folder / "event-storming.part1.yaml").write_text("kind: event-storming\n", encoding="utf-8")
+        self.assert_problem("event-storming.part1.yaml is no file of the domain model", stray)
 
 
 if __name__ == "__main__":

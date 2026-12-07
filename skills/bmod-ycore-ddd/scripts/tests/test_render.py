@@ -225,6 +225,25 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn("goals.svg", p.stdout)
         self.assertIn("image missing", p.stdout)
 
+    def test_merged_hotspot_conflict_term_and_relation_across_contexts(self):
+        import yaml
+        p = self.folder / "event-storming.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["hotspots"].append({"id": "H02", "question": "Void on cancel?", "status": "merged", "merged_into": "H01"})
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        g = self.folder / "glossary.yaml"
+        d = yaml.safe_load(g.read_text(encoding="utf-8"))
+        d["contexts"]["BC01"][2]["conflicts"][0]["term"] = "Debtor"
+        d["contexts"]["BC01"][0]["relations"].append({"to": "invoice", "label": "billed by", "context": "BC02"})
+        g.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        r = self.render("--no-images")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("merged into H01", (self.folder / "event-storming.md").read_text(encoding="utf-8"))
+        self.assertIn("BC02 (Debtor): The party that is invoiced",
+                      (self.folder / "ubiquitous-language.md").read_text(encoding="utf-8"))
+        self.assertIn('T_BC01_Order -- "billed by" --> T_BC02_Invoice',
+                      (self.folder / "diagrams" / "language-map.mmd").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

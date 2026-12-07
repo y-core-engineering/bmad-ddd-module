@@ -282,7 +282,10 @@ def language_map(model: dict, names: dict[str, str] | None = None) -> str:
             seen.setdefault(t["term"].casefold(), []).append((bc, t["term"]))
             for rel in t.get("relations", []):
                 text = f' -- {label(rel["label"])} -->' if rel.get("label") else " -->"
-                links.append(f"    {tid(bc, t['term'])}{text} {tid(bc, rel['to'])}")
+                target = rel.get("context", bc)
+                to = next((x["term"] for x in model["contexts"].get(target, [])
+                           if x["term"].casefold() == rel["to"].casefold()), rel["to"])
+                links.append(f"    {tid(bc, t['term'])}{text} {tid(target, to)}")
         out += ["    end", f"    style ctx_{bc} fill:#ffffff,stroke:#6b7280"]
     for places in seen.values():
         for (bc_a, term_a), (bc_b, term_b) in zip(places, places[1:]):
@@ -385,7 +388,8 @@ def md_glossary(model: dict, names: dict[str, str], diagrams: dict[str, str]) ->
     for bc in sorted(model["contexts"]):
         out += ["", f"## {bc} {names.get(bc, '')}".rstrip(), ""]
         out += table(["Term", "Definition", "Conflicts"],
-                     [[t["term"], t["definition"], "; ".join([f"{c['context']}: {c['meaning']}" for c in t.get("conflicts", [])]
+                     [[t["term"], t["definition"], "; ".join([f"{c['context']}{' (' + c['term'] + ')' if c.get('term') else ''}: {c['meaning']}"
+                                          for c in t.get("conflicts", [])]
                                 + [f"unclear here: {a}" for a in t.get("ambiguities", [])])]
                       for t in model["contexts"][bc]])
     out += ["", "## Term matrix", ""] + md_term_matrix(model, names)
@@ -400,6 +404,8 @@ def hotspot_decision(h: dict) -> str:
     if h["status"] == "deferred":
         d = h["deferred"]
         return f"assumption: {d['assumption']}; owner: {d['owner']}; target step: {d['target_step']}"
+    if h["status"] == "merged":
+        return f"merged into {h['merged_into']}"
     if h["status"] == "open":
         parts = ([f"assumption: {h['assumption']}"] if h.get("assumption") else []) \
             + ([f"blocks: {', '.join(h['blocks'])}"] if h.get("blocks") else [])

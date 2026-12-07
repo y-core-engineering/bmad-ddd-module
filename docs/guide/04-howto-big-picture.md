@@ -152,7 +152,7 @@ The reviewer gate is fresh-context agents that see none of the conversation. Thr
 
 Reviewers write their full reviews to `reviews/big-picture-review-<lens>.md` and return only their verdict and the top findings. The gate applies fixes that only restore what the sources already say (a wrong source citation, an `[ASSUMPTION]` marker the memlog already records); anything that adds a statement or changes a name, boundary, classification, protection need, goal or pattern becomes a Hotspot.
 
-In the Fast path you then get everything at once: every open domain Hotspot grouped by effect on scope, context boundaries and language, each with its options, and finally one question: *accept the draft?* In the Coaching path you have settled the Hotspots round by round and accept once.
+In the Fast path you then get the open domain Hotspots in two groups. Those that block a context to design next, a context boundary, the Core classification or a protection need are asked one by one, grouped by effect on scope, context boundaries and language. The rest come as one list with the assumption each one stands on: you accept the assumptions, answer single ones or defer them. Finally one question: *accept the draft?* In the Coaching path you have settled the Hotspots round by round and accept once.
 
 If an answer renames something or introduces a term, the skill carries it into the brief and the board so no file contradicts another, and runs the reviewer gate once more on the changed names. If an answer names a sticky that does not fit (an Event that is not the one meant), the Hotspot stays open with a follow-up question.
 
