@@ -273,6 +273,13 @@ def check_event_storming(model: dict, contexts: dict[str, str], problem, edges: 
         if p["when"] in produced.get(p["then"], ()):
             problem(f"{p['id']} reacts to {p['when']} with {p['then']}, which produces {p['when']} again: "
                     "a Policy cannot trigger the Command that causes its own Event")
+    issued = {row["command"] for row in model["timeline"] if "actor" in row and "command" in row}
+    triggered = {p["then"] for p in policies.values()}
+    held = {b for h in model["hotspots"] if h["status"] == "open" for b in h.get("blocks", [])}
+    for c in model["commands"]:
+        if c["id"] in produced and c["id"] not in issued | triggered | held:
+            problem(f"{c['id']} {c['name']} has no Actor on any timeline row and no Policy triggers it: a Command "
+                    "is issued by an Actor or triggered by a Policy")
     used = {row[k] for row in model["timeline"] for k in row}
     for e in sorted(ids["events"] - used):
         problem(f"{e} appears on no timeline row")

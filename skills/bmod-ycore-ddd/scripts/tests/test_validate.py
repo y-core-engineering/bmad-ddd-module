@@ -652,6 +652,24 @@ class ValidateTest(unittest.TestCase):
         self.assert_problem("timeline row 3 names P01, which reacts to E01, not to the row's Event E03",
                             lambda: self.edit("event-storming.yaml", shifted))
 
+    def test_a_command_without_actor_needs_a_policy(self):
+        self.assert_problem("C02 Cancel order has no Actor on any timeline row and no Policy triggers it",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["timeline"][1].pop("actor")))
+
+    def test_a_command_a_policy_triggers_needs_no_actor(self):
+        self.edit("event-storming.yaml", lambda d: d["timeline"][2].pop("actor"))
+        probs = self.problems(self.run_validate()[1])
+        self.assertFalse(any("no Policy triggers it" in p for p in probs), probs)
+
+    def test_an_open_hotspot_holds_a_command_without_cause(self):
+        def held(d):
+            d["timeline"][1].pop("actor")
+            d["hotspots"].append({"id": "H02", "question": "Who cancels an order?", "status": "open",
+                                  "assumption": "The customer cancels", "blocks": ["C02"]})
+        self.edit("event-storming.yaml", held)
+        probs = self.problems(self.run_validate()[1])
+        self.assertFalse(any("no Policy triggers it" in p for p in probs), probs)
+
     def test_a_read_model_may_serve_several_actors(self):
         self.edit("event-storming.yaml", lambda d: d["read_models"][0].update(serves=["A01", "A02"]))
         code, out = self.run_validate()
