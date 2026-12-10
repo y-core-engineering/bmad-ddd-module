@@ -421,11 +421,15 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
     for r in model.get("read_models", []):
         if "from" in r and r["from"] not in bp["read_models"]:
             problem(f"{r['id']} is from {r['from']}, not a Read Model of event-storming.yaml")
+    settled = {h["id"]: h["status"] for h in model.get("hotspots", []) if h["status"] in ("decided", "moot")}
     for a in model.get("abuse_cases", []):
         allowed = (set(invariants) | commands | hotspots | {r["id"] for r in model.get("read_models", [])}
                    | {x["id"] for x in model.get("externals", [])} | {k for k in world["known"] if k.startswith("K-")})
         if a["prevented_by"] not in allowed:
             problem(f"{a['id']} names no invariant, Command, Read Model, External System, edge or Hotspot as defence")
+        elif settled.get(a["prevented_by"]):
+            problem(f"{a['id']} is prevented by {a['prevented_by']}, which is {settled[a['prevented_by']]}: a settled "
+                    "Hotspot is no defence, name the invariant, Command or other element its decision brought")
     for h in model.get("hotspots", []):
         if "from" in h and h["from"] not in bp["hotspots"]:
             problem(f"{h['id']} is from {h['from']}, not a Hotspot of event-storming.yaml")
