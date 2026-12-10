@@ -365,6 +365,21 @@ class ValidateTest(unittest.TestCase):
                             lambda: self.edit("bc01-ordering/design.yaml",
                                               lambda d: d["abuse_cases"][0].update(prevented_by="BC01-INV99")))
 
+    def test_an_open_or_deferred_hotspot_may_stand_as_defence(self):
+        self.edit("bc01-ordering/design.yaml", lambda d: d["abuse_cases"][0].update(prevented_by="BC01-H01"))
+        probs = self.problems(self.run_validate()[1])
+        self.assertFalse(any("a settled Hotspot is no defence" in p for p in probs), probs)
+
+    def test_a_settled_hotspot_is_no_defence(self):
+        def settled(d):
+            d["abuse_cases"][0]["prevented_by"] = "BC01-H01"
+            h = d["hotspots"][0]
+            h["status"] = "decided"
+            h["decision"] = "A cancelled order voids its invoice"
+            h.pop("deferred", None)
+        self.assert_problem("BC01-M01 is prevented by BC01-H01, which is decided: a settled Hotspot is no defence",
+                            lambda: self.edit("bc01-ordering/design.yaml", settled))
+
     def test_a_catalog_hotspot_must_be_carried_by_the_design_of_its_context(self):
         self.assert_problem("carries none from it",
                             lambda: self.edit("bc02-billing/design.yaml", lambda d: d["hotspots"].clear()))

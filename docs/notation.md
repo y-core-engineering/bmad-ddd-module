@@ -207,7 +207,7 @@ The sources describe the element shapes and the textual syntax, but not the draw
 | `creates` | The Command creates the Aggregate; it needs `moves_to` and no `allowed_in` |
 | `allowed_in` | The states in which the Command may be issued |
 | `moves_to` | The state after the Command |
-| `prevented_by` | An invariant, Command, Hotspot, Read Model, external system or edge that stops the abuse case |
+| `prevented_by` | An invariant, Command, Hotspot, Read Model, external system or edge that stops the abuse case; a Hotspot only while it is open or deferred |
 
 In an Aggregate with states, every Command either creates the Aggregate or lists `allowed_in`; an unlisted Command never means "any state".
 
@@ -259,5 +259,5 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 - Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System (in parentheses either), a row's `policy` reacts to the row's Event, no Policy triggers the Command that produces its own `when` Event, a Command without an Actor on any row is the `then` of a Policy, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
 - Context Map: an External System on an edge with an Anti-Corruption Layer is upstream.
 - Folder: a YAML file that is none of the model's files (a partial file, for example) is reported.
-- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence, a Hotspot that is not deferred has a decision, state rules as above.
+- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence and no decided or moot Hotspot as one, a Hotspot that is not deferred has a decision, state rules as above.
 - Catalog: rows match the Context Map (a difference is reported as stale), Events and Hotspots exist and belong to the row's context, constraints are cited, a full context has a team, the design agrees on depth and Events.
