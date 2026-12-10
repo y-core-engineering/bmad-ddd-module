@@ -97,7 +97,7 @@ You read `design.md` and the pictures (flow, state diagram per Aggregate). What 
 | `commands[].may` | `{rule: …}` who may issue it, or a Hotspot that keeps the permission open |
 | `commands[].allowed_in`, `moves_to`, `creates` | in an Aggregate with states, every Command either creates it or lists the states it is allowed in |
 | `externals[]` | `{id, system, acl_translates, kept_out}` |
-| `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`; `prevented_by` is an invariant, Command, Hotspot, Read Model, External System or edge |
+| `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`; `prevented_by` is an invariant, Command, Hotspot, Read Model, External System or edge; a Hotspot only while it is open or deferred |
 | `hotspots[]` | `from` links a Hotspot the catalog assigned to this context; `open` is allowed at the checkpoint |
 | `open_for_spec[]` | `{note, board_ref}` technical points and hand-overs |
 
