@@ -1,0 +1,18 @@
+[
+  {"query": "Review the domain model of the big picture run before we go on", "should_trigger": true},
+  {"query": "Prüf das Domänenmodell nach dem Design-Level von BC02 auf Lücken und nicht umgesetzte Entscheidungen", "should_trigger": true},
+  {"query": "Review the design level of the Billing context: are all decided hotspots carried out?", "should_trigger": true},
+  {"query": "Check the PRD against the domain model", "should_trigger": true},
+  {"query": "Passen PRD, UX-Vertrag und Tickets noch zum Domain Model?", "should_trigger": true},
+  {"query": "Do the epics in the ticket tree contradict the decisions in our design.yaml files?", "should_trigger": true},
+  {"query": "Was the big picture really followed by the method, or did the agent skip gaps?", "should_trigger": true},
+  {"query": "Review the planning documents against the bounded contexts and the glossary", "should_trigger": true},
+  {"query": "Check the code of epic 3 against the domain model", "should_trigger": false},
+  {"query": "Run a big picture event storming for docs/idea.md", "should_trigger": false},
+  {"query": "Design the aggregates for the Billing context", "should_trigger": false},
+  {"query": "Review this code", "should_trigger": false},
+  {"query": "Proofread the PRD for typos", "should_trigger": false},
+  {"query": "Write a PRD for my idea", "should_trigger": false},
+  {"query": "Validate the big picture artifacts with the reviewer lenses", "should_trigger": false},
+  {"query": "Update the glossary: rename Customer to Account", "should_trigger": false}
+]

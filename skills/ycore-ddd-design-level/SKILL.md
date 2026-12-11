@@ -34,6 +34,10 @@ Route on the intent first, then on `uv run "{project-root}/_bmad/ycore-ddd/scrip
 
 In the Coaching path, before starting a round in a session that has already finished the catalog or a full round, say so in one sentence; whether to continue in a fresh session is the user's call. In the Fast path the run goes on without that pause.
 
+## Model review
+
+When a context's board reaches `done` in this session, invoke `ycore-ddd-model-review` in `model` mode with that context's folder before routing to the next target. It runs in a fresh context and checks what `validate.py` and the reviewer gate do not see: decisions logged but not carried out, gaps kept out of `big_picture_gaps`, Commands invented to satisfy a rule. Present its `high` findings and let the user decide them as that skill describes; a finding the user decides to fix runs as an update of that context, or as the Big Picture's update intent when it lies there. The user may skip the review; log that as a decision in the context's memlog.
+
 ## Afterwards
 
 Once `all_done` is true, offer Sofia (`bmad-agent-po`) to write the initiative or epic ticket from the `design.yaml` files (and the Markdown generated from them), the Big-Picture artifacts and the points under `Open for spec`, listing these files as its sources, and to slice it into stories for `bmad-build`; one bounded story goes to `bmad-build` directly with the same files. When several people, agents or sessions will build parts that must fit, offer Winston (`bmad-agent-architect`) for an architecture spine before it: the Context Map gives the major boundaries, and the spine should record a `Context`/`Path` table, which `ycore-ddd-model-check` later reads. Offer `ycore-ddd-model-check` once code exists. Then run `{workflow.on_complete}` when it is not empty. To change the reviewer lenses or the closing step, invoke the `bmad-customize` skill and name `workflow.finalize_reviewers` or `workflow.on_complete`; if it is not installed, say so.

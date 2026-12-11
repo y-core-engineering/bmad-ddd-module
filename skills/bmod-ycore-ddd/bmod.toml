@@ -4,7 +4,7 @@
 code = "ycore-ddd"
 version = "0.3.0-beta.8"
 update_source = "github:y-core-engineering/bmad-ddd-module/skills"
-skills = ["ycore-ddd-big-picture", "ycore-ddd-design-level", "ycore-ddd-model-check"]
+skills = ["ycore-ddd-big-picture", "ycore-ddd-design-level", "ycore-ddd-model-review", "ycore-ddd-model-check"]
 required_skills = [{ skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
 scripts = ["scripts/memlog.py", "scripts/validate.py", "scripts/render.py", "scripts/schema.json", "scripts/mermaid-render.sh"]
 pre_install_message = ""
@@ -19,5 +19,5 @@ default = "{project-root}/docs/ddd"
 
 [[bmod.config_questions]]
 key = "review_folder"
-prompt = "Where should domain model check reports go?"
+prompt = "Where should domain model check and review reports go?"
 default = "{output_folder}/ddd-reviews"

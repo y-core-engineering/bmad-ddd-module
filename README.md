@@ -70,6 +70,7 @@ The Y-Core Method is the delivery method of Y-Core Consulting GmbH. It leads a p
 
 - the Big-Picture Event Storming that finds the Bounded Contexts,
 - the Design-Level Event Storming that turns each context into Aggregates, invariants and permissions,
+- the model review that checks the model after each storming, and the planning documents built on it, before the next step,
 - the domain model check that holds the code against both after the build.
 
 The method is unchanged in substance: one question at a time, nothing guessed, every open domain question a Hotspot that the human decides, and every check run by an agent that has not seen the work it checks. It has been rebuilt as BMad skills so that it works inside BMad's own flow. The other parts of the Y-Core Method, among them idea analysis, competitive analysis, architecture concept, delivery planning and the security check, are not part of this module. If you are interested in the full method, contact Sebastian Herden at [sebastian.herden@ycore.engineering](mailto:sebastian.herden@ycore.engineering).
@@ -93,6 +94,7 @@ Two connections matter for the model check later. Ask Winston to record a table 
 | --- | --- | --- |
 | `ycore-ddd-big-picture` | `context-map.yaml`, `glossary.yaml`, `event-storming.yaml` | "big picture event storming", "find the bounded contexts" |
 | `ycore-ddd-design-level` | `design-level-catalog.yaml`, one `<bc-id>-<name>/design.yaml` per context | "design the aggregates for Ordering", "find the invariants of a bounded context" |
+| `ycore-ddd-model-review` | a review report with findings `MR-<n>`, each with its cause (model, document, process or module) and your decision | "review the domain model", "check the PRD against the domain model" |
 | `ycore-ddd-model-check` | a review report with findings `FM-<n>` and your decision on each; accepted deviations in `accepted-deviations.md` | "check epic 3 against the domain model", "domain model check" |
 
 The model files are YAML, validated against a schema, and the Markdown views and the SVG diagrams are generated from them: nobody writes them by hand, so the same model always gives the same pictures. The fields, IDs, rules and the notation of every diagram are described in [docs/notation.md](docs/notation.md).
@@ -234,11 +236,26 @@ A design can find that the Big Picture itself is wrong or incomplete: an Event t
 
 ![Feedback from a design to the Big Picture](docs/diagrams/design-feedback.svg)
 
-### 3. Build with BMad
+### 3. Model review: can the next step build on it?
+
+```text
+Review the domain model
+```
+
+The Big Picture and every Design-Level context end with this review, which they start themselves after the final acceptance. It runs in a fresh subagent and looks for what `validate.py` and the reviewer gate inside the run do not see:
+
+- a decision that was logged but never carried out;
+- a gap kept out of `big_picture_gaps`, or an element invented to satisfy a rule;
+- a name that says something other than its element;
+- domain questions the facilitator decided instead of you.
+
+In the planning phase it holds a PRD, a UX contract, an architecture document or the ticket tree against the model: do the cited IDs exist, does the document contradict a decided Hotspot or a design, does it carry the invariants? Bound John and Sally run it after each document they write. Every finding names its evidence, who decides, the next step and its cause; a cause in the module itself is listed apart, for the module's issue tracker. Afterwards it goes through the high and medium findings with you. For the code there is the model check below.
+
+### 4. Build with BMad
 
 For one bounded story, `bmad-build` builds directly from your request with the domain model named in it. For larger work, Sofia (`bmad-agent-po`) writes the initiative or epic ticket from the idea and the domain model and slices it into stories, which `bmad-build` builds one by one; a PRD, a UX contract and an architecture spine come first where the work needs them, as described under [Where it fits in BMad](#where-it-fits-in-bmad). Nothing in ycore-ddd changes how these skills work.
 
-### 4. Model check: does the code still reflect the model?
+### 5. Model check: does the code still reflect the model?
 
 ```text
 Check epic 3 against the domain model
@@ -379,6 +396,8 @@ docs/ddd/                          domain_model_folder
 └── reviews/                       reviewer gate and validation reports
 
 _bmad-output/ddd-reviews/          review_folder
+├── model-review-<slug>.md         Model review: report on the model or the planning documents
+├── .review-scan-<slug>.json       Model review: what its scan counted
 ├── domain-model-review-<slug>.md  Model check: report with findings and decisions
 └── .scope-<slug>.json             Model check: the files checked and their contexts
 ```

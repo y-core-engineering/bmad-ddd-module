@@ -117,6 +117,8 @@ While a gap is open, the context is not done, and `validate.py --status` lists i
 
 ## 8. Done
 
+Each context that reaches `done` gets a `ycore-ddd-model-review` in a fresh context before the skill moves to the next target. Besides what the reviewer gate checks, it looks for decided Hotspots whose decision was not carried out, gaps kept out of `big_picture_gaps`, and Commands invented only so that an Event has a producer. You decide its high and medium findings.
+
 `validate.py --status` reports `all_done: true` when every context of the catalog has a valid design, its board at `done` and no open gap, and the catalog is current. The skill then offers Sofia (tickets from the designs), Winston (an architecture spine when several people or agents build parts that must fit) and `ycore-ddd-model-check` once code exists.
 
 ## Other intents
