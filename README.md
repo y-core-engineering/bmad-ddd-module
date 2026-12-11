@@ -45,10 +45,10 @@ Every domain question comes to you; the agents decide nothing that changes scope
 npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skill '*'
 npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
-claude "Set up git for this project, run bmad setup, then bind the retrospective with ycore-ddd-model-check and the ux to the domain model with ycore-ddd-big-picture"
+claude "Set up git for this project, run bmad setup, then bind the retrospective with ycore-ddd-model-check, and the ux and the pm to the domain model with ycore-ddd-big-picture"
 ```
 
-The last line sets up git and BMad and binds BMad's retrospective and UX designer to the domain model, each as a team override in `_bmad/custom/`. Installation steps 3 to 5 describe the three parts one by one.
+The last line sets up git and BMad and binds BMad's retrospective, UX designer and product manager to the domain model, each as a team override in `_bmad/custom/`. Installation steps 3 to 6 describe the four parts one by one.
 
 Then ask in your own words or call a skill by name. These phrasings started their skill in every run of the [trigger evals](skills/ycore-ddd-big-picture/evals/triggers.json):
 
@@ -82,7 +82,7 @@ In BMad 7 the ticket is the spec: `bmad-build` builds from a ticket in the ticke
 
 | BMad skill | Role | What it takes from ycore-ddd | When to use it |
 | --- | --- | --- | --- |
-| John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | the glossary for its terms, the Context Map and the Event Storming flow for scope and journeys | requirements need real detail: many stakeholders, compliance, integrations, a product launch |
+| John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | the brief, the Actors with their goals, the Event Storming flow for journeys, the designs' invariants, the glossary and the Context Map; once bound, he plays these back instead of asking for a brain dump | requirements need real detail: many stakeholders, compliance, integrations, a product launch |
 | Sally, `bmad-agent-ux-designer` | how the product looks (`DESIGN.md`) and behaves (`EXPERIENCE.md`): information architecture, states, key flows, mocks | the glossary for labels and microcopy, the Event Storming flow for the key flows; she does not find the domain model on her own: bind it once (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources | the product has a user interface worth designing |
 | Winston, `bmad-agent-architect` | the decisions that keep separately built parts consistent: paradigm, stack, boundaries | the Context Map as the source of the major boundaries, the trust-boundary notes for security, the `design.md` files for what each part must enforce, and the Policies that react to another context's Events, listed under `Open for spec`: how each hand-over is delivered is his decision | several people, agents or sessions build parts that must fit together |
 | Sofia, `bmad-agent-po` | the ticket tree: initiative, epics and stories, each ticket the spec at its level | everything: the idea, PRD, `DESIGN.md`, `EXPERIENCE.md` and architecture when they exist, the glossary, Context Map and `design.md` files, and the points passed on under `Open for spec` | the work is more than one bounded story |
@@ -165,6 +165,14 @@ The module is tested with Claude Code and OpenCode. `npx skills add` also instal
    ```
 
    This is also a team override through `bmad-customize`, written to `_bmad/custom/bmad-agent-ux-designer.toml` with the paths of your domain model folder; after moving that folder, bind again. A document started in `bmad-facilitate` without Sally does not get the model. If you skip it now, the Big Picture offers it once when it is done.
+
+6. Optional: bind John, the product manager, to the domain model, so that every product document he creates (a PRD, a brief, a pitch) starts from the model. His templates otherwise open with a brain dump and ask again why the product exists, who it is for and how it runs, which the Big Picture interview already settled. Bound, he reads the brief, the Event Storming, the glossary, the Context Map and the designs, plays back what they settled section by section, and asks only what the model leaves open, such as OKRs and their measures. A contradiction or a missing term goes back to the domain model as a Hotspot:
+
+   ```bash
+   claude "/ycore-ddd-big-picture bind the pm to the domain model"
+   ```
+
+   It is a team override through `bmad-customize` as well, written to `_bmad/custom/bmad-agent-pm.toml`; after moving the domain model folder, bind again. If you skip it now, the Big Picture offers it once when it is done.
 
 A ycore-ddd skill started without BMad says so and points here; the skills never install anything themselves. `bmad setup ycore-ddd` shows and changes the answers later.
 

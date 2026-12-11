@@ -66,7 +66,7 @@ The state of a run stays in Markdown: the facilitator's `board.md` (the wall and
 | Reader | What it takes |
 |---|---|
 | Sofia, `bmad-agent-po` | everything, as the sources of an initiative or epic ticket; the points under `open_for_spec` become requirements |
-| John, `bmad-agent-pm` | the glossary for its terms, the Context Map and the event flow for scope |
+| John, `bmad-agent-pm` | the brief, the Actors with their goals, the event flow for journeys, the designs' invariants, the glossary and the Context Map; once bound he plays them back instead of asking for a brain dump (see [page 2](02-install.md#optional-bindings)) |
 | Winston, `bmad-agent-architect` | the Context Map for the major boundaries; `open_for_spec` for the hand-overs between contexts and the mechanisms behind trust boundaries |
 | Sally, `bmad-agent-ux-designer` | the glossary for labels, the contexts for information architecture (once bound, see [page 2](02-install.md#optional-bindings)) |
 | `bmad-build` | the designs, named in the request or the ticket |

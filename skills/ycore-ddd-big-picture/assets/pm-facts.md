@@ -1,0 +1,9 @@
+file:<folder>/workshop-brief.md
+file:<folder>/ubiquitous-language.md
+file:<folder>/context-map.md
+file:<folder>/event-storming.md
+file:<folder>/*/design.md
+ycore-ddd domain model: the domain model in <folder> is binding for every product document; the Markdown files are generated from the YAML files beside them, which are the source. The user has already answered there why the product exists, who it is for and how it runs from start to end.
+ycore-ddd no brain dump: when a product document is created (an initiative, program or epic PRD, a brief, a pitch), read the domain model before asking anything. Replace the template's brain dump with a playback of what the model settled, five bullets at most per section, and ask only what it leaves open. Never ask the user to restate what the model says.
+ycore-ddd sources per section: problem and users from workshop-brief.md and the Actors with their goals in event-storming.md; journeys from the timeline, per Actor; scope and non-goals from the brief's start and end event and the decided, moot and deferred Hotspots; invariants from the invariants in the design.md files and the protection needs in context-map.md; shared nouns from ubiquitous-language.md and seams from the edges of context-map.md; deferred decisions from the open and deferred Hotspots and the entries under Open for spec. Provisional epics start from the Bounded Contexts and, where a design exists, its implementation order; a context is a candidate, the user confirms the cut. OKRs and their measures are not in the model: ask for them.
+ycore-ddd terms: use the terms of ubiquitous-language.md strictly in every section; never a synonym. A term that is missing, or a user answer that contradicts the model, is a Hotspot for the domain model: name it and recommend ycore-ddd-big-picture (update) or ycore-ddd-design-level, and do not settle it in the document.
