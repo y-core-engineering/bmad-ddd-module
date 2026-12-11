@@ -108,6 +108,7 @@ claude "/ycore-ddd-big-picture bind the pm to the domain model"
 - After the retrospective binding, every `bmad-retrospective` reads the check's report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
 - After the UX binding, every UX run through Sally loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. The paths are written into `_bmad/custom/bmad-agent-ux-designer.toml`; after moving the domain model folder, bind again.
 - After the PM binding, every product document John creates (a PRD, a brief, a pitch) starts from the domain model: in place of the brain dump his templates open with, he plays back what the brief, the Event Storming, the glossary, the Context Map and the designs settled, and asks only what they leave open, such as OKRs and their measures. A contradiction or a missing term goes back to the domain model as a Hotspot. The paths are written into `_bmad/custom/bmad-agent-pm.toml`.
+- Both John and Sally follow a design where it has settled what the Big Picture left open, and run `validate.py --status` before a document: with open Big-Picture gaps (`big_picture_revision_needed`) or an unfinished context they recommend the revision first and go on only when you decide to. After a module update, run the two bindings again; they add only the lines the new version brings.
 
 ## Updating
 
