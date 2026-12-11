@@ -10,7 +10,7 @@
 
 Domain-Driven Design for the BMad Method (BMad Community Module, module code `ycore-ddd`).
 
-BMad elicits requirements thoroughly but does not model the domain: Bounded Context, Context Map, Ubiquitous Language, Event Storming and invariants appear in none of its skills. ycore-ddd adds that step. Its artifacts feed BMad's tickets, and its PRD and architecture where the work needs them, and after the build it checks the code against the domain model.
+BMad elicits requirements thoroughly but does not model the domain: Bounded Context, Context Map, Ubiquitous Language, Event Storming and invariants appear in none of its skills. ycore-ddd adds that step. Its artifacts feed BMad's tickets, and its PRD, UX and architecture where the work needs them. A model review checks the model after each storming and every planning document built on it, and after the build a model check holds the code against the domain model.
 
 ## What a run looks like
 
@@ -37,7 +37,7 @@ Claude: Accept the draft? context-map.yaml, glossary.yaml, event-storming.yaml
 You:    Yes.
 ```
 
-Every domain question comes to you; the agents decide nothing that changes scope, a context boundary or a term. The same pattern runs per context in the Design Level, and the model check ends with your decision on every high and medium finding.
+Every domain question comes to you; the agents decide nothing that changes scope, a context boundary or a term. The same pattern runs per context in the Design Level, and both the model review and the model check end with your decision on every high and medium finding.
 
 ## Quick start
 
@@ -87,6 +87,8 @@ In BMad 7 the ticket is the spec: `bmad-build` builds from a ticket in the ticke
 | Sally, `bmad-agent-ux-designer` | how the product looks (`DESIGN.md`) and behaves (`EXPERIENCE.md`): information architecture, states, key flows, mocks | the glossary for labels and microcopy, the Event Storming flow for the key flows; she does not find the domain model on her own: bind it once (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources | the product has a user interface worth designing |
 | Winston, `bmad-agent-architect` | the decisions that keep separately built parts consistent: paradigm, stack, boundaries | the Context Map as the source of the major boundaries, the trust-boundary notes for security, the `design.md` files for what each part must enforce, and the Policies that react to another context's Events, listed under `Open for spec`: how each hand-over is delivered is his decision | several people, agents or sessions build parts that must fit together |
 | Sofia, `bmad-agent-po` | the ticket tree: initiative, epics and stories, each ticket the spec at its level | everything: the idea, PRD, `DESIGN.md`, `EXPERIENCE.md` and architecture when they exist, the glossary, Context Map and `design.md` files, and the points passed on under `Open for spec` | the work is more than one bounded story |
+
+After each of these documents, `ycore-ddd-model-review` holds it against the model: do its IDs exist, does it contradict a decision, does it carry the invariants? John and Sally start the review themselves once bound; after Winston's or Sofia's work you start it.
 
 Two connections matter for the model check later. Ask Winston to record a table with the columns `Context` and `Path` in the architecture spine that maps each Bounded Context to its folder or module: the model check reads it to assign the code to contexts (or keep the same table as `code-map.md` in the domain model folder). And use the glossary's terms in the tickets, so the code's names can be held against the model.
 
@@ -150,7 +152,7 @@ The module is tested with Claude Code and OpenCode. `npx skills add` also instal
 | Setting | Meaning | Default |
 | --- | --- | --- |
 | `domain_model_folder` | where the domain model lives | `{project-root}/docs/ddd` |
-| `review_folder` | where model check reports go | `{output_folder}/ddd-reviews` |
+| `review_folder` | where model check and model review reports go | `{output_folder}/ddd-reviews` |
 
 4. Optional: bind the model check to the retrospective, so that every `bmad-retrospective` reads the check's report for its epic and does not accept an epic with an undecided high finding. It uses `bmad-retrospective` and `bmad-customize`, both installed in step 1:
 
@@ -298,7 +300,7 @@ Accept the defaults; the domain model then lands in `docs/ddd`.
 claude "/ycore-ddd-big-picture docs/idea.md"
 ```
 
-Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path when asked: the rounds then run without a halt, and you decide the domain Hotspots in one final acceptance. Even this idea raises many questions once a user's and an operator's view meet, for example whether the line ends with a newline, which exit code a closed pipe produces, and whether colour codes may reach a pipe. Most are technical and go on under `Open for spec`; what reaches you are questions such as what "output" and "end" mean to each side. The result is `context-map.yaml`, `glossary.yaml` and `event-storming.yaml`, with the Markdown and the diagrams generated from them, in `docs/ddd`.
+Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path when asked: the rounds then run without a halt, and you decide the domain Hotspots in one final acceptance. Even this idea raises many questions once a user's and an operator's view meet, for example whether the line ends with a newline, which exit code a closed pipe produces, and whether colour codes may reach a pipe. Most are technical and go on under `Open for spec`; what reaches you are questions such as what "output" and "end" mean to each side. The result is `context-map.yaml`, `glossary.yaml` and `event-storming.yaml`, with the Markdown and the diagrams generated from them, in `docs/ddd`. After your acceptance the skill starts `ycore-ddd-model-review` in a fresh context; you decide its findings before it offers the Design Level.
 
 ### 2. Design Level: design the contexts
 
@@ -306,7 +308,7 @@ Answer "hobby" to the stakes question, and choose DDD-lite and the Fast path whe
 claude "/ycore-ddd-design-level"
 ```
 
-It reads the Big Picture, builds the catalog of contexts with you, and writes a `design.yaml` per context with Commands, invariants and their sources. The catalog proposes a full team run or a lean note per context; for this idea a lean note is a reasonable choice.
+It reads the Big Picture, builds the catalog of contexts with you, and writes a `design.yaml` per context with Commands, invariants and their sources. The catalog proposes a full team run or a lean note per context; for this idea a lean note is a reasonable choice. Each context that reaches `done` gets a model review as well.
 
 ### 3. Build the MVP
 

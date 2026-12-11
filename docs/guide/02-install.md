@@ -6,7 +6,7 @@ The [README](../../README.md#installation) holds the installation commands and t
 
 | Need | Why |
 |---|---|
-| An agent that reads Agent Skills and can run subagents (Claude Code or OpenCode) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
+| An agent that reads Agent Skills and can run subagents (Claude Code or OpenCode) | the workshops run expert teams and reviewers as subagents; the model review and the model check run in a fresh one |
 | BMad 7.0.0 or later in the project | the module record `bmod.toml` and the installer scripts require it; BMad 6 is not supported |
 | [`uv`](https://docs.astral.sh/uv/) | the scripts are single files with inline dependencies (`pyyaml`, `jsonschema`); `uv run` fetches them on first use |
 | Git | the model check takes its scope from commits, and `bmad-build` ends with a commit |
@@ -44,7 +44,7 @@ It creates `_bmad/`, checks that the required skills are present, asks the modul
 | Question | Meaning | Default |
 |---|---|---|
 | `domain_model_folder` | where the domain model lives | `{project-root}/docs/ddd` |
-| `review_folder` | where model check reports go | `{output_folder}/ddd-reviews` |
+| `review_folder` | where model check and model review reports go | `{output_folder}/ddd-reviews` |
 
 The answers land in `_bmad/config.toml` under `[modules.ycore-ddd]`. `bmad setup ycore-ddd` shows and changes them later.
 
@@ -62,7 +62,7 @@ memlog.py  mermaid-render.sh  render.py  schema.json  validate.py
 
 If the folder holds only `.gitkeep`, the installed `bmad` is older than version 7 and does not read the module's script list. Update BMad (`npx skills update -p`) and run `bmad setup` again.
 
-The model check's own two scripts, `scope.py` and `check_report.py`, are not copied; the skill runs them from its own folder.
+The model check's own two scripts, `scope.py` and `check_report.py`, and the model review's, `review_scan.py` and `check_review.py`, are not copied; each skill runs them from its own folder.
 
 Then see that the validator runs:
 

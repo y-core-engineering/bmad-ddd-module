@@ -1,6 +1,6 @@
 # ycore-ddd guide
 
-ycore-ddd adds strategic and tactical Domain-Driven Design to the BMad Method: a Big-Picture Event Storming that finds the Bounded Contexts, a Design Level that works out the Aggregates and invariants of each context, and a model check that holds the code against the result. This guide explains how to work with it, step by step, on one running example.
+ycore-ddd adds strategic and tactical Domain-Driven Design to the BMad Method: a Big-Picture Event Storming that finds the Bounded Contexts, a Design Level that works out the Aggregates and invariants of each context, a model review that checks the model and the planning documents built on it, and a model check that holds the code against the result. This guide explains how to work with it, step by step, on one running example.
 
 The [README](../../README.md) has the overview, the installation commands and a quick look.
 
@@ -36,9 +36,10 @@ Reference material lives next to the guide:
 
 1. Big Picture (`ycore-ddd-big-picture`) turns an idea into `context-map.yaml`, `glossary.yaml` and `event-storming.yaml`.
 2. Design Level (`ycore-ddd-design-level`) takes the contexts that matter and writes one `design.yaml` each, after a plan in `design-level-catalog.yaml`.
-3. BMad builds from the model: Sofia writes tickets from it, Winston records an architecture, `bmad-build` implements.
-4. Model check (`ycore-ddd-model-check`) reads the code in a fresh context and reports where it departs from the model; you decide each finding.
-5. When the check, or a design, finds that the model is wrong, the model is updated and the work continues from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
+3. Model review (`ycore-ddd-model-review`) runs in a fresh context after each Big Picture and Design-Level context, and after each planning document: decisions not carried out, gaps worked around, documents that contradict the model. You decide each finding.
+4. BMad builds from the model: Sofia writes tickets from it, Winston records an architecture, `bmad-build` implements.
+5. Model check (`ycore-ddd-model-check`) reads the code in a fresh context and reports where it departs from the model; you decide each finding.
+6. When the review, the check or a design finds that the model is wrong, the model is updated and the work continues from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
 
 Three rules hold throughout:
 

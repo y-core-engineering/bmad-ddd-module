@@ -32,10 +32,11 @@ The module is a community module for the [BMad Method](https://github.com/bmad-c
 
 BMad covers requirements and the build, but none of its skills models the domain: Bounded Contexts, a Context Map, a glossary per context, Event Storming and invariants are missing, and the module adds them.
 
-## What the three skills add
+## What the four skills add
 
 - Big Picture (strategic design): which parts of the domain exist, how they relate, what words they use. This is where a team learns that "order" means one thing to the customer and another to the accountant, and draws the boundary between them.
 - Design Level (tactical design): inside one context, which Aggregates guard which invariants, who may issue each Command, which Events follow, where the security-relevant rules and the abuse cases are.
+- Model review: whether the model, after each storming, and the planning documents built on it (PRD, UX contract, architecture, tickets) can be trusted as the next step's input: decisions carried out, no gap worked around, no document contradicting the model.
 - Model check (conformance): whether the code, after it has been built, still reflects the model.
 
 ## How the pieces fit
@@ -47,7 +48,13 @@ idea / brief ──► Big Picture ──► context-map.yaml, glossary.yaml, ev
                   design-level-catalog.yaml (plan) ──► <context>/design.yaml (one per context)
                                         │
                                         ▼
-         Sofia (tickets), Winston (architecture), bmad-build (code)
+                               model review ──► findings ──► you decide: fix / accept / leave open
+                                        │
+                                        ▼
+   John (PRD), Sally (UX), Winston (architecture), Sofia (tickets) ──► model review
+                                        │
+                                        ▼
+                                 bmad-build (code)
                                         │
                                         ▼
                                model check ──► findings ──► you decide: fix code / update model / accept
@@ -70,6 +77,7 @@ The state of a run stays in Markdown: the facilitator's `board.md` (the wall and
 | Winston, `bmad-agent-architect` | the Context Map for the major boundaries; `open_for_spec` for the hand-overs between contexts and the mechanisms behind trust boundaries |
 | Sally, `bmad-agent-ux-designer` | the glossary for labels, the contexts for information architecture (once bound, see [page 2](02-install.md#optional-bindings)) |
 | `bmad-build` | the designs, named in the request or the ticket |
+| `ycore-ddd-model-review` | the whole model with its memlogs and boards, and the planning documents, held against each other |
 | `ycore-ddd-model-check` | glossary, Context Map and designs as the yardstick |
 
 Some decisions belong to the architecture: whether an Event between two contexts arrives synchronously or asynchronously, with which guarantee, and what mechanism secures a trust boundary. The model lists every such hand-over, and the guide calls these points *open for spec*.

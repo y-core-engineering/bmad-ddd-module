@@ -8,6 +8,7 @@ This page covers how the domain model changes after the workshop, how to keep it
 |---|---|
 | The idea or the scope changed | `ycore-ddd-big-picture`, update intent: "Update the big picture: …". One revision round on the part you name, then checkpoint and review again |
 | A model check finding says the code learned something the model lacks | "update model" in the check's decision: `ycore-ddd-design-level` for the context, or `ycore-ddd-big-picture` if a context-boundary finding questions the cut |
+| A model review finding you decide to fix | the next step the report names: an update of `ycore-ddd-big-picture` or a revision of the context with `ycore-ddd-design-level` for a model finding, the persona's update for a document finding |
 | A design finds the Big Picture missing something or wrong | the design records a `big_picture_gaps` entry; see below |
 | A term means something new or different | Big Picture update on the glossary; contexts that use it get a revision round |
 | A context should be split or merged | Big Picture update on the cut, then the catalog is revised (`validate.py --status` reports a catalog that differs from the Context Map as `catalog_stale`) and the designs follow |
@@ -75,6 +76,7 @@ A pre-commit hook with the same two commands catches a hand edit of a generated 
 |---|---|
 | a draft Big Picture without being present | start with `headless: true`; it ends `partial` at the checkpoint with the open questions as JSON, the brief marked `Status: unapproved (headless)` |
 | a draft catalog and one design | the same for the Design Level; the catalog is written as `design-level-catalog.draft.yaml` |
+| a model review without being present | start with `headless: true`; it writes the report, leaves it `status: draft` and returns the pending decisions as JSON |
 | a check inside a build loop or the retrospective | the model check also runs headless when a caller pre-supplies the inputs; the retrospective binding does this when the report is missing |
 | to finish a headless run | open a new interactive session with the same request; the skill routes from the board's status line and the files, and asks for the acceptance |
 
