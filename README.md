@@ -166,7 +166,7 @@ The module is tested with Claude Code and OpenCode. `npx skills add` also instal
 
    This is also a team override through `bmad-customize`, written to `_bmad/custom/bmad-agent-ux-designer.toml` with the paths of your domain model folder; after moving that folder, bind again. A document started in `bmad-facilitate` without Sally does not get the model. If you skip it now, the Big Picture offers it once when it is done.
 
-6. Optional: bind John, the product manager, to the domain model, so that every product document he creates (a PRD, a brief, a pitch) starts from the model. His templates otherwise open with a brain dump and ask again why the product exists, who it is for and how it runs, which the Big Picture interview already settled. Bound, he reads the brief, the Event Storming, the glossary, the Context Map and the designs, plays back what they settled section by section, and asks only what the model leaves open, such as OKRs and their measures. A contradiction or a missing term goes back to the domain model as a Hotspot:
+6. Optional: bind John, the product manager, to the domain model, so that every product document he creates (a PRD, a brief, a pitch) starts from the model. His templates otherwise open with a brain dump and ask again why the product exists, who it is for and how it runs, which the Big Picture interview already settled. Bound, he reads the brief, the Event Storming, the glossary, the Context Map and the designs, plays back what they settled section by section, and asks only what the model leaves open, such as OKRs and their measures. A contradiction or a missing term goes back to the domain model as a Hotspot. Where a design has settled what the Big Picture left open, he follows the design, and before each document he runs `validate.py --status`: with open Big-Picture gaps or an unfinished context he recommends the revision first. Sally's binding (step 5) does the same check before UX work:
 
    ```bash
    claude "/ycore-ddd-big-picture bind the pm to the domain model"
@@ -198,7 +198,7 @@ npx skills update -p             # all project skills, ycore-ddd and BMad alike
 npx skills update ycore-ddd-big-picture ycore-ddd-design-level   # only the ones you name
 ```
 
-Running the install command from step 2 again also works; it overwrites the skill folders with the current version. If the new version brings new settings or requires further skills, run `claude "bmad setup"` afterwards so `_bmad/` catches up.
+Running the install command from step 2 again also works; it overwrites the skill folders with the current version. If the new version brings new settings or requires further skills, run `claude "bmad setup"` afterwards so `_bmad/` catches up. Run the UX and PM bindings (steps 5 and 6) again as well: they add only the lines a newer version brings and leave the rest.
 
 Then start a new Claude Code session. A running session keeps the skill list it started with and may not see new or renamed skills.
 
