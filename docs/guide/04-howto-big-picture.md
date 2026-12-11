@@ -170,7 +170,7 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/diagrams
 
 You review the generated Markdown: `context-map.md`, `ubiquitous-language.md`, `event-storming.md`. The pictures are on [the example page](03-running-example.md#step-1-the-big-picture-produces-three-files).
 
-When it is done, the skill offers `ycore-ddd-design-level` for the Core contexts named in `event-storming.yaml` (`deepen_next`), and Sofia and John as the next BMad steps. If you want Sally to work from the model, bind her once ([page 2](02-install.md#optional-bindings)).
+When it is done, the skill offers `ycore-ddd-design-level` for the Core contexts named in `event-storming.yaml` (`deepen_next`), and Sofia and John as the next BMad steps. If you want John and Sally to work from the model, bind them once ([page 2](02-install.md#optional-bindings)); unbound, John's PRD opens with a brain dump and asks again what the storming settled.
 
 ## Other intents
 
@@ -179,6 +179,7 @@ When it is done, the skill offers `ycore-ddd-design-level` for the Core contexts
 | "Update the big picture: …" | one revision round on the part you name (`Status: revision <N> \| <part>`), then checkpoint and review again |
 | "Validate the big picture" | the reviewers critique the existing artifacts and write `reviews/big-picture-validation-<date>.md`; nothing is changed |
 | "Bind the UX to the domain model" | the one-time binding for Sally, no run |
+| "Bind the PM to the domain model" | the one-time binding for John, no run |
 
 An update is also what answers a gap that a design found in the Big Picture (see [page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
 

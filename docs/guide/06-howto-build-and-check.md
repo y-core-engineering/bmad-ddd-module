@@ -1,12 +1,12 @@
 # 6. How to build and check
 
-With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the two optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged and read the model as input.
+With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the three optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged and read the model as input.
 
 ## 1. From the model to a build
 
 | Step | Skill | What it takes from the model | Use it when |
 |---|---|---|---|
-| Requirements | John, `bmad-agent-pm` | the glossary for its terms, the Context Map and the event flow for scope | the requirements need real detail: many stakeholders, compliance, integrations, a launch |
+| Requirements | John, `bmad-agent-pm` | the brief, the event flow, the designs' invariants, the glossary and the Context Map; bind him once ([page 2](02-install.md#optional-bindings)) so he plays them back instead of asking for a brain dump | the requirements need real detail: many stakeholders, compliance, integrations, a launch |
 | Experience | Sally, `bmad-agent-ux-designer` | the glossary for labels, the contexts for information architecture | the product has a user interface worth designing; bind her once ([page 2](02-install.md#optional-bindings)) |
 | Architecture | Winston, `bmad-agent-architect` | the Context Map for the major boundaries; the `open_for_spec` points for hand-overs and trust-boundary mechanisms | several people, agents or sessions build parts that must fit |
 | Tickets | Sofia, `bmad-agent-po` | everything: idea, PRD, glossary, Context Map, event storming, designs and `open_for_spec` | always on the way to a larger build: she writes the initiative or epic ticket and slices it into stories |
