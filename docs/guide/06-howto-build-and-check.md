@@ -24,6 +24,22 @@ docs/ddd/*/design.md as sources, and slice it into stories.
 
 A hand-over between contexts, such as the Policy in Billing that reacts to Ordering's Event, is listed under `open_for_spec` with the Policy's ID. For Winston, those entries are the input of the architecture decisions: sync or async, delivery guarantee, idempotency, contract versioning, and the mechanism behind every trust boundary.
 
+Before the build, hold the planning documents against the model:
+
+```text
+Check the PRD, the UX contract and the tickets against the domain model
+```
+
+`ycore-ddd-model-review` in planning mode reads each document and checks:
+
+- the model IDs it cites exist;
+- it names the designs among its sources;
+- it contradicts no decided Hotspot or design;
+- it carries the invariants, the security ones at least;
+- a metric built on an Event counts what the Event means.
+
+Bound John and Sally start it themselves after each document.
+
 For one bounded story:
 
 ```text

@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-ycore-ddd"
+source = "github:y-core-engineering/bmad-ddd-module/skills"
+
+[skill.help]
+phase = "plan"
+when = "After a Big Picture or a Design-Level reaches its final acceptance, and after each planning document (PRD, UX, architecture, tickets) built on the domain model"
+not_when = "Code against the model (ycore-ddd-model-check); the reviewer gate inside a storming run; proofreading a document"
+writes = "model-review-<slug>.md in the review folder"
+after = ["ycore-ddd-design-level", "bmad-agent-po", "bmad-build"]

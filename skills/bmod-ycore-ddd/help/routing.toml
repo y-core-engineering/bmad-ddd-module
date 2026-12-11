@@ -1,5 +1,5 @@
 [module]
-role = "Domain-Driven Design beside the BMad Method: Event Storming from idea to Aggregates, and a check of the code against that model."
+role = "Domain-Driven Design beside the BMad Method: Event Storming from idea to Aggregates, a review of the model and the planning documents built on it, and a check of the code against that model."
 not_for = "Requirements, UX, architecture, tickets and building (method module)."
 rules = [
   "Domain model before the ticket: Big Picture, then Design Level, then Sofia (bmad-agent-po).",
@@ -20,6 +20,22 @@ when = "Big Picture done, contexts without design.md"
 recommend = "ycore-ddd-design-level"
 alt = ["bmad-agent-po", "bmad-agent-pm (prd)"]
 why = "Aggregates, invariants and permissions per context."
+topic = "ycore-ddd/domain-modelling"
+
+[[routes]]
+kind = "state"
+when = "A Big Picture or a Design-Level context just reached done"
+recommend = "ycore-ddd-model-review"
+alt = []
+why = "Finds decisions not carried out, gaps worked around and invented elements that the validator passes."
+topic = "ycore-ddd/domain-modelling"
+
+[[routes]]
+kind = "state"
+when = "A PRD, UX contract, architecture document or ticket tree was written or updated on top of the domain model"
+recommend = "ycore-ddd-model-review"
+alt = ["ycore-ddd-model-check"]
+why = "Holds the planning documents against the model's decisions, invariants and terms before the build."
 topic = "ycore-ddd/domain-modelling"
 
 [[routes]]

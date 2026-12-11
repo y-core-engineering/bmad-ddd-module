@@ -1,0 +1,140 @@
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "review_scan.py"
+
+MEMLOG = """---
+topic: x
+---
+
+- (decision by user) Scope ends at E03
+- (decision by facilitator) H02 decided: isolation per run
+- (change by facilitator) renamed A01
+- (decision by facilitator) H03 decided: retry
+"""
+
+
+class ReviewScanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        skills = self.root / "skills"
+        self.script = skills / "ycore-ddd-model-review" / "scripts" / "review_scan.py"
+        self.script.parent.mkdir(parents=True)
+        shutil.copy(SCRIPT, self.script)
+        module = skills / "bmod-ycore-ddd"
+        (module / "scripts").mkdir(parents=True)
+        (module / "bmod.toml").write_text('[bmod]\nversion = "9.9.9"\nscripts = ["scripts/validate.py"]\n')
+        (module / "scripts" / "validate.py").write_text("print('v')\n")
+        installed = self.root / "_bmad" / "ycore-ddd" / "scripts"
+        installed.mkdir(parents=True)
+        (installed / "validate.py").write_text("print('v')\n")
+        self.model = self.root / "docs" / "ddd"
+        (self.model / "bc01-ordering").mkdir(parents=True)
+        (self.model / "event-storming.yaml").write_text(
+            "events:\n  - {id: E01, name: Order placed, context: BC01}\n"
+            "hotspots:\n  - {id: H02, question: q, status: decided, decision: d}\n")
+        (self.model / "context-map.yaml").write_text(
+            "contexts:\n  - {id: BC01, name: Ordering}\nedges:\n  - {id: K-01, upstream: BC01, downstream: X01}\n")
+        (self.model / "bc01-ordering" / "design.yaml").write_text(
+            "commands:\n  - {id: BC01-C01, name: Place, events: [E01]}\n"
+            "  - {id: BC01-C02, name: Abort, events: []}\n  - {id: BC01-C03, name: Hold}\n")
+        (self.model / "big-picture.memlog.md").write_text(MEMLOG)
+        self.docs = self.root / "out"
+        self.docs.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_scan(self, *extra: str) -> dict:
+        proc = subprocess.run([sys.executable, str(self.script), "--project-root", str(self.root),
+                               "--folder", str(self.model), *extra], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_installed_scripts_match_the_module_copy(self):
+        out = self.run_scan()
+        self.assertEqual(out["install"]["version"], "9.9.9")
+        self.assertEqual(out["install"]["scripts"], {"validate.py": "same"})
+        self.assertTrue(out["install"]["consistent"])
+
+    def test_a_hand_patched_script_is_reported(self):
+        (self.root / "_bmad" / "ycore-ddd" / "scripts" / "validate.py").write_text("print('patched')\n")
+        out = self.run_scan()
+        self.assertEqual(out["install"]["scripts"]["validate.py"], "differs")
+        self.assertFalse(out["install"]["consistent"])
+
+    def test_memlog_counts_and_facilitator_decisions(self):
+        log = self.run_scan()["memlogs"]["docs/ddd/big-picture.memlog.md"]
+        self.assertEqual(log["counts"], {"decision by user": 1, "decision by facilitator": 2,
+                                         "change by facilitator": 1})
+        self.assertEqual([d["line"] for d in log["facilitator_decisions"]], [6, 8])
+
+    def test_design_commands_without_events(self):
+        found = self.run_scan()["design_commands_without_events"]
+        self.assertEqual([f["command"] for f in found], ["BC01-C02", "BC01-C03"])
+
+    def test_doc_ids_that_do_not_exist_and_missing_design_source(self):
+        (self.docs / "prd.md").write_text(
+            "---\nsources:\n  - docs/ddd/event-storming.md\n---\nE01 and H02 and E99 via K-01; INV-1 and OKR-1 stay local; BC01-C09.\n")
+        (self.docs / "ux.md").write_text("Built from docs/ddd/bc01-ordering/design.md: BC01-C01.\n")
+        docs = {d["path"]: d for d in self.run_scan("--docs", str(self.docs))["docs"]}
+        prd, ux = docs["out/prd.md"], docs["out/ux.md"]
+        self.assertEqual(prd["unresolved"], ["BC01-C09", "E99"])
+        self.assertIn("K-01", prd["cited"])
+        self.assertNotIn("INV-1", prd["cited"])
+        self.assertTrue(prd["names_model"])
+        self.assertFalse(prd["names_design"])
+        self.assertTrue(ux["names_design"])
+        self.assertEqual(ux["unresolved"], [])
+
+    def test_ticket_metadata_counts_and_ids_without_padding(self):
+        (self.docs / "tickets").mkdir()
+        (self.docs / "tickets" / "tickets.toml").write_text('[[epic]]\nid = 1\ncovers = ["E01", "H2"]\n')
+        (self.docs / "rules.md").write_text("CON07 and BC1 are cited.\n")
+        docs = {d["path"]: d for d in self.run_scan("--docs", str(self.docs))["docs"]}
+        self.assertEqual(docs["out/tickets/tickets.toml"]["unresolved"], ["H2"])
+        self.assertEqual(docs["out/rules.md"]["unresolved"], ["BC1", "CON07"])
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
+
+    def test_delta_starts_at_the_newest_committed_report(self):
+        reviews = self.root / "reviews"
+        reviews.mkdir()
+        self.git("init", "-q")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "start")
+        (reviews / "model-review-model-2026-01-01.md").write_text("r")
+        self.git("add", ".")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "review")
+        (self.model / "glossary.yaml").write_text("contexts: {}\n")
+        self.git("add", ".")
+        self.git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "glossary")
+        (reviews / "model-review-model-2026-01-02.md").write_text("uncommitted")
+        out = self.run_scan("--review-folder", str(reviews))["delta"]
+        self.assertTrue(out["since"])
+        self.assertEqual(out["files"], ["docs/ddd/glossary.yaml"])
+
+    def test_delta_with_only_uncommitted_reports_is_empty(self):
+        reviews = self.root / "reviews"
+        reviews.mkdir()
+        self.git("init", "-q")
+        (reviews / "model-review-model-2026-01-01.md").write_text("r")
+        self.assertEqual(self.run_scan("--review-folder", str(reviews))["delta"], {"since": None, "files": []})
+
+    def test_missing_model_folder_exits_2(self):
+        proc = subprocess.run([sys.executable, str(self.script), "--project-root", str(self.root),
+                               "--folder", str(self.root / "nope")], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 2)
+
+    def test_delta_without_since_is_empty(self):
+        self.assertEqual(self.run_scan()["delta"], {"since": None, "files": []})
+
+
+if __name__ == "__main__":
+    unittest.main()

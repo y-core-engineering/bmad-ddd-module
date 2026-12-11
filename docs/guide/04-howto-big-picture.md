@@ -170,7 +170,7 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/diagrams
 
 You review the generated Markdown: `context-map.md`, `ubiquitous-language.md`, `event-storming.md`. The pictures are on [the example page](03-running-example.md#step-1-the-big-picture-produces-three-files).
 
-When it is done, the skill offers `ycore-ddd-design-level` for the Core contexts named in `event-storming.yaml` (`deepen_next`), and Sofia and John as the next BMad steps. If you want John and Sally to work from the model, bind them once ([page 2](02-install.md#optional-bindings)); unbound, John's PRD opens with a brain dump and asks again what the storming settled.
+When it is done, the skill first starts `ycore-ddd-model-review` in a fresh context. The review looks for decisions that were logged but not carried out, names that say something other than their element, and domain questions the facilitator decided instead of you; you decide its high and medium findings. Then the skill offers `ycore-ddd-design-level` for the Core contexts named in `event-storming.yaml` (`deepen_next`), and Sofia and John as the next BMad steps. If you want John and Sally to work from the model, bind them once ([page 2](02-install.md#optional-bindings)); unbound, John's PRD opens with a brain dump and asks again what the storming settled.
 
 ## Other intents
 
