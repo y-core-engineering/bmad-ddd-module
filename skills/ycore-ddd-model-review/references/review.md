@@ -35,8 +35,11 @@ From the scan JSON's `install`: the installed module scripts differ from the mod
 
 For every decided Hotspot in `event-storming.yaml` and every design, for every `decision by user` line in a memlog, and for every reviewer-gate finding marked as accepted or applied: is it reflected in the YAML?
 
+Go through the decided Hotspots one by one, never a sample, and give each a row in the report's `## Hotspot coverage` table; the scan JSON's `decided_hotspots` is the list, with the elements the model names in `carried_by`. For each, take the decision apart into what it demands (a rule, a trigger, a next state, a limit, who is told, an entry for the spec) and look for the element that holds each part. A decision with one part missing is `partly`, and its missing part is a finding.
+
 - A decision text that announces an action ("an invariant is to be added", "is to be modelled", "ist zu ergänzen", "ist zu modellieren") needs the element it announces. When the element is missing, that is a finding.
-- The validator's `hints` name rules that call a settled Hotspot open, and states only an abort leaves. Confirm or refute each one; a confirmed hint is a finding.
+- Open every element a Hotspot names in `carried_by` and confirm that it says what the decision says, in full: the validator only checks that the ID exists. A `none` is right for a decision that leaves something out of scope or to the implementation, and a finding when the decision changes behaviour.
+- The validator's `hints` name decided Hotspots without `carried_by`, rules that call a settled Hotspot open, states no Command leads to, and states only an abort leaves. Confirm or refute each one; a confirmed hint is a finding.
 - A decision that removes an element: the element and every reference to it are gone, in the YAML, the board and the glossary.
 - A revision whose input was `big_picture_revision_needed` or a list of points: each point is done, or recorded why not.
 - An abuse case whose `prevented_by` is a Hotspot: the Hotspot is still open. A decided one needs the element the decision brought.
@@ -133,11 +136,12 @@ Write it to the report path in the report language, domain terms as the model sp
   - model files read, each with `git log -1 --format=%h -- <file>`;
   - planning documents read, what was missing.
 - `## Findings`: one table, header `| ID | Check | Severity | Cause | Where | Evidence | Finding | Decides | Next step |`. ID `MR-<n>` from 1; Check `1` to `7`; Severity `high`, `medium` or `low`; Cause `model`, `document`, `process` or `module`; Where is the file and element (`bc02-orchestrierung/design.yaml BC02-M11`, `initiative-x.md OKR-3.2`); Evidence names what shows it (the decision ID, the memlog line, the contradicting element); Decides `user` or `agent`.
+- `## Hotspot coverage`, in `model` and `all` mode: one table, header `| Hotspot | Carried by | Verdict | Finding |`, one row for every decided Hotspot of the Big Picture and of the design under review (without a context folder, of every design). Carried by names the element IDs you read, or what is missing; Verdict is `carried`, `partly`, `missing` or `none needed`; Finding is the `MR-<n>` for `partly` and `missing`, otherwise `-`.
 - `## Checked and sound`: grouped as `Check <n>: ...`, what was checked and held. The next review does not search there again.
 - `## Not checked`: each check or part not run, as `Check <n>: <reason>`.
 - `## Module gaps`: one bullet per `module` finding with its `MR-<n>`, or `none`.
-- `## Tally`: from `uv run "{skill-root}/scripts/check_review.py" --report <report path>`, run once the rest is written; fix what it lists before you return. `{skill-root}` is the folder above this file's `references/`.
+- `## Tally`: from `uv run "{skill-root}/scripts/check_review.py" --report <report path> --scan <scan JSON>`, run once the rest is written; fix what it lists before you return. `{skill-root}` is the folder above this file's `references/`.
 
 ## Done
 
-All seven checks ran or stand under "Not checked" with a reason; every decided Hotspot and every user decision is carried out or a finding; every open gap is visible; in `planning` mode every handed document was held against the model; the script reports no gaps. Return the report path and the tally.
+All seven checks ran or stand under "Not checked" with a reason; every decided Hotspot has its row in the coverage table, and every user decision is carried out or a finding; every open gap is visible; in `planning` mode every handed document was held against the model; the script reports no gaps. Return the report path and the tally.

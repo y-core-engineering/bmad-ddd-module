@@ -401,7 +401,7 @@ class ValidateTest(unittest.TestCase):
     def decide(self, d):
         h = d["hotspots"][0]
         h.pop("deferred", None)
-        h.update(status="decided", decision="Only the owner")
+        h.update(status="decided", decision="Only the owner", carried_by=["BC01-INV02"])
 
     def test_may_must_not_name_a_settled_hotspot(self):
         def change(d):
@@ -433,12 +433,52 @@ class ValidateTest(unittest.TestCase):
         self.edit("bc01-ordering/design.yaml", rule("Decided in BC01-H01; the number is open."))
         self.assertEqual(self.hints(), [])
 
+    def carried_by(self, value):
+        def change(d):
+            self.decide(d)
+            d["hotspots"][0].pop("carried_by")
+            if value is not None:
+                d["hotspots"][0]["carried_by"] = value
+        return change
+
+    def test_a_decision_without_carried_by_is_a_hint_and_no_gap(self):
+        self.edit("bc01-ordering/design.yaml", self.carried_by(None))
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"], len(out["hints"])), (0, True, 1), out)
+        self.assertIn("decided without carried_by: BC01-H01.", out["hints"][0]["hint"])
+
+    def test_a_big_picture_decision_without_carried_by_is_a_hint(self):
+        self.edit("event-storming.yaml", lambda d: d["hotspots"].append(
+            {"id": "H02", "question": "q", "status": "decided", "decision": "d"}))
+        self.assertIn("decided without carried_by: H02.", self.hints()[0])
+
+    def test_a_decision_may_be_carried_by_any_element_or_by_none(self):
+        for value in (["BC01-C02", "BC02-INV01", "E01", "K-01", "BC01", "CON01", "G01"], {"none": "Out of scope"}):
+            self.edit("bc01-ordering/design.yaml", self.carried_by(value))
+            code, out = self.run_validate()
+            self.assertEqual((code, out["hints"]), (0, []), out)
+
+    def test_carried_by_must_name_an_element(self):
+        for value in ("BC01-INV99", "BC01-H02", "H01"):
+            self.assert_problem(f"BC01-H01 is carried by {value}, which is no element of the model",
+                                lambda: self.edit("bc01-ordering/design.yaml", self.carried_by([value])))
+
+    def test_only_a_decided_hotspot_has_carried_by(self):
+        self.assert_problem("BC01-H01 is deferred but names carried_by",
+                            lambda: self.edit("bc01-ordering/design.yaml",
+                                              lambda d: d["hotspots"][0].update(carried_by=["BC01-C02"])))
+
+    def test_an_empty_carried_by_is_a_schema_error(self):
+        self.edit("bc01-ordering/design.yaml", self.carried_by([]))
+        self.assertTrue(self.run_validate()[1]["schema_errors"])
+
     def lifecycle(self, *commands):
         def change(d):
             d["aggregates"][0]["states"] = ["placed", "paid", "rejected", "cancelled"]
             d["commands"][1]["allowed_in"] = ["placed", "paid", "rejected"]
             for n, states in enumerate(commands, start=3):
-                d["commands"].append({**d["commands"][1], "id": f"BC01-C0{n}", "allowed_in": states})
+                d["commands"].append({**d["commands"][1], "id": f"BC01-C0{n}", "allowed_in": states,
+                                      "moves_to": ["paid", "rejected"][min(n - 3, 1)]})
         self.edit("bc01-ordering/design.yaml", change)
         return self.hints()
 
@@ -447,6 +487,45 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(len(found), 1, found)
         self.assertIn("leaves the state 'rejected' only by BC01-C02", found[0])
         self.assertIn("write a Policy on that Event", found[0])
+
+    def outcomes(self, moves_to):
+        def change(d):
+            d["aggregates"][0]["states"] += ["accepted", "rejected"]
+            d["commands"].append({**d["commands"][1], "id": "BC01-C03", "name": "Accept or reject order",
+                                  "events": ["BC01-E01", "BC01-E02"], "allowed_in": ["placed"], "moves_to": moves_to})
+            d["events"] += [{"id": f"BC01-E0{n}", "name": name, "aggregate": "BC01-AGG01"}
+                            for n, name in ((1, "Order accepted"), (2, "Order rejected"))]
+        self.edit("bc01-ordering/design.yaml", change)
+        return self.run_validate()
+
+    def test_a_command_may_name_one_next_state_per_event(self):
+        code, out = self.outcomes({"BC01-E01": "accepted", "BC01-E02": "rejected"})
+        self.assertEqual((code, out["hints"]), (0, []), out)
+
+    def test_a_next_state_belongs_to_an_event_of_the_command_and_a_listed_state(self):
+        code, out = self.outcomes({"E01": "accepted", "BC01-E02": "gone"})
+        self.assertEqual(code, 1, out)
+        self.assertTrue(any("names a next state for E01, which is not among its events" in p for p in self.problems(out)))
+        self.assertTrue(any("names state 'gone'" in p for p in self.problems(out)))
+
+    def test_a_next_state_needs_an_event_id_as_key(self):
+        self.assertTrue(self.outcomes({"accepted": "accepted"})[1]["schema_errors"])
+
+    def test_a_state_no_command_leads_to_is_a_hint(self):
+        self.edit("bc01-ordering/design.yaml", lambda d: d["aggregates"][0]["states"].extend(["paid", "shipped"]))
+        found = self.hints()
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("BC01-AGG01: no Command leads to the state 'paid', 'shipped'", found[0])
+
+    def test_a_report_back_from_downstream_names_the_missing_edge(self):
+        def change(d):
+            d["policies"] = [{"id": "BC01-P01", "when": "E04", "then": "BC01-C02"}]
+            d["open_for_spec"] = [{"note": "Transport", "board_ref": "BC01-P01"}]
+        self.assert_problem("the Context Map needs an edge from BC02 to BC01 that carries the Event",
+                            lambda: self.edit("bc01-ordering/design.yaml", change))
+        self.edit("context-map.yaml", lambda d: d["edges"].append(
+            {**d["edges"][0], "id": "K-09", "upstream": "BC02", "downstream": "BC01", "flows": "Payment received"}))
+        self.assertEqual(self.run_validate()[0], 0)
 
     def test_an_event_of_another_context_moves_an_aggregate_through_a_policy_and_a_command(self):
         def change(d):

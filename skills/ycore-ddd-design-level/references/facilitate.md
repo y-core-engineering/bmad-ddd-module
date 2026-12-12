@@ -114,8 +114,9 @@ The user has not read the board, so every question has to stand on its own:
 
 A decision that stands only in the Hotspot's text reaches nobody who builds from the design. For every Hotspot that ends `decided`, in a round, at the checkpoint or in the final acceptance:
 
-- Make the elements it brings: the invariant, the Command with the states it is allowed in, the Policy that triggers it, the state. "After a rejection the build may run again" needs the rebuild Command allowed in the rejected state and something that starts it; a retry limit needs an invariant, not a sentence in the decision.
+- Make the elements it brings: the invariant, the Command with the states it is allowed in and the state it leads to, the Policy that triggers it, the state. "After a rejection the build may run again" needs the rebuild Command allowed in the rejected state and something that starts it; a retry limit needs an invariant, not a sentence in the decision.
 - Follow every place that names the Hotspot: a Command's `may.hotspot` goes and the decision moves into its `rule`; "pending", "open" or "candidate" beside its ID in an invariant goes and the decided reading takes its place; the same for the board and for a gap that is `resolved`.
+- Write the elements into `carried_by` of the Hotspot, after they exist, every one the decision needs and none that only touches the topic. A decision that leaves something out of scope or to the implementation gets `carried_by: {none: <why>}`; when you want to write that a later step adds the element, the decision is not carried out yet.
 - When the decision changes an element you cannot make here because it belongs to the Big Picture, it is a `big_picture_gaps` entry.
 
 ## Checkpoint

@@ -414,7 +414,9 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
             elif origin in world["upstream"].get(bc, set()):
                 from_upstream = True
             else:
-                problem(f"{p['id']} reacts to {when} of {origin}, which is not upstream of {bc} in the Context Map")
+                problem(f"{p['id']} reacts to {when} of {origin}, which is not upstream of {bc} in the Context Map: "
+                        f"when {origin} reports this back, the Context Map needs an edge from {origin} to {bc} that "
+                        "carries the Event; that is an entry for big_picture_gaps")
         else:
             problem(f"{p['id']} reacts to {when}, not an Event of this file or of an upstream context")
         if not re.fullmatch(rf"{bc}-C\d+", then):
@@ -466,12 +468,21 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
         if states.get(c["aggregate"]) and not c.get("creates") and not c.get("allowed_in"):
             problem(f"{c['id']} needs allowed_in or creates: true, since {c['aggregate']} has states")
     for c in model.get("commands", []):
-        named = list(c.get("allowed_in", [])) + ([c["moves_to"]] if "moves_to" in c else [])
+        named = list(c.get("allowed_in", [])) + next_states(c)
+        for e in c["moves_to"] if isinstance(c.get("moves_to"), dict) else []:
+            if e not in c["events"]:
+                problem(f"{c['id']} names a next state for {e}, which is not among its events")
         if named and not states.get(c["aggregate"]):
             problem(f"{c['id']} names states, but {c['aggregate']} lists none")
         for st in named if states.get(c["aggregate"]) else []:
             if st not in states[c["aggregate"]]:
                 problem(f"{c['id']} names state '{st}', which {c['aggregate']} does not list")
+
+
+def next_states(command: dict) -> list[str]:
+    """The states a Command leads to: one, or one per Event."""
+    to = command.get("moves_to")
+    return list(dict.fromkeys(to.values())) if isinstance(to, dict) else [to] if to else []
 
 
 def design_hints(model: dict, es: dict | None, hint) -> None:
@@ -488,6 +499,12 @@ def design_hints(model: dict, es: dict | None, hint) -> None:
             hint(f"the rule of {owner} calls something open next to {', '.join(stale)}, which is settled: "
                  "write the decision into the rule")
     for a in model.get("aggregates", []):
+        commands = [c for c in model.get("commands", []) if c["aggregate"] == a["id"]]
+        reached = {st for c in commands for st in next_states(c)}
+        unreached = [st for st in a.get("states", []) if st not in reached]
+        if unreached and commands:
+            hint(f"{a['id']}: no Command leads to the state {', '.join(repr(st) for st in unreached)}: write moves_to on "
+                 "the Command that does, one state per Event when its outcomes differ")
         allowed = {c["id"]: set(c.get("allowed_in", [])) for c in model.get("commands", [])
                    if c["aggregate"] == a["id"]}
         left = set().union(*allowed.values())
@@ -499,7 +516,38 @@ def design_hints(model: dict, es: dict | None, hint) -> None:
             if state in left and not any(state in states for c, states in allowed.items() if c not in everywhere):
                 hint(f"{a['id']} leaves the state '{state}' only by {', '.join(sorted(everywhere))}, which is allowed "
                      "in every state: name the Command that continues from here; if an Event of another context "
-                     "does, write a Policy on that Event and the Command it triggers")
+                     "does, write a Policy on that Event and the Command it triggers (a downstream context needs "
+                     "an edge of its own back to this one first)")
+
+
+def check_carried_by(models: dict[str, dict], world: dict, problem_for, hint_for) -> None:
+    """Every decided Hotspot names the elements that carry its decision, or why none does."""
+    es = models.get("event-storming.yaml") or {}
+    elements = world["known"] | {o["id"] for o in es.get("open_for_spec", []) if "id" in o}
+    elements |= {g["id"] for a in es.get("actors", []) for g in a.get("goals", [])}
+    for design in world["designs"].values():
+        for section in ("aggregates", "commands", "events", "policies", "read_models", "externals", "abuse_cases"):
+            elements |= {x["id"] for x in design.get(section, [])}
+        elements |= {inv["id"] for a in design.get("aggregates", []) for inv in a["invariants"]}
+    elements -= {i for i in elements if re.fullmatch(r"(?:BC\d+-)?H\d+", i)}
+    for name, model in models.items():
+        if name != "event-storming.yaml" and not name.endswith("/design.yaml"):
+            continue
+        unnamed = []
+        for h in model.get("hotspots", []):
+            carried = h.get("carried_by")
+            if carried is None:
+                if h["status"] == "decided":
+                    unnamed.append(h["id"])
+                continue
+            if h["status"] != "decided":
+                problem_for(name, f"{h['id']} is {h['status']} but names carried_by: only a decision is carried")
+            for i in carried if isinstance(carried, list) else []:
+                if i not in elements:
+                    problem_for(name, f"{h['id']} is carried by {i}, which is no element of the model")
+        if unnamed:
+            hint_for(name, f"decided without carried_by: {', '.join(unnamed)}. Name the elements that carry each "
+                           "decision, or {none: <why it needs none>}")
 
 
 def check_across_designs(cmap: dict, es: dict | None, designs: dict[str, dict], problem_for) -> None:
@@ -664,6 +712,9 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
             if name.endswith("/design.yaml"):
                 check_design(model, name.split("/")[0], contexts, world, reporter(name))
                 design_hints(model, es, lambda text, file=name: result["hints"].append({"file": file, "hint": text}))
+        check_carried_by(models, world,
+                         lambda name, text: result["cross_refs"].append({"file": name, "problem": text}),
+                         lambda name, text: result["hints"].append({"file": name, "hint": text}))
         by_bc = {m["context"]["id"]: {**m, "_folder": n.split("/")[0]} for n, m in models.items()
                  if n.endswith("/design.yaml")}
         check_across_designs(models["context-map.yaml"], es, by_bc,

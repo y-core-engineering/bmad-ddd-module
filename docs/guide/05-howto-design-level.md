@@ -99,7 +99,7 @@ The folder of the context contains the state of the run:
 
 A Policy is part of the context that reacts. It has two fields:
 
-- `when` is an Event of the same design, or the Big-Picture ID of an Event of an upstream context. The Context Map must have an edge from that context to this one.
+- `when` is an Event of the same design, or the Big-Picture ID of an Event of an upstream context. The Context Map must have an edge from that context to this one. If a downstream context sends a result back, the Context Map must have a second edge in the opposite direction.
 - `then` is a Command of the same context.
 
 A sender does not call a different context. The transport of the Event between the contexts is a technical question. It goes into `open_for_spec` with the ID of the Policy. Thus the architecture finds each hand-over.
@@ -142,10 +142,10 @@ Read `design.md` and the pictures. A full design has a flow picture. Each Aggreg
 |---|---|
 | `aggregates[].invariants[]` | `{id, rule, security, source}`. `source` is a Big-Picture ID (`{id: C02}`), a constraint (`{id: CON01}`) or a document. |
 | `commands[].may` | `{rule: …}` shows who has permission to issue the Command. As an alternative, a Hotspot keeps the permission open. |
-| `commands[].allowed_in`, `moves_to`, `creates` | In an Aggregate with states, each Command must create the Aggregate or have a list of the states in which it is permitted. |
+| `commands[].allowed_in`, `moves_to`, `creates` | In an Aggregate with states, each Command must create the Aggregate or have a list of the states in which it is permitted. `moves_to` gives the next state, or one state for each Event: `{E14: accepted, E48: rejected}`. |
 | `externals[]` | `{id, system, acl_translates, kept_out}` |
 | `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`. `prevented_by` is an invariant, Command, Hotspot, Read Model, External System or edge. A Hotspot is permitted only when it is open or deferred. |
-| `hotspots[]` | `from` connects a Hotspot that the catalog gave to this context. `open` is permitted at the checkpoint. |
+| `hotspots[]` | `from` connects a Hotspot that the catalog gave to this context. `open` is permitted at the checkpoint. A decided Hotspot names in `carried_by` the elements that contain the decision, for example `[BC01-C02, BC01-INV02]`. If no element is necessary, it contains `{none: <reason>}`. |
 | `open_for_spec[]` | `{note, board_ref}` for technical points and hand-overs |
 
 For the full list with each rule, refer to [`docs/notation.md`](../notation.md#design-bc-folderdesignyaml).

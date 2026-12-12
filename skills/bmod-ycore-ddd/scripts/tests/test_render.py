@@ -242,6 +242,37 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn("goals.svg", p.stdout)
         self.assertIn("image missing", p.stdout)
 
+    def test_one_next_state_per_event_gives_one_transition_each(self):
+        import yaml
+        p = self.folder / "bc01-ordering" / "design.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["aggregates"][0]["states"] += ["accepted", "rejected"]
+        d["commands"].append({**d["commands"][1], "id": "BC01-C03", "name": "Decide on order",
+                              "events": ["BC01-E01", "BC01-E02"], "allowed_in": ["placed"],
+                              "moves_to": {"BC01-E01": "accepted", "BC01-E02": "rejected"}})
+        d["events"].append({"id": "BC01-E01", "name": "Order accepted", "aggregate": "BC01-AGG01"})
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        self.assertEqual(self.render("--no-images").returncode, 0)
+        states = (self.folder / "bc01-ordering" / "diagrams" / "states-bc01-agg01.mmd").read_text(encoding="utf-8")
+        self.assertIn("s_placed --> s_accepted : Decide on order / Order accepted", states)
+        self.assertIn("s_placed --> s_rejected : Decide on order / BC01-E02", states)
+        self.assertIn("BC01-E01: accepted, BC01-E02: rejected",
+                      (self.folder / "bc01-ordering" / "design.md").read_text(encoding="utf-8"))
+
+    def test_a_decision_shows_what_carries_it(self):
+        import yaml
+        self.assertEqual(self.render("--no-images").returncode, 0)
+        self.assertIn("Only the customer who placed it (carried by BC01-C02, BC01-INV02)",
+                      (self.folder / "bc01-ordering" / "design.md").read_text(encoding="utf-8"))
+        p = self.folder / "event-storming.yaml"
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+        d["hotspots"].append({"id": "H02", "question": "Refunds?", "status": "decided", "decision": "Not in the MVP",
+                              "carried_by": {"none": "out of scope"}})
+        p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        self.assertEqual(self.render("--no-images").returncode, 0)
+        self.assertIn("Not in the MVP (no element: out of scope)",
+                      (self.folder / "event-storming.md").read_text(encoding="utf-8"))
+
     def test_merged_hotspot_conflict_term_and_relation_across_contexts(self):
         import yaml
         p = self.folder / "event-storming.yaml"

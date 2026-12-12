@@ -148,7 +148,7 @@ The module is a beta version. Version 0.3.0 changed the format: the domain model
 
 These limits are known:
 
-- The validator cannot find each decision that is missing in the design. If no rule or Command refers to the Hotspot, only a reviewer can find the problem.
+- The validator finds a decision that names no element (`carried_by`). It cannot find if the element contains the full decision. Only a reviewer can find this.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
 To know why the module is as it is, refer to the [decision records](docs/adr). For the notation, refer to `docs/notation.md`.
@@ -372,7 +372,11 @@ The result is a `design.yaml` for each context, which a schema validates. The sc
 Each decision on a Hotspot must also be in the design, not only in the text of the Hotspot. Thus the skill adds the related invariant, Command, Policy or state. `validate.py` helps with this:
 
 - It reports an error if a Command still names a decided Hotspot as the open point of its permission.
-- It prints `hints` for rules that call a decided Hotspot open, and for states that only an abort can end. A hint is not always an error. The skill examines each hint.
+- It prints `hints` for decided Hotspots that do not name the elements with the decision (`carried_by`).
+- It also prints hints for rules that call a decided Hotspot open.
+- It also prints hints for states that no Command leads to, and for states that only an abort can end.
+
+A hint is not always an error. The skill examines each hint.
 
 A design can show that the Big Picture is incorrect or that data are missing. For example, an Event is missing, or an edge of the Context Map does not show the data that a Policy uses. A term or a boundary can also be incorrect. The skill records such a gap in `big_picture_gaps` of the `design.yaml`, with an ID (`BC##-U##`), the related Big-Picture IDs and `status: open`.
 
@@ -392,7 +396,7 @@ Review the domain model
 
 The Big Picture and each context of the Design Level end with this review. The skills start the review after the final acceptance. The review runs in a new subagent. It looks for problems that `validate.py` and the reviewer gate of the run do not find:
 
-- A decision that is in the log but not in the model
+- A decision that is in the log but not in the model. The report contains a table with one row for each decided Hotspot.
 - A gap that is not in `big_picture_gaps`, or an element that has no purpose other than to obey a rule
 - A name that does not agree with its element
 - A domain question that the facilitator answered without you.

@@ -28,12 +28,14 @@ Output, one JSON object on stdout:
    "memlogs": {path: {"counts": {"decision by user": n, ...}, "facilitator_decisions": [{"line", "text"}]}},
    "design_commands_without_events": [{"design", "command"}],
    "designs": [folder, ...],
+   "decided_hotspots": {"big_picture": [{"id", "carried_by"}], <design folder>: [...]},
    "docs": [{"path", "cited", "unresolved": [...], "names_model": bool, "names_design": bool,
              "called_open": [{"line", "ids", "text"}]}],
    "ticket_coverage": null | {"commands": [{"id", "name", "elsewhere"}], "events": [...],
                               "security_invariants": [{"id", "name", "elsewhere"}]},
    "delta": {"since": ref|null, "files": [...]}}
-"called_open" names decided or moot Hotspots and resolved gaps on a line that says open,
+"decided_hotspots" is the list the review's Hotspot coverage table has to hold, with the
+"carried_by" of the model or null. "called_open" names decided or moot Hotspots and resolved gaps on a line that says open,
 pending, unresolved or the like (English and German words only). "ticket_coverage" lists
 what no file of the ticket tree cites (a tree is every folder with a tickets.toml);
 "elsewhere" says whether another document, such as the PRD, cites it, which may be a
@@ -141,6 +143,15 @@ def commands_without_events(folder: Path, root: Path) -> list[dict]:
             if isinstance(command, dict) and not command.get("events"):
                 found.append({"design": rel(path, root), "command": command.get("id")})
     return found
+
+
+def decided_hotspots(folder: Path) -> dict[str, list[dict]]:
+    """The decided Hotspots per file, with the elements the model names as their carriers."""
+    files = {"big_picture": folder / "event-storming.yaml", **{p.parent.name: p for p in designs(folder)}}
+    return {name: [{"id": h.get("id"), "carried_by": h.get("carried_by")}
+                   for h in (load(path) or {}).get("hotspots") or []
+                   if isinstance(h, dict) and h.get("status") == "decided"]
+            for name, path in files.items()}
 
 
 def doc_files(paths: list[Path]) -> list[Path]:
@@ -274,6 +285,7 @@ def main() -> int:
         "memlogs": memlogs(folder, root),
         "design_commands_without_events": commands_without_events(folder, root),
         "designs": design_folders,
+        "decided_hotspots": decided_hotspots(folder),
         "docs": scan_docs(args.docs, ids, settled_ids(folder), design_folders, root),
         "ticket_coverage": ticket_coverage(args.docs, folder),
         "delta": delta(root, args.since, args.review_folder, [folder, *args.docs]),

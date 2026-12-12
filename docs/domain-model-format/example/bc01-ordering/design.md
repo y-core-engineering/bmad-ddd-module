@@ -65,6 +65,7 @@ None.
 | ID | Question | Status | Decision | Refines (Big Picture) |
 |---|---|---|---|---|
 | BC01-H01 | Does a cancelled order still produce an invoice? | deferred | assumption: A cancelled order voids its invoice; owner: Product owner; target step: Design-Level of Billing | H01 |
+| BC01-H02 | Who may cancel a placed order? | decided | Only the customer who placed it (carried by BC01-C02, BC01-INV02) | - |
 
 ## Flow
 

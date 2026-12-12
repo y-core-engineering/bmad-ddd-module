@@ -299,11 +299,16 @@ def state_diagram(model: dict, agg: dict) -> str:
     out = ["stateDiagram-v2"]
     for st in agg["states"]:
         out.append(f'    state "{st}" as {node("s_" + st)}')
+    names = {e["id"]: e["name"] for e in model.get("events", [])}
     for c in sorted((c for c in model.get("commands", []) if c["aggregate"] == agg["id"] and "moves_to" in c),
                     key=lambda c: c["id"]):
         for source in c.get("allowed_in") or ["[*]"]:
             origin = "[*]" if source == "[*]" else node("s_" + source)
-            out.append(f"    {origin} --> {node('s_' + c['moves_to'])} : {c['name']}")
+            if isinstance(c["moves_to"], dict):
+                for event, state in sorted(c["moves_to"].items()):
+                    out.append(f"    {origin} --> {node('s_' + state)} : {c['name']} / {names.get(event, event)}")
+            else:
+                out.append(f"    {origin} --> {node('s_' + c['moves_to'])} : {c['name']}")
     return "\n".join(out) + "\n"
 
 
@@ -402,6 +407,11 @@ def md_glossary(model: dict, names: dict[str, str], diagrams: dict[str, str]) ->
     return "\n".join(out) + "\n"
 
 
+def moves_to_text(c: dict) -> str:
+    to = c.get("moves_to", "-")
+    return ", ".join(f"{e}: {st}" for e, st in sorted(to.items())) if isinstance(to, dict) else to
+
+
 def hotspot_decision(h: dict) -> str:
     if h["status"] == "deferred":
         d = h["deferred"]
@@ -412,7 +422,10 @@ def hotspot_decision(h: dict) -> str:
         parts = ([f"assumption: {h['assumption']}"] if h.get("assumption") else []) \
             + ([f"blocks: {', '.join(h['blocks'])}"] if h.get("blocks") else [])
         return "; ".join(parts)
-    return h.get("decision", "")
+    carried, decision = h.get("carried_by"), h.get("decision", "")
+    if isinstance(carried, dict):
+        return f"{decision} (no element: {carried['none']})"
+    return f"{decision} (carried by {', '.join(carried)})" if carried else decision
 
 
 def md_event_storming(model: dict, context_map_model: dict, diagrams: dict[str, str]) -> str:
@@ -516,7 +529,7 @@ def md_design(model: dict, diagrams: dict[str, str], origins: dict[str, str] | N
         sections[0] = (sections[0][0], sections[0][1], sections[0][2] + ["Allowed in", "Moves to"],
                        lambda c, base=sections[0][3]: base(c) + [
                            "creates" if c.get("creates") else ", ".join(c.get("allowed_in", [])) or "-",
-                           c.get("moves_to", "-")])
+                           moves_to_text(c)])
     for title, key, header, cells in sections:
         if key in model:
             rows = [cells(x) for x in model[key]]

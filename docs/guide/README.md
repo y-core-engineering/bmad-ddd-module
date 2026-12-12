@@ -42,6 +42,7 @@ Reference material is adjacent to the guide:
   - [ADR-0004](../adr/ADR-0004-policies-and-hand-overs.md): a Policy belongs to the context that reacts
   - [ADR-0005](../adr/ADR-0005-persona-bindings.md): bindings connect BMad to the model
   - [ADR-0006](../adr/ADR-0006-bmad-7-only.md): only BMad 7, with a copy of `memlog.py`
+  - [ADR-0007](../adr/ADR-0007-decisions-name-their-elements.md): a decided Hotspot names the elements that contain the decision
 
 ## The whole flow on one page
 
