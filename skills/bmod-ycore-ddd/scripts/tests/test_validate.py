@@ -398,6 +398,64 @@ class ValidateTest(unittest.TestCase):
         self.assert_problem("BC01-M01 is prevented by BC01-H01, which is decided: a settled Hotspot is no defence",
                             lambda: self.edit("bc01-ordering/design.yaml", settled))
 
+    def decide(self, d):
+        h = d["hotspots"][0]
+        h.pop("deferred", None)
+        h.update(status="decided", decision="Only the owner")
+
+    def test_may_must_not_name_a_settled_hotspot(self):
+        def change(d):
+            self.decide(d)
+            d["commands"][1].update(may={"rule": "The owner", "hotspot": "BC01-H01"})
+        self.assert_problem("May names Hotspot BC01-H01 as what keeps the permission open, but it is decided",
+                            lambda: self.edit("bc01-ordering/design.yaml", change))
+
+    def hints(self):
+        return [h["hint"] for h in self.run_validate()[1]["hints"]]
+
+    def test_the_example_has_no_hints(self):
+        self.assertEqual(self.hints(), [])
+
+    def test_a_rule_that_calls_a_settled_hotspot_open_is_a_hint_and_no_gap(self):
+        def change(d):
+            self.decide(d)
+            d["aggregates"][0]["invariants"][0]["rule"] = "The total is the sum. Rounding is pending BC01-H01."
+        self.edit("bc01-ordering/design.yaml", change)
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"], len(out["hints"])), (0, True, 1), out)
+        self.assertIn("BC01-INV01 calls something open next to BC01-H01", out["hints"][0]["hint"])
+
+    def test_a_rule_that_names_an_open_hotspot_or_the_decision_is_no_hint(self):
+        rule = lambda text: lambda d: d["aggregates"][0]["invariants"][0].update(rule=text)
+        self.edit("bc01-ordering/design.yaml", rule("Rounding is pending BC01-H01."))
+        self.assertEqual(self.hints(), [])
+        self.edit("bc01-ordering/design.yaml", self.decide)
+        self.edit("bc01-ordering/design.yaml", rule("Decided in BC01-H01; the number is open."))
+        self.assertEqual(self.hints(), [])
+
+    def lifecycle(self, *commands):
+        def change(d):
+            d["aggregates"][0]["states"] = ["placed", "paid", "rejected", "cancelled"]
+            d["commands"][1]["allowed_in"] = ["placed", "paid", "rejected"]
+            for n, states in enumerate(commands, start=3):
+                d["commands"].append({**d["commands"][1], "id": f"BC01-C0{n}", "allowed_in": states})
+        self.edit("bc01-ordering/design.yaml", change)
+        return self.hints()
+
+    def test_a_state_left_only_by_the_command_allowed_everywhere_is_a_hint(self):
+        found = self.lifecycle(["placed"], ["paid"])
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("leaves the state 'rejected' only by BC01-C02", found[0])
+
+    def test_a_state_with_a_command_of_its_own_is_no_hint(self):
+        self.assertEqual(self.lifecycle(["placed"], ["paid", "rejected"]), [])
+
+    def test_hints_of_another_context_stay_out_of_a_context_run(self):
+        self.lifecycle(["placed"], ["paid"])
+        p = subprocess.run([sys.executable, str(SCRIPT), "--folder", str(self.folder), "--context", "bc02-billing"],
+                           capture_output=True, text=True)
+        self.assertEqual(json.loads(p.stdout)["hints"], [])
+
     def test_a_catalog_hotspot_must_be_carried_by_the_design_of_its_context(self):
         self.assert_problem("carries none from it",
                             lambda: self.edit("bc02-billing/design.yaml", lambda d: d["hotspots"].clear()))

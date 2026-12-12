@@ -20,7 +20,9 @@ context and the next target (board.md status lines stay Markdown: they are works
 
 Output, one JSON object on stdout:
   {"ok": bool, "files_missing": [...], "schema_errors": [{"file", "path", "message"}],
-   "cross_refs": [{"file", "problem"}]}
+   "cross_refs": [{"file", "problem"}], "hints": [{"file", "hint"}]}
+  A hint names a spot where a decision may not have reached the design. It can be right as it stands, so it
+  changes neither "ok" nor the exit code.
   status: {"catalog": bool, "catalog_draft": bool, "catalog_problems": [...], "catalog_stale": [...],
            "big_picture_done": bool, "contexts": [{"bc", "context", "folder", "depth", "order", "board_status",
            "last_round_folder", "design_ok", "done"}], "next_target": folder|null, "all_done": bool,
@@ -45,6 +47,10 @@ from jsonschema.exceptions import best_match
 
 REQUIRED = ["context-map.yaml", "glossary.yaml", "event-storming.yaml"]
 FOLDER = re.compile(r"^bc\d+-[a-z0-9]+(?:-[a-z0-9]+)*$")
+CALLS_OPEN = re.compile(r"\b(?:open|pending|unresolved|undecided|unsettled|tbd|offen(?:e[nrms]?)?|"
+                        r"ungeklärt\w*|unentschieden\w*|ausstehend\w*)\b(?!\s+host)", re.IGNORECASE)
+CLAUSE = re.compile(r"(?<=[.;!?])\s+")
+HOTSPOT_OR_GAP = re.compile(r"(?<![\w-])(?:BC\d+-[HU]\d+|H\d+)(?![\w-])")
 
 
 def load(path: Path):
@@ -364,6 +370,7 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
     commands = {c["id"] for c in model.get("commands", [])}
     events = {e["id"] for e in model.get("events", [])}
     hotspots = {h["id"] for h in model.get("hotspots", [])}
+    settled = {h["id"]: h["status"] for h in model.get("hotspots", []) if h["status"] in ("decided", "moot")}
     produced: set[str] = set()
     for c in model.get("commands", []):
         if "from" in c and c["from"] not in bp["commands"]:
@@ -378,6 +385,9 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
             problem(f"{c['id']} names aggregate {c['aggregate']} not defined here")
         if "hotspot" in c["may"] and c["may"]["hotspot"] not in hotspots:
             problem(f"{c['id']} May names Hotspot {c['may']['hotspot']}, not in hotspots")
+        elif c["may"].get("hotspot") in settled:
+            problem(f"{c['id']} May names Hotspot {c['may']['hotspot']} as what keeps the permission open, but it is "
+                    f"{settled[c['may']['hotspot']]}: write the decision into the rule and remove `hotspot`")
         for e in c["events"]:
             produced.add(e)
             if "events" in model and e not in events:
@@ -421,7 +431,6 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
     for r in model.get("read_models", []):
         if "from" in r and r["from"] not in bp["read_models"]:
             problem(f"{r['id']} is from {r['from']}, not a Read Model of event-storming.yaml")
-    settled = {h["id"]: h["status"] for h in model.get("hotspots", []) if h["status"] in ("decided", "moot")}
     for a in model.get("abuse_cases", []):
         allowed = (set(invariants) | commands | hotspots | {r["id"] for r in model.get("read_models", [])}
                    | {x["id"] for x in model.get("externals", [])} | {k for k in world["known"] if k.startswith("K-")})
@@ -463,6 +472,34 @@ def check_design(model: dict, folder_name: str, contexts: dict[str, str], world:
         for st in named if states.get(c["aggregate"]) else []:
             if st not in states[c["aggregate"]]:
                 problem(f"{c['id']} names state '{st}', which {c['aggregate']} does not list")
+
+
+def design_hints(model: dict, es: dict | None, hint) -> None:
+    """Spots where a decision may not have reached the design; a person judges them."""
+    settled = {h["id"] for h in (es or {}).get("hotspots", []) + model.get("hotspots", [])
+               if h["status"] in ("decided", "moot")}
+    settled |= {g["id"] for g in model.get("big_picture_gaps", []) if g["status"] == "resolved"}
+    rules = [(inv["id"], inv["rule"]) for a in model.get("aggregates", []) for inv in a["invariants"]]
+    rules += [(c["id"], c["may"]["rule"]) for c in model.get("commands", []) if "rule" in c["may"]]
+    for owner, rule in rules:
+        stale = sorted({i for clause in CLAUSE.split(rule) if CALLS_OPEN.search(clause)
+                        for i in HOTSPOT_OR_GAP.findall(clause)} & settled)
+        if stale:
+            hint(f"the rule of {owner} calls something open next to {', '.join(stale)}, which is settled: "
+                 "write the decision into the rule")
+    for a in model.get("aggregates", []):
+        allowed = {c["id"]: set(c.get("allowed_in", [])) for c in model.get("commands", [])
+                   if c["aggregate"] == a["id"]}
+        left = set().union(*allowed.values())
+        # a Command allowed in every state that has one, such as an abort, is no next step of any of them
+        everywhere = {c for c, states in allowed.items() if states == left}
+        if len(left) < 3 or everywhere == {c for c, states in allowed.items() if states}:
+            continue
+        for state in a.get("states", []):
+            if state in left and not any(state in states for c, states in allowed.items() if c not in everywhere):
+                hint(f"{a['id']} leaves the state '{state}' only by {', '.join(sorted(everywhere))}, which is allowed "
+                     "in every state: name the Command that continues from here, or the Event of another context "
+                     "that does")
 
 
 def check_across_designs(cmap: dict, es: dict | None, designs: dict[str, dict], problem_for) -> None:
@@ -564,7 +601,7 @@ def check_catalog(model: dict, cmap: dict, es: dict | None, designs: dict[str, d
 
 
 def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict, dict]:
-    result = {"files_missing": [], "schema_errors": [], "cross_refs": []}
+    result = {"files_missing": [], "schema_errors": [], "cross_refs": [], "hints": []}
     info = {"catalog_problems": [], "catalog_stale": []}
     validator = Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
     models: dict[str, dict] = {}
@@ -626,6 +663,7 @@ def run(folder: Path, schema_path: Path, root: Path | None = None) -> tuple[dict
         for name, model in models.items():
             if name.endswith("/design.yaml"):
                 check_design(model, name.split("/")[0], contexts, world, reporter(name))
+                design_hints(model, es, lambda text, file=name: result["hints"].append({"file": file, "hint": text}))
         by_bc = {m["context"]["id"]: {**m, "_folder": n.split("/")[0]} for n, m in models.items()
                  if n.endswith("/design.yaml")}
         check_across_designs(models["context-map.yaml"], es, by_bc,
@@ -753,7 +791,8 @@ def only_context(result: dict, folder_name: str) -> dict:
     name = f"{folder_name}/design.yaml"
     out = {"files_missing": [f for f in result["files_missing"] if f == name],
            "schema_errors": [e for e in result["schema_errors"] if e["file"] == name],
-           "cross_refs": [c for c in result["cross_refs"] if c["file"] == name]}
+           "cross_refs": [c for c in result["cross_refs"] if c["file"] == name],
+           "hints": [h for h in result["hints"] if h["file"] == name]}
     if not FOLDER_NAME.match(folder_name):
         out["cross_refs"].append({"file": folder_name, "problem": f"folder '{folder_name}' is not bc##-<ascii-kebab-name>"})
     out["ok"] = not any(out[k] for k in ("files_missing", "schema_errors", "cross_refs"))

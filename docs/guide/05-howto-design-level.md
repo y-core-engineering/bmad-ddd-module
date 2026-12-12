@@ -128,7 +128,9 @@ uv run _bmad/ycore-ddd/scripts/render.py markdown docs/ddd
 bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/bc01-ordering/diagrams
 ```
 
-`--context` examines one design and the cross-references that it uses. It ignores the findings in other files. Then the reviewer gate runs with fresh-context reviewers for invariants, security and consistency. For a lean context, the gate runs only when you ask for it.
+`--context` examines one design and the cross-references that it uses. It ignores the findings in other files. The output also contains `hints`: spots where a decision is possibly not in the design. The skill examines each hint.
+
+Then the reviewer gate runs with fresh-context reviewers for invariants, security and consistency. For a lean context, the gate runs only when you ask for it.
 
 The gate writes `reviews/<bc>-review-<lens>.md`. It makes only corrections that agree with the sources. Each point that must have a domain answer becomes a Hotspot. In the Fast path, you get all these Hotspots in one final acceptance for each context.
 

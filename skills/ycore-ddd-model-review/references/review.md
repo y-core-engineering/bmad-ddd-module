@@ -36,6 +36,7 @@ From the scan JSON's `install`: the installed module scripts differ from the mod
 For every decided Hotspot in `event-storming.yaml` and every design, for every `decision by user` line in a memlog, and for every reviewer-gate finding marked as accepted or applied: is it reflected in the YAML?
 
 - A decision text that announces an action ("an invariant is to be added", "is to be modelled", "ist zu ergänzen", "ist zu modellieren") needs the element it announces. When the element is missing, that is a finding.
+- The validator's `hints` name rules that call a settled Hotspot open, and states only an abort leaves. Confirm or refute each one; a confirmed hint is a finding.
 - A decision that removes an element: the element and every reference to it are gone, in the YAML, the board and the glossary.
 - A revision whose input was `big_picture_revision_needed` or a list of points: each point is done, or recorded why not.
 - An abuse case whose `prevented_by` is a Hotspot: the Hotspot is still open. A decided one needs the element the decision brought.
