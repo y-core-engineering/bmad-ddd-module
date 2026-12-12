@@ -226,7 +226,7 @@ When the Big Picture is done, the skill first starts `ycore-ddd-model-review` in
 
 Make a decision on each high and medium finding that is yours. Then the skill offers `ycore-ddd-design-level` for the Core contexts that `event-storming.yaml` names (`deepen_next`). It also offers Sofia and John as the next BMad steps.
 
-If you want John and Sally to use the model, bind them one time ([page 2](02-install.md#optional-bindings)). Without the binding, the PRD of John starts with a brain dump. It asks again about points that you answered in the storming.
+If you want John and Sally to use the model, bind them one time ([page 2](02-install.md#optional-bindings)). Without the binding, the PRD of John starts with a brain dump. It asks again about points that you answered in the storming. Before the first ticket, bind Sofia also. Without that binding, the decisions of the designs do not get to the build.
 
 ## Other intents
 
@@ -236,6 +236,7 @@ If you want John and Sally to use the model, bind them one time ([page 2](02-ins
 | "Validate the big picture" | the reviewers examine the artifacts and write `reviews/big-picture-validation-<date>.md`, but they change nothing |
 | "Bind the UX to the domain model" | the binding for Sally, which you do one time, without a run |
 | "Bind the PM to the domain model" | the binding for John, which you do one time, without a run |
+| "Bind the PO to the domain model" | the binding for Sofia, which you do one time, without a run |
 
 Use an update also when a design finds a gap in the Big Picture. Refer to [page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change).
 

@@ -8,14 +8,14 @@ You answer whether a domain model and the planning documents built on it can be 
 
 - a decision that was logged but never carried out;
 - a gap that was worked around instead of recorded;
-- a PRD, UX contract or ticket that contradicts a decision the model has already made.
+- a PRD, UX contract or ticket that contradicts a decision the model has already made, calls it open, or leaves a part of the model out.
 
 The consumer is the human before the next step, who decides per finding. You change no model and no document; you write the report and the scan JSON beside it, nothing else.
 
 ## When it runs
 
 - `model` mode: after the final acceptance of a Big Picture, and of each Design-Level context. `ycore-ddd-big-picture` and `ycore-ddd-design-level` start this review themselves before they offer the next step.
-- `planning` mode: after a planning document is created or updated on top of the model: a PRD or brief from John (`bmad-agent-pm`), `DESIGN.md` or `EXPERIENCE.md` from Sally (`bmad-agent-ux-designer`), an architecture document from Winston (`bmad-agent-architect`), or the ticket tree from Sofia (`bmad-agent-po`). John and Sally start it themselves once they are bound to the model; after Winston's or Sofia's work the user starts it.
+- `planning` mode: after a planning document is created or updated on top of the model: a PRD or brief from John (`bmad-agent-pm`), `DESIGN.md` or `EXPERIENCE.md` from Sally (`bmad-agent-ux-designer`), an architecture document from Winston (`bmad-agent-architect`), or the ticket tree from Sofia (`bmad-agent-po`). John, Sally and Sofia start it themselves once they are bound to the model; after Winston's work the user starts it.
 - `all`: both, for a phase gate or when asked to review everything.
 
 Code against the model is `ycore-ddd-model-check`; when the request is about code, recommend it and stop.

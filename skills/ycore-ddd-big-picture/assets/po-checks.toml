@@ -1,0 +1,17 @@
+# Checks for the ticket tree, appended to [workflow] of bmad-agent-po. Sofia's
+# validation hands them to agents that know nothing of the domain model, so each
+# line names its files. <folder> is the domain model folder.
+
+[workflow.checks]
+set = [
+  "ycore-ddd context: every entry whose requirements cite a model ID lists in `context` the `design.yaml` under `<folder>/` of each Bounded Context it builds in, where that file exists.",
+  "ycore-ddd decided is decided: for every open question, assumption, known unknown or \"pending\" in the epic and its stories, look in `<folder>/event-storming.yaml` and `<folder>/*/design.yaml` for a Hotspot on the same Event or Command, also when the ticket cites none. A Hotspot with `status: decided` or `moot` makes the note wrong: its decision belongs in a requirement.",
+  "ycore-ddd invariants: every invariant with `security: true` in `<folder>/*/design.yaml` that limits a Command, an Event or an edge a story builds is a requirement of that story with a negative check, cited with its context prefix (`BC02-INV10`); every cited model ID says what the line claims.",
+  "ycore-ddd failure paths: an interruption with its resumption, a limit of retries, an abort or a rejection that has its own states or Commands in `<folder>/*/design.yaml` has its own requirement and check, and its own story when it cannot be verified in one sitting with the main path.",
+]
+tree = [
+  "ycore-ddd whole model: every Command and Event of `<folder>/event-storming.yaml` is covered by a requirement of some epic, or the initiative's Boundaries name it as deferred with a dated `Decision:` of the user.",
+  "ycore-ddd promises: every countermeasure the PRD assigns to an epic under its risks is a requirement of that epic, and every interface its scope names (such as MCP beside a web interface) appears in the stories it concerns.",
+  "ycore-ddd measures: every key result and counter-metric that counts an Event counts what that Event means in `<folder>/event-storming.yaml` and would show the failure it is meant to show.",
+  "ycore-ddd architecture: an architecture spine exists, or a dated `Decision:` records that the user declined it; a first story with neither has nothing that settles its stack and its project structure.",
+]

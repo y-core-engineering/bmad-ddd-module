@@ -101,6 +101,64 @@ class ReviewScanTest(unittest.TestCase):
         self.assertEqual(docs["out/tickets/tickets.toml"]["unresolved"], ["H2"])
         self.assertEqual(docs["out/rules.md"]["unresolved"], ["BC1", "CON07"])
 
+    def scan_doc(self, text: str) -> dict:
+        (self.docs / "prd.md").write_text(text)
+        return self.run_scan("--docs", str(self.docs))["docs"][0]
+
+    def test_a_settled_hotspot_called_open_is_listed(self):
+        found = self.scan_doc("# Notes\n- The limit is still open (H02); later.\n- Das ist domain-offen (H02).\n")
+        self.assertEqual([(f["line"], f["ids"]) for f in found["called_open"]], [(2, ["H02"]), (3, ["H02"])])
+
+    def test_open_in_another_clause_or_on_an_open_hotspot_is_not_listed(self):
+        (self.model / "event-storming.yaml").write_text(
+            "hotspots:\n  - {id: H02, question: q, status: decided, decision: d}\n"
+            "  - {id: H03, question: q, status: open}\n")
+        found = self.scan_doc("H02 is decided; the number is open.\nH03 is open.\nOpen Host Service (H02).\n"
+                              "The gate opens after H02.\nS03 is open_for_spec (H02).\n")
+        self.assertEqual(found["called_open"], [])
+
+    def write_tree(self, story: str, prd: str = "") -> dict:
+        (self.model / "event-storming.yaml").write_text(
+            "commands:\n  - {id: C01, name: Place order}\n  - {id: C02, name: Cancel order}\n"
+            "  - {id: C03, name: Hold order}\n"
+            "events:\n  - {id: E01, name: Order placed}\n  - {id: E02, name: Order cancelled}\n"
+            "timeline:\n  - {command: C01, event: E01}\n  - {command: C02, event: E02}\n")
+        (self.model / "bc01-ordering" / "design.yaml").write_text(
+            "commands:\n  - {id: BC01-C03, name: Hold, from: C03, events: [BC01-E01]}\n"
+            "events:\n  - {id: E01, name: Order placed}\n  - {id: BC01-E01, name: Order held}\n"
+            "aggregates:\n  - id: BC01-AGG01\n    invariants:\n"
+            "      - {id: BC01-INV01, rule: Only the owner cancels, security: true}\n"
+            "      - {id: BC01-INV02, rule: Total is the sum, security: false}\n")
+        (self.docs / "initiative.md").write_text(prd)
+        tickets = self.docs / "tickets" / "epic-a" / "tickets"
+        tickets.mkdir(parents=True)
+        (tickets / "tickets.toml").write_text("next_id = 2\n")
+        (tickets / "story-a.md").write_text(story)
+        return self.run_scan("--docs", str(self.docs))["ticket_coverage"]
+
+    def test_ticket_coverage_lists_what_no_ticket_cites(self):
+        out = self.write_tree("E01 and BC01-C03.", prd="Later: C02 and BC01-INV01.")
+        self.assertEqual(out["commands"], [{"id": "C02", "name": "Cancel order", "elsewhere": True}])
+        self.assertEqual([(e["id"], e["elsewhere"]) for e in out["events"]], [("E02", False), ("BC01-E01", False)])
+        self.assertEqual(out["security_invariants"],
+                         [{"id": "BC01-INV01", "name": "Only the owner cancels", "elsewhere": True}])
+
+    def test_ticket_coverage_is_empty_when_all_is_cited(self):
+        out = self.write_tree("E01, E02, BC01-C03, BC01-E01, BC01-INV01.")
+        self.assertEqual(out, {"commands": [], "events": [], "security_invariants": []})
+
+    def test_a_command_with_one_of_two_events_cited_is_listed(self):
+        self.write_tree("")
+        model = self.model / "event-storming.yaml"
+        model.write_text(model.read_text() + "  - {command: C01, event: E02}\n")
+        (self.docs / "tickets" / "epic-a" / "tickets" / "story-a.md").write_text("E01, BC01-C03")
+        commands = self.run_scan("--docs", str(self.docs))["ticket_coverage"]["commands"]
+        self.assertEqual([c["id"] for c in commands], ["C01", "C02"])
+
+    def test_no_ticket_tree_no_coverage(self):
+        self.scan_doc("E01\n")
+        self.assertIsNone(self.run_scan("--docs", str(self.docs))["ticket_coverage"])
+
     def git(self, *args):
         subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True)
 

@@ -11,6 +11,7 @@
   {"query": "Continue the big picture workshop, the board is at round 3", "should_trigger": true},
   {"query": "Bind the UX to the domain model so Sally, the UX designer, uses our glossary and bounded contexts", "should_trigger": true},
   {"query": "Bind the PM to the domain model so John writes the PRD from it instead of asking for a brain dump", "should_trigger": true},
+  {"query": "Bind the PO to the domain model so Sofia slices the tickets from our designs and not only from the PRD", "should_trigger": true},
   {"query": "Run a design level event storming for the Ordering context", "should_trigger": false},
   {"query": "Finde die Invarianten und Aggregates im Bounded Context Billing", "should_trigger": false},
   {"query": "Check epic 3 against the context map and the glossary", "should_trigger": false},
