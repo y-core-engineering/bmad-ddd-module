@@ -1,6 +1,6 @@
 # Notation of the domain model
 
-This page describes everything the domain model format uses: the YAML files and their fields, the identifiers, the rules the validator enforces, and the notation of every generated diagram. The decision behind the format is [ADR-0001](adr/ADR-0001-domain-model-format.md). The machine-readable definition is [schema.json](../skills/bmod-ycore-ddd/scripts/schema.json); where this page and the schema differ, the schema wins. A complete example lives in [domain-model-format/example](domain-model-format/example).
+This page describes everything the domain model format uses: the YAML files and their fields, the identifiers, the rules the validator enforces, and the notation of every generated diagram. The decisions behind it are in [ADR-0001](adr/ADR-0001-domain-model-format.md) (format), [ADR-0002](adr/ADR-0002-diagrams-by-script.md) (diagrams), [ADR-0003](adr/ADR-0003-goals-in-grl.md) (goals) and [ADR-0004](adr/ADR-0004-policies-and-hand-overs.md) (Policies). The machine-readable definition is [schema.json](../skills/bmod-ycore-ddd/scripts/schema.json); where this page and the schema differ, the schema wins. A complete example lives in [domain-model-format/example](domain-model-format/example).
 
 ## How the pieces fit
 

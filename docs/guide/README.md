@@ -35,7 +35,13 @@ The example is in the repository of the module. The installer does not copy it i
 Reference material is adjacent to the guide:
 
 - [`docs/notation.md`](../notation.md): each file, field, ID, diagram notation and validator rule
-- [`docs/adr/ADR-0001-domain-model-format.md`](../adr/ADR-0001-domain-model-format.md): why the model is YAML with generated views.
+- [`docs/adr/`](../adr): the decision records, which tell you why the module is as it is:
+  - [ADR-0001](../adr/ADR-0001-domain-model-format.md): the model is YAML with a JSON Schema
+  - [ADR-0002](../adr/ADR-0002-diagrams-by-script.md): a script draws the diagrams as SVG
+  - [ADR-0003](../adr/ADR-0003-goals-in-grl.md): the goals use the notation of GRL
+  - [ADR-0004](../adr/ADR-0004-policies-and-hand-overs.md): a Policy belongs to the context that reacts
+  - [ADR-0005](../adr/ADR-0005-persona-bindings.md): bindings connect BMad to the model
+  - [ADR-0006](../adr/ADR-0006-bmad-7-only.md): only BMad 7, with a copy of `memlog.py`
 
 ## The whole flow on one page
 
