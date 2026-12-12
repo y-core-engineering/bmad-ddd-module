@@ -46,10 +46,10 @@ The agents ask you each domain question. They do not change the scope, a context
 npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skill '*'
 npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
-claude "Set up git for this project, run bmad setup, then bind the retrospective with ycore-ddd-model-check, and the ux and the pm to the domain model with ycore-ddd-big-picture"
+claude "Set up git for this project, run bmad setup, then bind the retrospective with ycore-ddd-model-check, and the ux, the pm and the po to the domain model with ycore-ddd-big-picture"
 ```
 
-The last command sets up Git and BMad. It also binds three BMad skills to the domain model: the retrospective, the UX designer and the product manager. Each binding is a team override in `_bmad/custom/`. Steps 3 to 6 of the installation describe the four parts one by one.
+The last command sets up Git and BMad. It also binds four BMad skills to the domain model: the retrospective, the UX designer, the product manager and the product owner. Each binding is a team override in `_bmad/custom/`. Steps 3 to 7 of the installation describe the parts one by one.
 
 Then tell the agent what you want in your own words, or call a skill by its name. In the [trigger evals](skills/ycore-ddd-big-picture/evals/triggers.json), these phrases started the correct skill in each run:
 
@@ -98,15 +98,17 @@ ycore-ddd adds the domain model to the sources of the tickets. Between the model
 | John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, John shows you this content and does not ask for a brain dump. | The requirements must contain much data: many stakeholders, compliance, integrations or a product launch. |
 | Sally, `bmad-agent-ux-designer` | How the product looks (`DESIGN.md`) and operates (`EXPERIENCE.md`): information architecture, states, key flows and mocks | The glossary for labels and microcopy, and the event flow for the key flows. Without the binding, Sally does not find the domain model. Bind the model one time (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources. | The product has a user interface that is important. |
 | Winston, `bmad-agent-architect` | The decisions that make sure that different parts of the system agree: paradigm, stack and boundaries | The Context Map for the primary boundaries, the trust-boundary notes for security, and the `design.md` files for the rules of each part. Winston also gets the Policies that react to an Event of a different context. They are in the list `Open for spec`. Winston makes the decision on how the system sends each Event. | More than one person, agent or session builds parts that must fit together. |
-| Sofia, `bmad-agent-po` | The ticket tree: initiative, epics and stories. Each ticket is the spec at its level. | All of it: the idea, the glossary, the Context Map, the `design.md` files and the points in `Open for spec`. If they are available, Sofia also gets the PRD, `DESIGN.md`, `EXPERIENCE.md` and the architecture. | The work is larger than one bounded story. |
+| Sofia, `bmad-agent-po` | The ticket tree: initiative, epics and stories. Each ticket is the spec at its level. | All of it: the idea, the glossary, the Context Map, the `design.md` files and the points in `Open for spec`. If they are available, Sofia also gets the PRD, `DESIGN.md`, `EXPERIENCE.md` and the architecture. Without the binding (installation step 7), Sofia reads only the sources that you name. | The work is larger than one bounded story. |
 
 After each of these documents, `ycore-ddd-model-review` compares the document with the model. It answers these questions:
 
 - Are the IDs of the document in the model?
 - Does the document disagree with a decision?
 - Does the document contain the invariants?
+- Does the document call a point open that is decided in the model?
+- Which Commands, Events and security invariants are in no ticket?
 
-After the binding, John and Sally start the review themselves. After the work of Winston or Sofia, you start it.
+After the binding, John, Sally and Sofia start the review themselves. After the work of Winston, you start it.
 
 Two steps are important for the subsequent model check:
 
@@ -244,6 +246,25 @@ If an agent has no subagents, the skills run the roles one after the other in th
 
    This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-pm.toml`. If you move the domain model folder, do the binding again. If you do not do this step, the Big Picture offers it one time when the run is done.
 
+7. Optional: bind Sofia, the product owner, to the domain model. Do this step before Sofia writes the first ticket.
+
+   Without the binding, Sofia reads only the sources that you name. If you name only the PRD, the decisions of the designs do not get to the build.
+
+   With the binding, Sofia does these steps:
+
+   - Sofia reads the same files as John, and lists them as the sources of the tickets.
+   - Sofia writes the `design.yaml` of each context into the `context` list of the stories. `bmad-build` gives these files to the agent that builds the story.
+   - If the PRD calls a decided point open, Sofia obeys the design and tells you about the contradiction.
+   - Sofia writes the security invariants and the failure paths of the designs as requirements.
+   - Before the tickets, Sofia runs `validate.py --status`, as John and Sally do.
+   - After the tickets, Sofia starts the model review.
+
+   ```bash
+   claude "/ycore-ddd-big-picture bind the po to the domain model"
+   ```
+
+   This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-po.toml`. It also adds checks for the domain model to the ticket validation of Sofia. The binding does not change tickets that you have. For these tickets, run `ycore-ddd-model-review` in planning mode.
+
 If you start a ycore-ddd skill without BMad, the skill tells you and refers to this section. The skills do not install software. To see and change the settings after the setup, run `bmad setup ycore-ddd`.
 
 ### BMad version
@@ -278,7 +299,7 @@ You can also run the install command from step 2 again.
 
 CAUTION: Before you install the skills again, make a copy of your changes in the skill folders. The command replaces these folders and deletes your changes.
 
-If the new version has new settings or makes other skills necessary, run `claude "bmad setup"` after the update. This updates `_bmad/`. Then run the UX binding and the PM binding (steps 5 and 6) again. They add only the new lines of the version and do not change the other lines.
+If the new version has new settings or makes other skills necessary, run `claude "bmad setup"` after the update. This updates `_bmad/`. Then run the UX binding, the PM binding and the PO binding (steps 5 to 7) again. They add only the new lines of the version and do not change the other lines.
 
 Then start a new Claude Code session. An open session keeps the skill list from its start. It possibly does not find new skills or skills with a new name.
 
@@ -363,7 +384,7 @@ The Big Picture and each context of the Design Level end with this review. The s
 - A name that does not agree with its element
 - A domain question that the facilitator answered without you.
 
-In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison. After the binding, John and Sally run the review after each document that they write.
+In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison. For a ticket tree, it lists the Commands, Events and security invariants that no ticket names. After the binding, John, Sally and Sofia run the review after each document that they write.
 
 Each finding gives its evidence, its cause, the next step and who makes the decision: you or an agent. If the cause is in the module, the finding is also in a list for the issue tracker of the module. Then the skill asks you for a decision on each high and medium finding that is yours. For the code, use the model check (section 5).
 

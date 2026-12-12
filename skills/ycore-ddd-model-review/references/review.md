@@ -77,7 +77,9 @@ The scan JSON counts memlog entries by type and author, and lists the decisions 
 
 Only in `planning` and `all` mode; otherwise list it under "Not checked".
 
-- Sources: a document built on the model lists the model files in its frontmatter or text. When designs exist, they are among them; the scan JSON flags documents that name no design.
+- Sources: a document built on the model lists the model files in its frontmatter or text. When designs exist, they are among them; the scan JSON flags documents that name no design (`names_design` false). Such a document was written without the later decisions: read it in full against every decided Hotspot of the designs, also where the delta leaves it out, and report the missing source whatever the document's altitude. In a ticket tree, look at each story's `context`: the build gets only the files listed there.
+- Open points: the scan JSON's `called_open` lists lines that call a settled Hotspot open. It finds only lines that cite the Hotspot, so go through every open question, assumption, known unknown and "not modelled" of the document yourself and look for a decided Hotspot on the same Event or Command. A decided one is a finding; a detail its decision leaves to the implementation is not.
+- Coverage: for a ticket tree, the scan JSON's `ticket_coverage` lists the Commands, Events and security invariants no ticket cites. Each is covered under another name, deferred in a document by the user's decision, or a finding; group what belongs together, such as a failure path with its Commands and Events. A cited ID is not yet covered: an Event that only appears in the text of an invariant has no requirement. For a PRD without tickets, hold its scope against the Commands and Events the same way.
 - IDs: every model ID the document cites exists and means what the document says. The scan JSON lists the unresolved ones. Also read the resolved ones that carry a claim, such as "H12" cited for what H06 decided.
 - Contradictions: a statement that a decided Hotspot, a design or the timeline contradicts. A design wins over the Big Picture board. Look especially at:
   - what happens after a rejection;

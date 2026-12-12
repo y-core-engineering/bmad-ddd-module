@@ -106,12 +106,13 @@ The script renders only images that are missing or not current. To render all im
 
 ## Optional bindings
 
-A module cannot supply overrides for other skills. Thus you make three bindings one time for each project, through `bmad-customize`. The skills offer them to you at the correct time. You can also run them yourself:
+A module cannot supply overrides for other skills. Thus you make four bindings one time for each project, through `bmad-customize`. The skills offer them to you at the correct time. You can also run them yourself:
 
 ```bash
 claude "/ycore-ddd-model-check bind the retrospective"
 claude "/ycore-ddd-big-picture bind the ux to the domain model"
 claude "/ycore-ddd-big-picture bind the pm to the domain model"
+claude "/ycore-ddd-big-picture bind the po to the domain model"
 ```
 
 **The retrospective binding.** After this binding, each `bmad-retrospective` reads the report of the check for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic if a high finding has no decision or if the report does not have `status: final`.
@@ -122,12 +123,21 @@ claude "/ycore-ddd-big-picture bind the pm to the domain model"
 
 If there is a contradiction or a missing term, John sends it back to the domain model as a Hotspot. The skill writes the paths into `_bmad/custom/bmad-agent-pm.toml`.
 
-These rules are applicable to John and Sally:
+**The PO binding.** After this binding, Sofia writes the tickets from the domain model and its designs, not only from the PRD.
 
-- If a design contains a decision on an open point of the Big Picture, John and Sally obey the design.
-- Before each document, John and Sally run `validate.py --status`. If there are open Big-Picture gaps (`big_picture_revision_needed`) or contexts that are not done, they recommend the revision first. They continue only when you tell them to continue.
+- Sofia writes the `design.yaml` of each context into the `context` list of the stories. `bmad-build` gives these files to the agent that builds the story.
+- Sofia writes the security invariants and the failure paths of the designs as requirements.
+- If the PRD or the UX contract calls a decided point open, Sofia obeys the design and records the contradiction.
+- When the tickets are complete, Sofia starts `ycore-ddd-model-review`.
 
-After an update of the module, run the UX binding and the PM binding again. They add only the new lines of the version.
+The skill writes the rules into `_bmad/custom/bmad-agent-po.toml`. It also adds checks to the ticket validation of Sofia. The binding does not change tickets that you have. For these tickets, run the model review in planning mode.
+
+These rules are applicable to John, Sally and Sofia:
+
+- If a design contains a decision on an open point of the Big Picture, they obey the design.
+- Before each document, they run `validate.py --status`. If there are open Big-Picture gaps (`big_picture_revision_needed`) or contexts that are not done, they recommend the revision first. They continue only when you tell them to continue.
+
+After an update of the module, run the UX binding, the PM binding and the PO binding again. They add only the new lines of the version.
 
 ## Updating
 

@@ -185,7 +185,7 @@ Make a decision on each high and medium finding that is yours.
 
 Then the skill offers the next steps:
 
-- Sofia, for tickets from the designs
+- Sofia, for tickets from the designs. If Sofia is not bound to the domain model, the skill offers the binding first ([page 2](02-install.md#optional-bindings)).
 - Winston, for an architecture spine when more than one person or agent builds parts that must fit together
 - `ycore-ddd-model-check`, when there is code.
 

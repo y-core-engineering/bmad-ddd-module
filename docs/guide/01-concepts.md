@@ -103,7 +103,7 @@ The skills write these files. When a run continues, the skills read them again.
 
 | Reader | What it gets |
 |---|---|
-| Sofia, `bmad-agent-po` | All of it, as the sources of an initiative ticket or an epic ticket. The points in `open_for_spec` become requirements. |
+| Sofia, `bmad-agent-po` | All of it, as the sources of an initiative ticket or an epic ticket. The points in `open_for_spec` become requirements. With the binding, Sofia reads the model without a request from you (refer to [page 2](02-install.md#optional-bindings)). |
 | John, `bmad-agent-pm` | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, John shows you this content and does not ask for a brain dump (refer to [page 2](02-install.md#optional-bindings)). |
 | Winston, `bmad-agent-architect` | The Context Map for the primary boundaries. `open_for_spec` for the hand-overs between contexts and for the mechanisms of the trust boundaries. |
 | Sally, `bmad-agent-ux-designer` | The glossary for labels, the contexts for the information architecture, and the event flow and the designs for the key flows. For this, the binding is necessary (refer to [page 2](02-install.md#optional-bindings)). |

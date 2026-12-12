@@ -1,6 +1,6 @@
 # 6. How to build and check
 
-When you have a Big Picture and the designs, BMad builds the product. After the build, the model check tells you if the code agrees with the model. The BMad skills read the model as input. Only the three optional bindings of [page 2](02-install.md#optional-bindings) change how the BMad skills operate.
+When you have a Big Picture and the designs, BMad builds the product. After the build, the model check tells you if the code agrees with the model. The BMad skills read the model as input. Only the four optional bindings of [page 2](02-install.md#optional-bindings) change how the BMad skills operate.
 
 ## 1. From the model to a build
 
@@ -9,10 +9,10 @@ When you have a Big Picture and the designs, BMad builds the product. After the 
 | Requirements | John, `bmad-agent-pm` | The brief, the event flow, the invariants of the designs, the glossary and the Context Map. Bind John one time ([page 2](02-install.md#optional-bindings)). Then John shows you this content and does not ask for a brain dump. | The requirements must contain much data: many stakeholders, compliance, integrations or a launch. |
 | Experience | Sally, `bmad-agent-ux-designer` | The glossary for labels and the contexts for the information architecture. | The product has a user interface that is important. Bind Sally one time ([page 2](02-install.md#optional-bindings)). |
 | Architecture | Winston, `bmad-agent-architect` | The Context Map for the primary boundaries. The `open_for_spec` points for hand-overs and the mechanisms of trust boundaries. | More than one person, agent or session builds parts that must fit together. |
-| Tickets | Sofia, `bmad-agent-po` | All of it: idea, PRD, glossary, Context Map, event storming, designs and `open_for_spec`. | Always for a larger build. Sofia writes the initiative ticket or the epic ticket and divides it into stories. |
+| Tickets | Sofia, `bmad-agent-po` | All of it: idea, PRD, glossary, Context Map, event storming, designs and `open_for_spec`. | Always for a larger build. Sofia writes the initiative ticket or the epic ticket and divides it into stories. Bind Sofia one time before the first ticket ([page 2](02-install.md#optional-bindings)). |
 | Build | `bmad-build` | The designs that you name in the request or in the ticket. | One bounded story goes directly to this step. |
 
-Give your request to Sofia and name the files as sources:
+Without the binding, give your request to Sofia and name the files as sources:
 
 ```text
 Write the initiative from docs/idea.md, with docs/ddd/event-storming.md,
@@ -40,11 +40,12 @@ In planning mode, `ycore-ddd-model-review` reads each document and examines thes
 
 - The IDs of the document are in the model.
 - The document names the designs as sources.
-- The document agrees with the Hotspot decisions and the designs.
+- The document agrees with the Hotspot decisions and the designs, and does not call a decided point open.
 - The document contains the invariants. The security invariants are always necessary.
+- The tickets contain each Command and Event of the model, or the document defers it.
 - If a metric uses an Event, the metric counts the condition that the Event records.
 
-After the binding, John and Sally start this review themselves after each document.
+After the binding, John, Sally and Sofia start this review themselves after each document.
 
 For one bounded story:
 
