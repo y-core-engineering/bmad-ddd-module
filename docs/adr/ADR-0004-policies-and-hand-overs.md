@@ -28,5 +28,6 @@ A reader of the model must also know if a missing transport is a gap in the mode
 ## Consequences
 
 - `validate.py` checks that the Context Map has an edge for each such Policy, and that the entry in `open_for_spec` is there.
+- A downstream context can send a result back, for example a failed deployment. This flow needs an edge of its own in the opposite direction.
 - Winston, the architect of BMad, uses `open_for_spec` as a list of tasks.
 - A design alone does not show how its Events get to a different context. Read the Context Map and the architecture for this.

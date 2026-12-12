@@ -87,6 +87,32 @@
         }
       ]
     },
+    "carriedBy": {
+      "description": "Where a decided Hotspot stands in the model: the elements that carry the decision, or why it needs none",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "none"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "none": {
+              "$ref": "#/$defs/text",
+              "description": "Why no element carries it, for example because it leaves something out of scope"
+            }
+          }
+        }
+      ]
+    },
     "eventStorming": {
       "type": "object",
       "required": [
@@ -397,6 +423,9 @@
               },
               "decision": {
                 "type": "string"
+              },
+              "carried_by": {
+                "$ref": "#/$defs/carriedBy"
               },
               "assumption": {
                 "$ref": "#/$defs/text",
@@ -1172,8 +1201,22 @@
                 "description": "States of the Aggregate in which the Command may be issued; none listed means any state"
               },
               "moves_to": {
-                "$ref": "#/$defs/text",
-                "description": "The state the Aggregate is in after the Command"
+                "description": "The state the Aggregate is in after the Command, or one state per Event when the Command has several outcomes",
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/text"
+                  },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "pattern": "^(?:BC[0-9]+-)?E[0-9]+$"
+                    },
+                    "additionalProperties": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                ]
               },
               "creates": {
                 "type": "boolean",
@@ -1365,6 +1408,9 @@
               },
               "decision": {
                 "type": "string"
+              },
+              "carried_by": {
+                "$ref": "#/$defs/carriedBy"
               },
               "deferred": {
                 "type": "object",

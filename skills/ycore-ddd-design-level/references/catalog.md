@@ -30,7 +30,7 @@ One row per context, each field `evidenced` (with location), `unclear` or `missi
 | MVP-relevant | Order, depth |
 | Events of the context (IDs) | Starting material of round 1 |
 | Aggregate candidates from the Big Picture | Input to round 2, marked as candidates |
-| Open and deferred Hotspots (IDs) | Hotspots the run starts with |
+| Open and deferred Hotspots (IDs), and decided ones whose `carried_by` names only this context because the decision needs a Command, an invariant or a state here | Hotspots the run starts with; the validator requires the design to carry each one with `from`, a decided one as `decided` with the elements that now hold it |
 | External Systems and ACLs | Round 5, Constraint-Keeper |
 | Edges in the Context Map | Boundaries of the run |
 | Domain terms and collisions | Language of the team |

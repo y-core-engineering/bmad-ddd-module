@@ -31,4 +31,9 @@ hotspots:
     question: Does a cancelled order still produce an invoice?
     status: deferred
     deferred: {assumption: A cancelled order voids its invoice, owner: Product owner, target_step: Design-Level of Billing}
+  - id: BC01-H02
+    question: Who may cancel a placed order?
+    status: decided
+    decision: Only the customer who placed it
+    carried_by: [BC01-C02, BC01-INV02]
 implementation_order: [BC01-AGG01]

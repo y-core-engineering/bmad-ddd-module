@@ -116,11 +116,13 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
 | `read_models[]` | `{id, name, serves}`: serves an Actor, or a list of Actors |
 | `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; an `actor` needs a `command` on its row; optionally `policy`, the Policy that the row's Event triggers (its `when` is the row's Event), `external` (drawn from the Command), `read_model`. Every Event and every Command appears on a row |
-| `hotspots[]` | `{id, question, status, decision, assumption, blocks, deferred, merged_into}` |
+| `hotspots[]` | `{id, question, status, decision, carried_by, assumption, blocks, deferred, merged_into}` |
 | `open_for_spec[]` | `{id, note}`: technical detail the rounds raised but did not decide; the optional `id` (`S##`) makes a point citable |
 | `deepen_next[]`, `ddd_lite_reason` | The Core contexts to design next, or why a lightweight approach suffices; exactly one of the two |
 
 A Hotspot in `event-storming.yaml` has the status `open` (not settled yet, no decision, with the `assumption` work continues under and `blocks`, the IDs it holds up, both required; allowed until the board status is `done`, then `validate.py` reports it), `decided`, `moot`, `deferred` or `merged` (it asks what another Hotspot asks, named in `merged_into`, which must exist and not be merged itself); a design's Hotspot has the same four statuses, and `open` needs no decision. A `deferred` Hotspot carries `deferred: {assumption, owner, target_step}`; a `decided` or `moot` one carries a `decision` (the validator requires it in a design).
+
+A `decided` Hotspot names in `carried_by` where its decision stands in the model: a list of element IDs, for example `[BC01-C02, BC01-INV02]`, or `{none: <why>}` when no element is necessary, for example because the decision leaves something out of scope. An element is everything with an ID except a Hotspot or a gap; for a term or a boundary, name the context. The validator reports an ID that does not exist and a `carried_by` on a Hotspot that is not decided. It cannot check that the element says what the decision says; the model review does that.
 
 ### Sticky notation
 
@@ -202,7 +204,7 @@ The sources describe the element shapes and the textual syntax, but not the draw
 | `states` | The lifecycle states of an Aggregate, when it has one |
 | `creates` | The Command creates the Aggregate; it needs `moves_to` and no `allowed_in` |
 | `allowed_in` | The states in which the Command may be issued |
-| `moves_to` | The state after the Command |
+| `moves_to` | The state after the Command. If the outcomes of a Command lead to different states, name one state for each Event: `{E14: accepted, E48: rejected}`. Each key is an Event of the Command |
 | `prevented_by` | An invariant, Command, Hotspot, Read Model, external system or edge that stops the abuse case; a Hotspot only while it is open or deferred |
 
 In an Aggregate with states, every Command either creates the Aggregate or lists `allowed_in`; an unlisted Command never means "any state".
@@ -211,7 +213,7 @@ In an Aggregate with states, every Command either creates the Aggregate or lists
 
 A Policy's `when` is an Event of the same design, or the Big-Picture ID of an Event of an upstream context (a Context Map edge points from that context to this one). Its `then` is always a Command of the same context. A Policy that reacts to an upstream Event needs an `open_for_spec` entry with the Policy's ID as `board_ref`: how that Event reaches the Policy (synchronous or asynchronous, delivery guarantee, idempotency, versioning) is a decision of the architecture, not a gap of the model.
 
-An Event of another context can also move an Aggregate to its next state. The Policy reacts to the Event and triggers a Command of its own context, and the Command carries `allowed_in` and `moves_to`. Example: whenever `E02` Order cancelled, then `BC02-C03` Void invoice, from `open` to `voided`.
+An Event of another context can also move an Aggregate to its next state. The Policy reacts to the Event and triggers a Command of its own context, and the Command carries `allowed_in` and `moves_to`. Example: whenever `E02` Order cancelled, then `BC02-C03` Void invoice, from `open` to `voided`. This also applies when a downstream context reports a result back, but that flow needs an edge of its own in the Context Map, from the reporting context to this one. Without the edge the validator reports the Policy; the missing edge is an entry in `big_picture_gaps`.
 
 ### Flow diagram
 
@@ -223,7 +225,7 @@ Actor to Command to Aggregate to Event, with the Policy chains, in the sticky no
 
 ![States](domain-model-format/example/bc01-ordering/diagrams/states-bc01-agg01.svg)
 
-One diagram per Aggregate that has states: a transition for every Command with `moves_to`, labelled with the Command's name, from each state in `allowed_in`, or from the initial point for a Command that creates the Aggregate.
+One diagram per Aggregate that has states: a transition for every Command with `moves_to`, labelled with the Command's name, from each state in `allowed_in`, or from the initial point for a Command that creates the Aggregate. A Command with one state for each Event gives one transition for each, with the name of the Event after the name of the Command.
 
 ## Catalog (`design-level-catalog.yaml`)
 
@@ -257,10 +259,12 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 - Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System (in parentheses either), a row's `policy` reacts to the row's Event, no Policy triggers the Command that produces its own `when` Event, a Command without an Actor on any row is the `then` of a Policy, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
 - Context Map: an External System on an edge with an Anti-Corruption Layer is upstream.
 - Folder: a YAML file that is none of the model's files (a partial file, for example) is reported.
-- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence and no decided or moot Hotspot as one, a Hotspot that is not deferred has a decision, no Command names a decided or moot Hotspot under `may`, state rules as above.
+- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence and no decided or moot Hotspot as one, a Hotspot that is not deferred has a decision, no Command names a decided or moot Hotspot under `may`, `carried_by` names existing elements and stands only on a decided Hotspot (in the Big Picture too), state rules as above.
 - Catalog: rows match the Context Map (a difference is reported as stale), Events and Hotspots exist and belong to the row's context, constraints are cited, a full context has a team, the design agrees on depth and Events.
 
-The validator also prints `hints` for a design. A hint names a spot where a decision may not have reached the model. It can be right as it stands, so it changes neither `ok` nor the exit code:
+The validator also prints `hints`. A hint names a spot where a decision may not have reached the model. It can be right as it stands, so it changes neither `ok` nor the exit code:
 
+- A Hotspot of the Big Picture or of a design is decided, but has no `carried_by`.
+- No Command leads to a state of an Aggregate. `moves_to` is missing on a Command, or the Command is missing.
 - A rule of an invariant or a Command calls something open in the same sentence as a settled Hotspot or a resolved gap. The search knows English and German words such as "open" and "pending".
 - A state of an Aggregate is left only by a Command that is allowed in every state, such as an abort. Then a Command is possibly missing. If an Event of another context moves the Aggregate on, write a Policy that reacts to this Event and a Command of this context that the Policy triggers.

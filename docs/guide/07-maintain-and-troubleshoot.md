@@ -49,7 +49,7 @@ After a change of the Big Picture, the scripts do not tell you which designs are
 
 If the change came from the `big_picture_gaps` of a design, the Design-Level skill also does more. It runs a revision round for each other design that refers to a changed ID. After each change of the Big Picture, run `validate.py --folder docs/ddd` and read the results.
 
-The scripts also cannot find each decision that is missing in a design. `validate.py` finds a Command or a rule that still calls the Hotspot open. If no element refers to the Hotspot, the validator does not find the problem. The model review examines each decision.
+The scripts also cannot find each decision that is missing in a design. `validate.py` finds a Command or a rule that still calls the Hotspot open. It also finds a decided Hotspot that names no element in `carried_by`. But it cannot find if an element contains only a part of the decision. The model review examines each decision.
 
 ### Renaming
 
@@ -135,7 +135,9 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 | `context-map.yaml: unusable, so cross references were not checked` | The Context Map is missing or has an error. Correct this first, because the cross-reference rules use the Context Map. |
 | `X cites source H77, which exists nowhere in the model` | The `source` ID is incorrect, or the element is not in the model. Use an ID of the model, or use `{doc: …, section: …}`. |
 | `BC01-C02 May names Hotspot BC01-H03 as what keeps the permission open, but it is decided` | The Hotspot has a decision, but the Command still refers to it. Write the decision into `may.rule` and remove `may.hotspot`. This rule is new after version 0.3.0-beta.9. Thus a design that was correct before the update can have this error. |
-| `validate.py` reports `hints` | A decision is possibly not in the rule or in the lifecycle. Examine each hint. If the design is incorrect, start a revision of the context. If the design is correct, no change is necessary. Hints do not change the exit code. |
+| `validate.py` reports `hints` | A decision is possibly not in the rule or in the lifecycle, a decided Hotspot has no `carried_by`, or no Command leads to a state. Examine each hint. If the design is incorrect, start a revision of the context. If the design is correct, no change is necessary. Hints do not change the exit code. |
+| `BC02-P03 reacts to E52 of BC04, which is not upstream of BC02` | BC04 sends a result back to BC02. Add an edge from BC04 to BC02 to the Context Map. In a design run, the skill records this in `big_picture_gaps`. |
+| `BC01-H02 is carried by BC01-INV99, which is no element of the model` | The ID in `carried_by` is incorrect, or the element is missing. Correct the ID or add the element. A Hotspot cannot carry a decision. |
 | `board.md names Hotspot H05, which event-storming.yaml lacks` | The Hotspot is only on the board. Add it to the YAML. It stays open until you make a decision. |
 | `open Hotspots H02, H03 at board status done` | Make the decisions, set the Hotspots to moot or defer them. As an alternative, set the board back to `checkpoint`. |
 | `render.py markdown --check` prints `drift: …` | A generated file does not agree with the YAML. Possibly, a person changed the file manually, or the YAML changed and `render.py markdown` did not run. Run `render.py markdown` again. Do not edit the Markdown manually. |
