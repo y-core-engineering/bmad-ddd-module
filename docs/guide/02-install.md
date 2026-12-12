@@ -1,16 +1,16 @@
 # 2. Install and check the setup
 
-The [README](../../README.md#installation) holds the installation commands and the BMad 6 upgrade path. This page walks the same steps with the checks that tell you each one worked.
+The [README](../../README.md#installation) contains the installation commands and the upgrade procedure for BMad 6. This page has the same steps. For each step, it also shows how to make sure that the result is correct.
 
 ## What you need
 
-| Need | Why |
+| Item | Why it is necessary |
 |---|---|
-| An agent that reads Agent Skills and can run subagents (Claude Code or OpenCode) | the workshops run expert teams and reviewers as subagents; the model check runs its checker in a fresh one |
-| BMad 7.0.0 or later in the project | the module record `bmod.toml` and the installer scripts require it; BMad 6 is not supported |
-| [`uv`](https://docs.astral.sh/uv/) | the scripts are single files with inline dependencies (`pyyaml`, `jsonschema`); `uv run` fetches them on first use |
-| Git | the model check takes its scope from commits, and `bmad-build` ends with a commit |
-| Node.js and a local Chrome | only for turning the diagrams into SVG; without them the model stays valid and the images are missing |
+| An agent that reads Agent Skills and can run subagents (Claude Code or OpenCode) | The workshops run their teams of experts and their reviewers as subagents. The model review and the model check each run in a new subagent. |
+| BMad 7.0.0 or later in the project | The module record `bmod.toml` and the installer scripts make it necessary. The module does not operate with BMad 6. |
+| [`uv`](https://docs.astral.sh/uv/) | The scripts are single files with inline dependencies (`pyyaml`, `jsonschema`). `uv run` gets them on the first run. |
+| Git | The model check gets its scope from commits, and `bmad-build` ends with a commit. |
+| Node.js and a local Chrome | Node.js runs `npx skills`. The two together make the SVG images from the diagrams. Without Chrome there are no images. The images have no effect on the result of the validator. |
 
 ## Step by step
 
@@ -21,7 +21,7 @@ npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools -a claude-code --skil
 npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*'
 ```
 
-`core-tools` brings the `bmad` skill (setup, status), `method` brings the agents (Sofia, John, Winston, Sally), `bmad-build` and the retrospective. Use `-a opencode` for OpenCode.
+`core-tools` contains the `bmad` skill (setup, status). `method` contains the agents (Sofia, John, Winston, Sally), `bmad-build` and the retrospective. For OpenCode, use `-a opencode`.
 
 ### 2. Install the module
 
@@ -29,28 +29,28 @@ npx skills add bmad-code-org/BMAD-METHOD/skills/method -a claude-code --skill '*
 npx skills add y-core-engineering/bmad-ddd-module -a claude-code
 ```
 
-`npx skills add` copies the skill folders and does not read the dependencies the module declares. `bmad setup` in the next step reads them.
+`npx skills add` copies the skill folders. It does not read the dependencies that the module declares. `bmad setup` reads them in the next step.
 
 ### 3. Run `bmad setup`
 
-Start your agent in the project and ask the `bmad` skill to set the module up:
+Start your agent in the project and tell the `bmad` skill to set up the module:
 
 ```bash
 claude "Set up git for this project and run bmad setup"
 ```
 
-It creates `_bmad/`, checks that the required skills are present, asks the module's two questions and copies the module's scripts:
+`bmad setup` creates `_bmad/` and makes sure that the necessary skills are there. It asks the two questions of the module and copies the scripts of the module:
 
 | Question | Meaning | Default |
 |---|---|---|
-| `domain_model_folder` | where the domain model lives | `{project-root}/docs/ddd` |
-| `review_folder` | where model check reports go | `{output_folder}/ddd-reviews` |
+| `domain_model_folder` | the folder of the domain model | `{project-root}/docs/ddd` |
+| `review_folder` | the folder for the reports of the model check and the model review | `{output_folder}/ddd-reviews` |
 
-The answers land in `_bmad/config.toml` under `[modules.ycore-ddd]`. `bmad setup ycore-ddd` shows and changes them later.
+The answers go into the section `[modules.ycore-ddd]` of `_bmad/config.toml`. To see or change them after the setup, run `bmad setup ycore-ddd`.
 
 ### 4. Check that it worked
 
-Five files must now exist (three Python scripts, the JSON schema and a shell script):
+The folder must contain five files: three Python scripts, the JSON schema and a shell script.
 
 ```bash
 ls _bmad/ycore-ddd/scripts
@@ -60,17 +60,22 @@ ls _bmad/ycore-ddd/scripts
 memlog.py  mermaid-render.sh  render.py  schema.json  validate.py
 ```
 
-If the folder holds only `.gitkeep`, the installed `bmad` is older than version 7 and does not read the module's script list. Update BMad (`npx skills update -p`) and run `bmad setup` again.
+If the folder contains only `.gitkeep`, the version of the installed `bmad` is before 7. It does not read the script list of the module. Update BMad (`npx skills update -p`) and run `bmad setup` again.
 
-The model check's own two scripts, `scope.py` and `check_report.py`, are not copied; the skill runs them from its own folder.
+Some scripts are not in this folder, because each skill runs them from its own folder:
 
-Then see that the validator runs:
+- `scope.py` and `check_report.py` of the model check
+- `review_scan.py` and `check_review.py` of the model review.
+
+Then make sure that the validator runs:
 
 ```bash
 uv run _bmad/ycore-ddd/scripts/validate.py --help
 ```
 
-The first run downloads `pyyaml` and `jsonschema`; later runs start at once. To try it on a finished model, take the [example](../domain-model-format/example/) from the module's repository (it is not installed into your project: `git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module /tmp/ddd`) and run:
+The first run downloads `pyyaml` and `jsonschema`. Subsequent runs start immediately.
+
+To try the validator with a completed model, use the [example](../domain-model-format/example/) from the repository of the module. The installer does not copy it into your project. Get it with `git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module /tmp/ddd`. Then run this command:
 
 ```bash
 uv run _bmad/ycore-ddd/scripts/validate.py --folder /tmp/ddd/docs/domain-model-format/example
@@ -85,19 +90,23 @@ uv run _bmad/ycore-ddd/scripts/validate.py --folder /tmp/ddd/docs/domain-model-f
 }
 ```
 
-Exit code 0 means no gaps, 1 means gaps were found, 2 means the folder could not be read.
+The exit codes are:
 
-Then see that the images can be made (needs Node and Chrome):
+- 0: there are no gaps.
+- 1: the validator found gaps.
+- 2: the validator cannot read the folder.
+
+Then make sure that the renderer can make the images. For this, Node and Chrome are necessary:
 
 ```bash
 bash _bmad/ycore-ddd/scripts/mermaid-render.sh /tmp/ddd/docs/domain-model-format/example/diagrams
 ```
 
-It prints `Done: N rendered, M up to date, 0 failed.` and exits 0. If a diagram does not render, the count of failed is above zero, the lines below it (`Error: <file>`, on stderr) name the files, and the exit code is 1.
+The script renders only images that are missing or not current. To render all images again, put `-f` before the folder. The script prints `Done: N rendered, M up to date, 0 failed.` and ends with exit code 0. If it cannot render a diagram, the number before `failed` is more than zero. The exit code is then 1. The lines `Error: <file>` on stderr give the names of the files.
 
 ## Optional bindings
 
-A module cannot ship overrides for other skills, so three bindings are made per project, once, through `bmad-customize`. Both are offered by the skills themselves at the right moment, and you can run them any time:
+A module cannot supply overrides for other skills. Thus you make three bindings one time for each project, through `bmad-customize`. The skills offer them to you at the correct time. You can also run them yourself:
 
 ```bash
 claude "/ycore-ddd-model-check bind the retrospective"
@@ -105,10 +114,20 @@ claude "/ycore-ddd-big-picture bind the ux to the domain model"
 claude "/ycore-ddd-big-picture bind the pm to the domain model"
 ```
 
-- After the retrospective binding, every `bmad-retrospective` reads the check's report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
-- After the UX binding, every UX run through Sally loads the glossary, the Context Map, the event flow and the designs, uses the glossary's terms strictly in screens, labels and microcopy, and lays out screens and flows along the Bounded Contexts. The paths are written into `_bmad/custom/bmad-agent-ux-designer.toml`; after moving the domain model folder, bind again.
-- After the PM binding, every product document John creates (a PRD, a brief, a pitch) starts from the domain model: in place of the brain dump his templates open with, he plays back what the brief, the Event Storming, the glossary, the Context Map and the designs settled, and asks only what they leave open, such as OKRs and their measures. A contradiction or a missing term goes back to the domain model as a Hotspot. The paths are written into `_bmad/custom/bmad-agent-pm.toml`.
-- Both John and Sally follow a design where it has settled what the Big Picture left open, and run `validate.py --status` before a document: with open Big-Picture gaps (`big_picture_revision_needed`) or an unfinished context they recommend the revision first and go on only when you decide to. After a module update, run the two bindings again; they add only the lines the new version brings.
+**The retrospective binding.** After this binding, each `bmad-retrospective` reads the report of the check for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic if a high finding has no decision or if the report does not have `status: final`.
+
+**The UX binding.** After this binding, each UX run with Sally loads the glossary, the Context Map, the event flow and the designs. Sally uses only the terms of the glossary in screens, labels and microcopy. The screens and flows agree with the Bounded Contexts. The skill writes the paths into `_bmad/custom/bmad-agent-ux-designer.toml`. If you move the domain model folder, do the binding again.
+
+**The PM binding.** After this binding, each product document that John makes (a PRD, a brief or a pitch) starts from the domain model. Without the binding, the templates start with a brain dump. With the binding, John shows you the decisions in the brief, the Event Storming, the glossary, the Context Map and the designs. John asks only about the points that the model does not contain, for example OKRs and their measures.
+
+If there is a contradiction or a missing term, John sends it back to the domain model as a Hotspot. The skill writes the paths into `_bmad/custom/bmad-agent-pm.toml`.
+
+These rules are applicable to John and Sally:
+
+- If a design contains a decision on an open point of the Big Picture, John and Sally obey the design.
+- Before each document, John and Sally run `validate.py --status`. If there are open Big-Picture gaps (`big_picture_revision_needed`) or contexts that are not done, they recommend the revision first. They continue only when you tell them to continue.
+
+After an update of the module, run the UX binding and the PM binding again. They add only the new lines of the version.
 
 ## Updating
 
@@ -116,8 +135,8 @@ claude "/ycore-ddd-big-picture bind the pm to the domain model"
 npx skills update -p
 ```
 
-updates all project skills from `skills-lock.json`. If a new version brings new settings, run `bmad setup` afterwards so `_bmad/` catches up, and start a new agent session: a running one keeps the skill list it started with.
+This command updates all project skills from `skills-lock.json`. If a new version has new settings, run `bmad setup` after the update. This updates `_bmad/`. Then start a new agent session, because an open session keeps the skill list from its start.
 
 ## Next
 
-If you want to see what the artifacts look like first, read [the running example](03-running-example.md). If you have an idea to model, go to [how to run a Big Picture](04-howto-big-picture.md).
+To see the artifacts first, read [the running example](03-running-example.md). If you have an idea that you want to model, go to [how to run a Big Picture](04-howto-big-picture.md).

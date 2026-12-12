@@ -1,8 +1,8 @@
 # 3. The running example
 
-A small web shop: customers place and cancel orders, every placed order is invoiced, invoices are settled through an external payment provider. The whole idea is [`idea.md`](../domain-model-format/example/idea.md); the finished model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
+The example is a small web shop. Customers place and cancel orders. The shop invoices each placed order. The customers pay the invoices through an external payment provider. The full idea is [`idea.md`](../domain-model-format/example/idea.md). The completed model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
-This page walks that model file by file, so that you know what you are working towards before the next pages show how to get there. Paths below are relative to the example folder. A run also leaves a board, round files, memlogs and reviewer reports beside these files.
+This page shows the model file by file. Thus you know the result before the next pages show the procedure. The paths on this page are relative to the example folder. A run also makes a board, round files, memlogs and reports of the reviewers.
 
 ## The idea
 
@@ -27,9 +27,9 @@ Orders and invoices are kept apart: what the customer ordered, and what the shop
 - stock keeping
 ```
 
-(The section *Flow* of [`idea.md`](../domain-model-format/example/idea.md) is left out here: the four steps place an order, invoice it, record the payment, and cancel.)
+(This page does not show the section *Flow* of [`idea.md`](../domain-model-format/example/idea.md). It has four steps: place an order, invoice it, record the payment, and cancel.)
 
-The *Result* section names constraints (ten years, no card data) that end up as `CON01` and as protection reasons, and *Not part of the idea* (delivery, discounts, stock) keeps the scope closed.
+The section *Result* contains constraints (ten years, no card data). In the model, they become `CON01` and the source of the protection needs. The section *Not part of the idea* (delivery, discounts, stock) limits the scope.
 
 ## Step 1: the Big Picture produces three files
 
@@ -49,11 +49,17 @@ edges:
      trust_boundary_note: Internet to Billing}
 ```
 
-Every context carries why it exists (`subdomain`, with its reason in `event-storming.yaml`), the most sensitive data it holds, the protection need and where that need comes from. Every edge carries a pattern and says whether it crosses a trust boundary. The generated `context-map.md` has the same content as tables, followed by the map:
+Each context contains these data:
+
+- Its `subdomain`, with an explanation in `event-storming.yaml`
+- The most sensitive data that it holds
+- Its protection need and the source of this need.
+
+Each edge has a pattern and shows if it goes across a trust boundary. The generated `context-map.md` has the same content as tables, and then the map:
 
 ![Context Map](../domain-model-format/example/diagrams/context-map.svg)
 
-Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider sits outside, behind an Anti-Corruption Layer, across a trust boundary (the thick red arrow): Billing must not trust what arrives from it.
+Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider is an external system, behind an Anti-Corruption Layer and across a trust boundary (the thick red arrow). Billing must not trust the data that comes from it.
 
 ### `glossary.yaml`: one meaning per term and context
 
@@ -69,7 +75,7 @@ contexts:
       definition: The placed basis of an invoice
 ```
 
-The same word meaning different things in two contexts is intended, and the glossary lists it in both. In the generated term matrix, each row holds one term across all contexts:
+The same word can have different meanings in two contexts. This is correct, and the glossary contains the word in the two contexts. In the generated term matrix, each row shows one term across all contexts:
 
 | Term | BC01 Ordering | BC02 Billing |
 |---|---|---|
@@ -81,11 +87,11 @@ The same word meaning different things in two contexts is intended, and the glos
 
 ![Language map](../domain-model-format/example/diagrams/language-map.svg)
 
-In the language map each context is drawn with its terms and the relations between them; the same term in two contexts is joined by a dotted line.
+The language map shows each context with its terms and the relations between them. A dotted line connects the same term in two contexts.
 
 ### `event-storming.yaml`: the flow
 
-The board holds Actors with their goals, Commands, Events, Policies, External Systems, Read Models, the timeline and the Hotspots:
+The file contains the Actors with their goals, Commands, Events, Policies, External Systems, Read Models, the timeline and the Hotspots:
 
 ```yaml
 commands:
@@ -103,32 +109,45 @@ timeline:
 
 ![Event flow](../domain-model-format/example/diagrams/event-flow.svg)
 
-Colours and shapes are fixed by the renderer (Actor, Command, Event, Policy, External System, Read Model), Events are grouped by owning context, and the policy `P01` is the arrow from Ordering to Billing.
+The renderer sets the colors and shapes (Actor, Command, Event, Policy, External System, Read Model). It puts the Events into groups by their context. The policy `P01` is the arrow from Ordering to Billing.
 
-Actor goals are written in the vocabulary of GRL, the goal language of URN: a `goal`, a `softgoal` for a quality ("Ordering feels quick", drawn as a cloud), `decomposes` for sub-goals, `means_to` on a Command and `contributions` with a GRL type. They are drawn in their own picture only, so the flow stays readable:
+The goals of the Actors use the terms of GRL, the goal language of URN:
+
+- A `goal`
+- A `softgoal` for a quality ("Ordering feels quick", shown as a cloud)
+- `decomposes` for sub-goals
+- `means_to` on a Command
+- `contributions` with a GRL type.
+
+The goals have their own picture, and thus the flow stays easy to read:
 
 ![Goal model in GRL notation](../domain-model-format/example/diagrams/goals.svg)
 
-The validator insists that every hard goal has a Command as its means (directly or through all its sub-goals), and every softgoal receives a positive contribution. A goal that nothing serves is a Hotspot.
+These are the two primary rules of the validator for goals. Each hard goal must have a Command as its means, directly or through all its sub-goals. The Actor of the goal must issue this Command. Each softgoal must get a positive contribution. If no element helps a goal, the goal becomes a Hotspot.
 
-The one Hotspot of the example is deferred:
+The example has one Hotspot, and it is deferred:
 
 | ID | Question | Status | Decision |
 |---|---|---|---|
 | H01 | Does a cancelled order still produce an invoice? | deferred | assumption: A cancelled order voids its invoice; owner: Product owner; target step: Design-Level of Billing |
 
-It was deferred with the user's word, an assumption, an owner and the step where it returns. The `target_context: BC02` field points at the design that must close it.
+The user agreed to defer it, with an assumption, an owner and the step in which the question comes back. The field `target_context: BC02` refers to the design that must make the decision or name a later step.
 
 ## Step 2: the Design Level plans in a catalog
 
-`design-level-catalog.yaml` decides which contexts get a full team run and which a lean note:
+`design-level-catalog.yaml` shows which contexts get a full team run and which contexts get a lean note:
 
 | BC | Context | Subdomain | Depth | Order | Events | Aggregate candidates |
 |---|---|---|---|---|---|---|
 | BC01 | Ordering | Core | full | 1 | E01, E02 | Order |
 | BC02 | Billing | Supporting | lean | - | E03, E04 | Invoice |
 
-This is an excerpt; the generated table also has columns for the folder, MVP flag, Hotspots, External Systems and whether a design is written. The catalog also holds the constraints (`CON01`: "Orders must be traceable for 10 years", with its source), the team of Domain Experts per context, blocking Hotspots and the working mode.
+This table is only a part of the generated table. The full table also has columns for the folder, the MVP flag, the Hotspots, the External Systems and the design status. The catalog also contains these data:
+
+- The constraints (`CON01`: "Orders must be traceable for 10 years", with its source)
+- The team of Domain Experts for each context
+- The Hotspots that block a run
+- The working mode.
 
 ## Step 3: a design per context
 
@@ -154,9 +173,14 @@ abuse_cases:
      prevented_by: BC01-INV02, protection_need: High}
 ```
 
-Read it from the bottom up. The abuse case names how someone could misuse the feature, classified along STRIDE (here Elevation of privilege and Tampering), and the invariant that prevents it (`BC01-INV02`, marked `security: true`). That invariant cites the Command it came from. Every constraint of the context is cited by an invariant (`BC01-INV03` for `CON01`). The Command says who may issue it, which Aggregate it acts on, from which state (`allowed_in`) and to which state it moves.
+Read the design from the bottom to the top:
 
-The generated flow and state pictures:
+- The abuse case tells you how a person can misuse the feature. Its STRIDE classes are Elevation of privilege and Tampering. It names the invariant that prevents the abuse (`BC01-INV02`, with the mark `security: true`).
+- That invariant refers to the Command that it comes from.
+- For each constraint of the context, there is an invariant that refers to it (`BC01-INV03` for `CON01`).
+- The Command tells you who has permission to issue it and which Aggregate it changes. `allowed_in` gives the states in which it is permitted, and `moves_to` gives the subsequent state.
+
+These are the generated pictures of the flow and the states:
 
 ![Command, Aggregate, Event and Policy flow](../domain-model-format/example/bc01-ordering/diagrams/flow.svg)
 
@@ -164,9 +188,9 @@ The generated flow and state pictures:
 
 ### The lean design of Billing (`bc02-billing/design.yaml`)
 
-Billing is Supporting, so it gets a lean design without a team run (`why_lean` says why): at least its Aggregates, Commands, External Systems and Hotspots, with the necessary invariants.
+Billing is Supporting. Thus it gets a lean design without a team run, and `why_lean` tells you why. A lean design must contain the Aggregates, the Commands, the External Systems and the Hotspots, with the necessary invariants.
 
-A Policy lives in the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering, so the validator checks that an edge from Ordering to Billing exists (`K-01`). Ordering never calls into Billing. How the Event travels is a technical question, so it is listed under `open_for_spec` where Winston finds it.
+A Policy is part of the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering. Thus the validator makes sure that there is an edge from Ordering to Billing (`K-01`). Ordering does not call Billing. The transport of the Event is a technical question. It is in the list `open_for_spec`, where Winston finds it.
 
 ```yaml
 policies:
@@ -176,7 +200,7 @@ open_for_spec:
      idempotency key and contract versioning are the architecture's decision", board_ref: BC02-P01}
 ```
 
-The external payment provider appears as an ACL with what it translates and what it keeps out:
+The external payment provider is an ACL entry. The entry shows what the ACL translates and what it keeps out:
 
 ```yaml
 externals:
@@ -186,16 +210,28 @@ abuse_cases:
      prevented_by: X01, protection_need: High}
 ```
 
-Because Billing lies behind a trust boundary (`K-02`), the validator requires at least one abuse case in its design.
+Billing is behind a trust boundary (`K-02`). Thus its design must contain one or more abuse cases.
 
 ## What the validator checks across the files
 
-Run `validate.py --folder example` and it resolves every link: each `from` points at a Big-Picture element, each `source` at a real ID, each Policy's `when` at an Event of the same design or of an upstream context, each deferred Hotspot at its target. [`docs/notation.md`](../notation.md#what-the-validator-checks-beyond-the-schema) lists every rule. Change one thing and see: rename `E01` to `E99` in `event-storming.yaml` only, and the validator fails with, among others, `E01 is not an Event of event-storming.yaml` for Ordering's design and `BC02-P01 reacts to E01, not an Event of this file or of an upstream context` for Billing's.
+Run `validate.py --folder example`. The validator then examines each link:
+
+- Each `from` must refer to a Big-Picture element.
+- Each `source` with an ID must refer to an ID of the model. The validator examines document sources only with `--root`.
+- The `when` of each Policy must refer to an Event of the same design or of an upstream context.
+- Each deferred Hotspot must have an assumption, an owner and a target step. The target design must not defer it to the same step again.
+
+For the full list of rules, refer to [`docs/notation.md`](../notation.md#what-the-validator-checks-beyond-the-schema).
+
+To see an example, change `E01` to `E99` only in `event-storming.yaml`. The validator then reports errors. Two of them are:
+
+- For the design of Ordering: `E01 is not an Event of event-storming.yaml`
+- For the design of Billing: `BC02-P01 reacts to E01, not an Event of this file or of an upstream context`.
 
 ## Where to go from here
 
 | You want | Go to |
 |---|---|
-| to produce files like these from your own idea | [4. Big Picture](04-howto-big-picture.md), then [5. Design Level](05-howto-design-level.md) |
+| to make such files from your idea | [4. Big Picture](04-howto-big-picture.md), then [5. Design Level](05-howto-design-level.md) |
 | to use them in a build | [6. Build and check](06-howto-build-and-check.md) |
-| the exact field list | [`docs/notation.md`](../notation.md) |
+| the full field list | [`docs/notation.md`](../notation.md) |

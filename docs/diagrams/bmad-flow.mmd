@@ -17,3 +17,9 @@ flowchart LR
     mc -- "code gives way" --> build
     mc -- "model gives way" --> dl
     dl -. "context cut in question" .-> bp
+    bp -- "done" --> mr["ycore-ddd-model-review<br/>model and planning documents"]
+    dl -- "done" --> mr
+    prd -. "after each document" .-> mr
+    ux -.-> mr
+    arch -.-> mr
+    po -.-> mr

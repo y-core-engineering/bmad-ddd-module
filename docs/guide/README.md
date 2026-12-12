@@ -1,47 +1,55 @@
 # ycore-ddd guide
 
-ycore-ddd adds strategic and tactical Domain-Driven Design to the BMad Method: a Big-Picture Event Storming that finds the Bounded Contexts, a Design Level that works out the Aggregates and invariants of each context, and a model check that holds the code against the result. This guide explains how to work with it, step by step, on one running example.
+ycore-ddd adds strategic and tactical Domain-Driven Design to the BMad Method. It has four parts:
 
-The [README](../../README.md) has the overview, the installation commands and a quick look.
+- A Big-Picture Event Storming that finds the Bounded Contexts
+- A Design Level that gives the Aggregates and the invariants of each context
+- A model review that examines the model and the planning documents that use it
+- A model check that compares the code with the model.
+
+This guide shows how to use the module, step by step, with one example.
+
+The [README](../../README.md) contains the overview, the installation commands and short examples.
 
 ## The running example
 
-Every page uses the same small web shop, so you can follow one model from the idea to the check:
+Each page uses the same small web shop. Thus you can follow one model from the idea to the check:
 
-- the idea: [`example/idea.md`](../domain-model-format/example/idea.md), about thirty lines;
-- the finished model: [`example/`](../domain-model-format/example/), four YAML files (Context Map, glossary, event storming, catalog) and one `design.yaml` per context, with every generated view and diagram.
+- The idea: [`example/idea.md`](../domain-model-format/example/idea.md), approximately thirty lines
+- The completed model: [`example/`](../domain-model-format/example/), with four YAML files (Context Map, glossary, event storming, catalog) and one `design.yaml` for each context. It also contains each generated view and diagram.
 
-The example is in the module's repository, and the installer does not copy it into your project. Open it on GitHub or clone the repository (`git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module`).
+The example is in the repository of the module. The installer does not copy it into your project. Open it on GitHub or clone the repository (`git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module`).
 
 ## Reading order
 
 | Page | Read it when |
 |---|---|
-| [1. Concepts](01-concepts.md) | you want the vocabulary and the picture of how the pieces fit |
-| [2. Install and check the setup](02-install.md) | you set the module up in a project |
-| [3. The running example](03-running-example.md) | you want to see what the finished artifacts look like before you start |
+| [1. Concepts](01-concepts.md) | you want to know the terms and how the parts fit together |
+| [2. Install and check the setup](02-install.md) | you set up the module in a project |
+| [3. The running example](03-running-example.md) | you want to see the completed artifacts before you start |
 | [4. How to run a Big Picture](04-howto-big-picture.md) | you have an idea or a brief and want the Bounded Contexts |
 | [5. How to run a Design Level](05-howto-design-level.md) | you have contexts and want Aggregates, invariants and abuse cases |
-| [6. How to build and check](06-howto-build-and-check.md) | you build from the model and want to know whether the code still reflects it |
-| [7. Maintain, automate, troubleshoot](07-maintain-and-troubleshoot.md) | the model changes, you run the checks in CI, or something fails |
+| [6. How to build and check](06-howto-build-and-check.md) | you build from the model and want to know if the code agrees with it |
+| [7. Maintain, automate, troubleshoot](07-maintain-and-troubleshoot.md) | the model changes, you run the checks in CI, or there is an error |
 
-Reference material lives next to the guide:
+Reference material is adjacent to the guide:
 
-- [`docs/notation.md`](../notation.md): every file, field, ID, diagram notation and validator rule;
+- [`docs/notation.md`](../notation.md): each file, field, ID, diagram notation and validator rule
 - [`docs/adr/ADR-0001-domain-model-format.md`](../adr/ADR-0001-domain-model-format.md): why the model is YAML with generated views.
 
 ## The whole flow on one page
 
 ![How ycore-ddd fits into BMad](../diagrams/bmad-flow.svg)
 
-1. Big Picture (`ycore-ddd-big-picture`) turns an idea into `context-map.yaml`, `glossary.yaml` and `event-storming.yaml`.
-2. Design Level (`ycore-ddd-design-level`) takes the contexts that matter and writes one `design.yaml` each, after a plan in `design-level-catalog.yaml`.
-3. BMad builds from the model: Sofia writes tickets from it, Winston records an architecture, `bmad-build` implements.
-4. Model check (`ycore-ddd-model-check`) reads the code in a fresh context and reports where it departs from the model; you decide each finding.
-5. When the check, or a design, finds that the model is wrong, the model is updated and the work continues from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
+1. The Big Picture (`ycore-ddd-big-picture`) makes `context-map.yaml`, `glossary.yaml` and `event-storming.yaml` from an idea.
+2. The Design Level (`ycore-ddd-design-level`) makes a plan in `design-level-catalog.yaml`. Then it writes one `design.yaml` for each context, full or lean.
+3. The model review (`ycore-ddd-model-review`) runs in a fresh context. It runs after each Big Picture, after each Design-Level context and after each planning document. It finds decisions that are not in the model, hidden gaps and documents that disagree with the model. You make a decision on each high and medium finding that is yours.
+4. BMad builds from the model. Sofia writes tickets from it, Winston records an architecture, and `bmad-build` writes the code.
+5. The model check (`ycore-ddd-model-check`) reads the code in a fresh context. It reports where the code does not agree with the model. You make a decision on each high and medium finding.
+6. If the review, the check or a design shows that the model is incorrect, update the model. Then continue the work from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
 
-Three rules hold throughout:
+Three rules are always applicable:
 
-- The YAML is the source. Markdown views and SVG diagrams are generated by scripts; nobody edits them by hand. The same model always yields the same Markdown and the same diagram sources, whichever agent wrote it; the SVG images are rendered from those with a pinned Mermaid CLI.
-- The agents decide no domain question that is yours. A scope, a context boundary, a term or a protection need is put to you as a Hotspot. The facilitator answers questions that the idea, the memlog or the environment already settle, passes technical details on to the spec, and logs both.
-- State lives in files. A run can stop after any round and continue in a new session.
+- **The YAML is the source.** Scripts generate the Markdown views and the SVG diagrams. Do not edit them manually. The same model always gives the same Markdown and the same diagram sources, with each agent. A Mermaid CLI with a specified version renders the SVG images from these sources.
+- **You answer the domain questions.** The agents ask you about a scope, a context boundary, a term or a protection need as a Hotspot. If the idea, the memlog or the environment contains the answer, the facilitator answers the question. The facilitator sends technical data to the spec. It records the answers and the technical data in the memlog.
+- **The state is in files.** You can stop a run after each round and continue it in a new session.
