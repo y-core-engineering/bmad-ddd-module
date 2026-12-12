@@ -89,6 +89,8 @@ The method is a set of BMad skills. Thus it operates in the BMad flow. Some part
 
 ![ycore-ddd in the BMad flow](docs/diagrams/bmad-flow.svg)
 
+A solid line shows a usual step. A dotted line shows a step that is necessary only in some conditions.
+
 In BMad 7, the ticket is the spec. `bmad-build` builds from a ticket in the ticket tree. For one bounded story, it can also build directly from your request.
 
 ycore-ddd adds the domain model to the sources of the tickets. Between the model and the tickets there are three optional steps: a PRD, a UX contract and an architecture spine. Do these steps only when the work makes them necessary:
@@ -626,7 +628,8 @@ The module scripts and the scripts of the model review and the model check have 
 The diagrams in this README are SVG files. Their Mermaid sources are in `docs/diagrams/*.mmd`. If you change a source:
 
 1. Run the renderer of the module: `bash skills/bmod-ycore-ddd/scripts/mermaid-render.sh docs/diagrams`.
-2. Commit the `.mmd` file together with its `.svg` file.
+2. If you changed `bmad-flow.mmd`, run `python3 docs/diagrams/swimlanes.py docs/diagrams/bmad-flow.svg`. The script makes the two lanes, because Mermaid cannot do this.
+3. Commit the `.mmd` file together with its `.svg` file.
 
 ## License
 

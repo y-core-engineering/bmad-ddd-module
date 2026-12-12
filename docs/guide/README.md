@@ -47,6 +47,8 @@ Reference material is adjacent to the guide:
 
 ![How ycore-ddd fits into BMad](../diagrams/bmad-flow.svg)
 
+A solid line shows a usual step. A dotted line shows a step that is necessary only in some conditions.
+
 1. The Big Picture (`ycore-ddd-big-picture`) makes `context-map.yaml`, `glossary.yaml` and `event-storming.yaml` from an idea.
 2. The Design Level (`ycore-ddd-design-level`) makes a plan in `design-level-catalog.yaml`. Then it writes one `design.yaml` for each context, full or lean.
 3. The model review (`ycore-ddd-model-review`) runs in a fresh context. It runs after each Big Picture, after each Design-Level context and after each planning document. It finds decisions that are not in the model, hidden gaps and documents that disagree with the model. It also finds parts of the model that are in no ticket. You make a decision on each high and medium finding that is yours.
