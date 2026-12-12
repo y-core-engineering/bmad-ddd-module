@@ -384,7 +384,9 @@ The Big Picture and each context of the Design Level end with this review. The s
 - A name that does not agree with its element
 - A domain question that the facilitator answered without you.
 
-In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison. For a ticket tree, it lists the Commands, Events and security invariants that no ticket names. After the binding, John, Sally and Sofia run the review after each document that they write.
+In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison.
+
+The review also finds points that a document calls open, but that are decided in the model. For a ticket tree, it lists the Commands, Events and security invariants that no ticket names. After the binding, John, Sally and Sofia run the review after each document that they write.
 
 Each finding gives its evidence, its cause, the next step and who makes the decision: you or an agent. If the cause is in the module, the finding is also in a list for the issue tracker of the module. Then the skill asks you for a decision on each high and medium finding that is yours. For the code, use the model check (section 5).
 
@@ -392,7 +394,9 @@ Each finding gives its evidence, its cause, the next step and who makes the deci
 
 For one bounded story, `bmad-build` builds directly from your request. Name the domain model in the request.
 
-For larger work, Sofia (`bmad-agent-po`) writes the initiative ticket or the epic ticket from the idea and the domain model. Sofia divides it into stories, and `bmad-build` builds them one by one. If the work makes them necessary, write a PRD, a UX contract and an architecture spine first. Refer to [Where it fits in BMad](#where-it-fits-in-bmad). ycore-ddd does not change how these skills operate.
+For larger work, Sofia (`bmad-agent-po`) writes the initiative ticket or the epic ticket from the idea and the domain model. Sofia divides it into stories, and `bmad-build` builds them one by one. If the work makes them necessary, write a PRD, a UX contract and an architecture spine first. Refer to [Where it fits in BMad](#where-it-fits-in-bmad).
+
+Bind Sofia to the domain model before the first ticket (installation step 7). Then the stories contain the decisions of the designs. ycore-ddd changes the BMad skills only through the optional bindings.
 
 ### 5. Model check: does the code still reflect the model?
 

@@ -14,6 +14,7 @@ This page has these subjects:
 | The idea or the scope changed. | Use the update intent of `ycore-ddd-big-picture`: "Update the big picture: …". It does one revision round for the part that you name, and then checkpoint and review again. |
 | A finding of the model check shows that the code contains knowledge that the model does not have. | Select "update model" in the decision of the check. Use `ycore-ddd-design-level` for the context. If a context-boundary finding is about the boundary itself, use `ycore-ddd-big-picture`. |
 | You want to correct a finding of the model review. | Use the next step that the report names. For a model finding, this is an update with `ycore-ddd-big-picture` or a revision of the context with `ycore-ddd-design-level`. For a document finding, it is an update by the persona. |
+| A design has new decisions, and there are tickets. | Run the model review in planning mode on the ticket tree. Then tell Sofia to change the tickets that it names. |
 | A design shows that the Big Picture is incorrect or that data are missing. | The design records a `big_picture_gaps` entry. Refer to the subsequent section. |
 | A term has a new or different meaning. | Update the glossary of the Big Picture. Each context that uses the term gets a revision round. |
 | You want to divide or merge contexts. | Update the boundaries in the Big Picture. Then revise the catalog, and then the designs. `validate.py --status` shows new or changed contexts in `catalog_stale`. A context that is not in the Context Map is in `catalog_problems`. |
@@ -139,6 +140,7 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 | `_bmad/ycore-ddd/scripts/` contains only `.gitkeep` | The version of the installed `bmad` is before 7. Update it and run `bmad setup` again. |
 | `--status` says `big_picture_done: false` | `board.md` of the domain model folder does not have `Status: done`. The Design Level recommends that you complete the Big Picture. |
 | `--status` says `unreadable` for a context board | The first line of `<bc>/board.md` is not a correct status line. The skill asks you for the last merged round. |
+| The stories do not contain the rules of the designs, or the build ignores them | Sofia is not bound to the domain model, or the tickets are older than the binding. Run `/ycore-ddd-big-picture bind the po to the domain model`. Then run the model review in planning mode on the tickets. Make sure that the `context` list of each story contains the `design.yaml` of its context. |
 | You have a `.md` model from version 0.2 | The module cannot use it, because version 0.3.0 changed the format. Run the Big Picture again. |
 | A ycore-ddd skill says that BMad is not set up | Run `bmad setup`. The skills do not install software. |
 | A round of a workshop ends without its participant file, or a subagent stops | The facilitator records a blocked round in the iterations log and the memlog. Start the same request again in a new session. The skill continues from the status line and the files. If there is no subagent tool, the roles run one after the other in one context. The result then gets a mark as not independent. |

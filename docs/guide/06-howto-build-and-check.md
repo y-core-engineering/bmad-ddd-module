@@ -45,6 +45,16 @@ In planning mode, `ycore-ddd-model-review` reads each document and examines thes
 - The tickets contain each Command and Event of the model, or the document defers it.
 - If a metric uses an Event, the metric counts the condition that the Event records.
 
+For a ticket tree, the scan of the review makes a list of the Commands, Events and security invariants that no ticket names. An element in this list is not always an error. There are three possible results:
+
+| Result | What to do |
+|---|---|
+| A ticket contains the element, but not its ID. | Add the ID to the ticket. |
+| You deferred the element. | Record the decision in the boundaries of the initiative. |
+| The element is missing. | Add a requirement or a story. |
+
+The scan also finds lines that call a decided Hotspot open. It finds only lines that contain the ID of the Hotspot, with English or German words such as "open" or "pending". The reviewer looks for the other lines.
+
 After the binding, John, Sally and Sofia start this review themselves after each document.
 
 For one bounded story:
