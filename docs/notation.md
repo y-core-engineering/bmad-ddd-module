@@ -202,7 +202,7 @@ The sources describe the element shapes and the textual syntax, but not the draw
 | Field | Meaning |
 |---|---|
 | `from`, `actor_from` | The Big-Picture element (Command, Policy, Read Model, Hotspot, Actor) the design element refines. `--status` lists the Big-Picture elements no design refines yet |
-| `may` | `{rule, hotspot}`: who may issue the Command and under which condition, and the Hotspot that keeps it open, if any |
+| `may` | `{rule, hotspot}`: who may issue the Command and under which condition, and the Hotspot that keeps it open, if any. When that Hotspot is `decided` or `moot`, write the decision into `rule` and remove `hotspot`; the validator reports it otherwise |
 | `states` | The lifecycle states of an Aggregate, when it has one |
 | `creates` | The Command creates the Aggregate; it needs `moves_to` and no `allowed_in` |
 | `allowed_in` | The states in which the Command may be issued |
@@ -259,5 +259,10 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 - Big Picture: contexts match the Context Map, every reference on the timeline and in Policies, Read Models, goals and Hotspot `blocks` resolves, every Event and every Command appears on the timeline, an Actor stands only on rows with a Command and issues at least one, no Actor carries the name of a context or External System (in parentheses either), a row's `policy` reacts to the row's Event, no Policy triggers the Command that produces its own `when` Event, a Command without an Actor on any row is the `then` of a Policy, every open Hotspot has an assumption and blocks, `deepen_next` or `ddd_lite_reason` is set, every external system has an `X##` row in the Context Map. A goal that an open Hotspot names under `blocks` is not checked for its means until the Hotspot is settled.
 - Context Map: an External System on an edge with an Anti-Corruption Layer is upstream.
 - Folder: a YAML file that is none of the model's files (a partial file, for example) is reported.
-- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence and no decided or moot Hotspot as one, a Hotspot that is not deferred has a decision, state rules as above.
+- Design: IDs match their prefix and are unique, Commands and Events name existing Aggregates and Events, every Event is produced by a Command, `from` and `actor_from` resolve and the Actor name matches, Policies obey the ownership rule, abuse cases name an existing defence and no decided or moot Hotspot as one, a Hotspot that is not deferred has a decision, no Command names a decided or moot Hotspot under `may`, state rules as above.
 - Catalog: rows match the Context Map (a difference is reported as stale), Events and Hotspots exist and belong to the row's context, constraints are cited, a full context has a team, the design agrees on depth and Events.
+
+The validator also prints `hints` for a design. A hint names a spot where a decision may not have reached the model. It can be right as it stands, so it changes neither `ok` nor the exit code:
+
+- A rule of an invariant or a Command calls something open in the same sentence as a settled Hotspot or a resolved gap. The search knows English and German words such as "open" and "pending".
+- A state of an Aggregate is left only by a Command that is allowed in every state, such as an abort. Either a Command is missing, or an Event of another context moves the Aggregate on, which the format does not show.

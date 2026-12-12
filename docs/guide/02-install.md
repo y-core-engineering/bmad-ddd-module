@@ -86,6 +86,7 @@ uv run _bmad/ycore-ddd/scripts/validate.py --folder /tmp/ddd/docs/domain-model-f
   "files_missing": [],
   "schema_errors": [],
   "cross_refs": [],
+  "hints": [],
   "ok": true
 }
 ```
