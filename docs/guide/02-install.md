@@ -10,7 +10,7 @@ The [README](../../README.md#installation) contains the installation commands an
 | BMad 7.0.0 or later in the project | The module record `bmod.toml` and the installer scripts make it necessary. The module does not operate with BMad 6. |
 | [`uv`](https://docs.astral.sh/uv/) | The scripts are single files with inline dependencies (`pyyaml`, `jsonschema`). `uv run` gets them on the first run. |
 | Git | The model check gets its scope from commits, and `bmad-build` ends with a commit. |
-| Node.js and a local Chrome | Only to make SVG images from the diagrams. Without them there are no images. The images have no effect on the result of the validator. |
+| Node.js and a local Chrome | Node.js runs `npx skills`. The two together make the SVG images from the diagrams. Without Chrome there are no images. The images have no effect on the result of the validator. |
 
 ## Step by step
 
@@ -102,7 +102,7 @@ Then make sure that the renderer can make the images. For this, Node and Chrome 
 bash _bmad/ycore-ddd/scripts/mermaid-render.sh /tmp/ddd/docs/domain-model-format/example/diagrams
 ```
 
-The script prints `Done: N rendered, M up to date, 0 failed.` and ends with exit code 0. If it cannot render a diagram, the number before `failed` is more than zero. The exit code is then 1. The lines `Error: <file>` on stderr give the names of the files.
+The script renders only images that are missing or not current. To render all images again, put `-f` before the folder. The script prints `Done: N rendered, M up to date, 0 failed.` and ends with exit code 0. If it cannot render a diagram, the number before `failed` is more than zero. The exit code is then 1. The lines `Error: <file>` on stderr give the names of the files.
 
 ## Optional bindings
 
@@ -114,7 +114,7 @@ claude "/ycore-ddd-big-picture bind the ux to the domain model"
 claude "/ycore-ddd-big-picture bind the pm to the domain model"
 ```
 
-**The retrospective binding.** After this binding, each `bmad-retrospective` reads the report of the check for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic that has a high finding without a decision.
+**The retrospective binding.** After this binding, each `bmad-retrospective` reads the report of the check for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic if a high finding has no decision or if the report does not have `status: final`.
 
 **The UX binding.** After this binding, each UX run with Sally loads the glossary, the Context Map, the event flow and the designs. Sally uses only the terms of the glossary in screens, labels and microcopy. The screens and flows agree with the Bounded Contexts. The skill writes the paths into `_bmad/custom/bmad-agent-ux-designer.toml`. If you move the domain model folder, do the binding again.
 

@@ -1,6 +1,6 @@
 # 3. The running example
 
-The example is a small web shop. Customers place and cancel orders. The shop invoices each placed order. An external payment provider settles the invoices. The full idea is [`idea.md`](../domain-model-format/example/idea.md). The completed model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
+The example is a small web shop. Customers place and cancel orders. The shop invoices each placed order. The customers pay the invoices through an external payment provider. The full idea is [`idea.md`](../domain-model-format/example/idea.md). The completed model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
 This page shows the model file by file. Thus you know the result before the next pages show the procedure. The paths on this page are relative to the example folder. A run also makes a board, round files, memlogs and reports of the reviewers.
 
@@ -123,7 +123,7 @@ The goals have their own picture, and thus the flow stays easy to read:
 
 ![Goal model in GRL notation](../domain-model-format/example/diagrams/goals.svg)
 
-The validator has two rules for goals. Each hard goal must have a Command as its means, directly or through all its sub-goals. Each softgoal must get a positive contribution. If no element helps a goal, the goal becomes a Hotspot.
+These are the two primary rules of the validator for goals. Each hard goal must have a Command as its means, directly or through all its sub-goals. The Actor of the goal must issue this Command. Each softgoal must get a positive contribution. If no element helps a goal, the goal becomes a Hotspot.
 
 The example has one Hotspot, and it is deferred:
 
@@ -131,7 +131,7 @@ The example has one Hotspot, and it is deferred:
 |---|---|---|---|
 | H01 | Does a cancelled order still produce an invoice? | deferred | assumption: A cancelled order voids its invoice; owner: Product owner; target step: Design-Level of Billing |
 
-The user agreed to defer it, with an assumption, an owner and the step in which the question comes back. The field `target_context: BC02` refers to the design that must close it.
+The user agreed to defer it, with an assumption, an owner and the step in which the question comes back. The field `target_context: BC02` refers to the design that must make the decision or name a later step.
 
 ## Step 2: the Design Level plans in a catalog
 
@@ -217,9 +217,9 @@ Billing is behind a trust boundary (`K-02`). Thus its design must contain one or
 Run `validate.py --folder example`. The validator then examines each link:
 
 - Each `from` must refer to a Big-Picture element.
-- Each `source` must refer to an ID of the model.
+- Each `source` with an ID must refer to an ID of the model. The validator examines document sources only with `--root`.
 - The `when` of each Policy must refer to an Event of the same design or of an upstream context.
-- Each deferred Hotspot must refer to its target.
+- Each deferred Hotspot must have an assumption, an owner and a target step. The target design must not defer it to the same step again.
 
 For the full list of rules, refer to [`docs/notation.md`](../notation.md#what-the-validator-checks-beyond-the-schema).
 

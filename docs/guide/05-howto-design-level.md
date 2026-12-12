@@ -39,16 +39,16 @@ Claude: Proposed catalog, from the Big Picture:
 
 | Field | Meaning |
 |---|---|
-| `depth` | `full` or `lean`. A hobby context or a Supporting context is usually lean. |
+| `depth` | `full` or `lean`. Generic, simple Supporting and postponed contexts are usually lean. For a hobby, all contexts are usually lean. |
 | `order` | the sequence of the full runs, by risk and by the needs of the MVP |
 | `mvp` | shows if the context is part of the first release |
 | `aggregate_candidates` | names from the board of the Big Picture, as the first input |
 | `constraints` | technical and legal rules for each context, each with a source. An invariant must refer to each of them. |
-| `team` | the Domain Experts for each context |
+| `team` | the Domain Experts for each full context |
 | `blocking_hotspots` | open Big-Picture Hotspots that stop a run |
-| `working_mode`, `rounds` | Coaching or Fast, and a minimum of seven rounds |
+| `working_mode`, `rounds` | Coaching or Fast, and the maximum number of rounds for each run, which is seven or more |
 
-After your approval, the skill writes the catalog as `design-level-catalog.yaml`. A headless run writes it as `design-level-catalog.draft.yaml`. This draft is only a proposal, and a run does not start from it. To give your approval, tell the skill to show you its assumptions. The skill then changes the file name and renders the views.
+After your approval, the skill writes the catalog as `design-level-catalog.yaml`. A headless run writes it as `design-level-catalog.draft.yaml`. This draft is only a proposal, and a run does not start from it. Tell the skill to go through its assumptions with you. Each one gets an answer or stays as a Hotspot. After your approval, the skill changes the file name and renders the views.
 
 The sequence in the catalog can be different from `deepen_next` in `event-storming.yaml`. Then the sequence of the catalog is applicable, because it uses the risk. The list of the Big Picture is only a recommendation. The skill records a different sequence as a decision.
 
@@ -80,7 +80,7 @@ The team has these roles:
 
 | Round | What happens |
 |---|---|
-| 1 | Commands and Actors, in parallel. For each Event of the context, the team finds its Command, its Actor and the person who `may` issue it. |
+| 1 | Commands and Actors, in parallel. For each Event of the context, the team finds its Command, its Actor and the permission (`may`). |
 | 2 | Aggregates. The team puts Commands and Events into groups (one transaction, one Aggregate). If an Aggregate has a lifecycle, the team names its states. Each Command gets the states in which it is permitted, and the subsequent state. |
 | 3 | Invariants of each Aggregate. The Challenger tries to break each invariant. An invariant gets a security mark if its violation has an effect on the protection need (tenant separation, permissions). |
 | 4 | Policies and Read Models: the reactions from Events to subsequent Commands, and the information that an Actor uses to make a decision. |
@@ -104,7 +104,7 @@ A Policy is part of the context that reacts. It has two fields:
 
 A sender does not call a different context. The transport of the Event between the contexts is a technical question. It goes into `open_for_spec` with the ID of the Policy. Thus the architecture finds each hand-over.
 
-At the checkpoint, the skill asks you about each domain Hotspot of the context. The sequence depends on the effect on the Aggregate boundaries, the invariants and the integration. Each Hotspot gets the status `decided`, `moot` or `deferred`. The status `deferred` is possible only if you agree. It must have an assumption, an owner and the step in which the question comes back.
+At the checkpoint, the skill asks you about each domain Hotspot of the context. The sequence depends on the effect on the Aggregate boundaries, the invariants and the integration. Each Hotspot gets the status `decided`, `moot` or `deferred`. The status `deferred` is possible only if you tell the skill to defer the Hotspot. It must have an assumption, an owner and the step in which the question comes back.
 
 The skill does not ask about technical data (storage, formats, protocols, frameworks). They become entries in `open_for_spec`.
 
@@ -132,7 +132,7 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/bc01-ordering/diagrams
 
 The gate writes `reviews/<bc>-review-<lens>.md`. It makes only corrections that agree with the sources. Each point that must have a domain answer becomes a Hotspot. In the Fast path, you get all these Hotspots in one final acceptance for each context.
 
-Read `design.md` and the pictures: the flow, and a state diagram for each Aggregate. For the important points, refer to [the running example page](03-running-example.md#step-3-a-design-per-context).
+Read `design.md` and the pictures. A full design has a flow picture. Each Aggregate with states has a state diagram. For the important points, refer to [the running example page](03-running-example.md#step-3-a-design-per-context).
 
 ### The fields that need a word
 
@@ -172,16 +172,16 @@ Each context that gets the status `done` gets a `ycore-ddd-model-review` in a fr
 
 - A Hotspot decision that is not in the model
 - A gap that is not in `big_picture_gaps`
-- A Command that has no purpose other than to cause an Event.
+- A Command that is in the model only because each Event must have a Command.
 
-Make a decision on each high and medium finding.
+Make a decision on each high and medium finding that is yours.
 
 `validate.py --status` reports `all_done: true` when all these conditions occur:
 
 - Each context of the catalog has a design without validator gaps.
 - The board of each context has the status `done`.
 - There is no open gap.
-- The catalog is current.
+- The catalog is current and has no problems.
 
 Then the skill offers the next steps:
 
@@ -193,10 +193,10 @@ Then the skill offers the next steps:
 
 | Say | Effect |
 |---|---|
-| "Update the design of Billing: …" | The board of the context gets `Status: revision <N> \| <part>`. A revision round runs, and then the review runs again. |
+| "Update the design of Billing: …" | The board of the context gets `Status: revision <N> \| <part>`. A revision round runs, and then the checkpoint and the review run again. |
 | "Validate the design of Ordering" | The reviewers examine the design and write a report, but they change nothing. |
 | headless | The same as in the Big Picture: the skill asks no questions, and assumptions become Hotspots. A full context stops at the checkpoint with `BC: <ID> <name> \| Status: checkpoint \| waiting for the user`. A lean context stops before the skill writes its board. |
 
 ## Cost
 
-Each reviewer lens is one subagent. It reads the full design and uses approximately 100,000 tokens. Thus a gate with three lenses uses approximately 300,000 tokens. A full run adds one subagent for each role in each round. To decrease the cost, set contexts to lean or select DDD-lite in the catalog.
+Each reviewer lens is one subagent. It reads the full design and uses approximately 100,000 tokens. Thus a gate with three lenses uses approximately 300,000 tokens. A full run adds one subagent in each round for each role that has work in it. To decrease the cost, set contexts to lean in the catalog.

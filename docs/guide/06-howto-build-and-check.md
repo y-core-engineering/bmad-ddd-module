@@ -78,8 +78,8 @@ Check epic 3 against the domain model
 
 | Request | Scope |
 |---|---|
-| `epic <name>` | the changed files from the build plans in the `tickets/` folder of the epic |
-| `plan <file>` | one build plan |
+| `epic <name>` | all files that changed from the first baseline of the build plans in the epic folder to `HEAD` |
+| `plan <file>` | all files that changed from the baseline of one build plan to `HEAD` |
 | `range <base>..<head>` | The commits in the range. If you do not name a mode, the skill recommends the range from the merge base with the default branch to `HEAD`. Then it waits for your approval. |
 | `codebase` | the full code, or only the contexts that you name |
 
@@ -94,7 +94,7 @@ If there is no subagent tool, the skill recommends a new session and gives you t
 | # | Check | Looks for |
 |---|---|---|
 | 1 | Terms | The check compares the names in the code (types, modules, tables, endpoints, event names, UI labels) with the glossary. It finds synonyms, different meanings and unknown domain terms. |
-| 2 | Context boundaries | Access between contexts that does not obey the pattern of the edge. A context that writes into the model of a different context without an edge. |
+| 2 | Context boundaries | Access between contexts that has no edge, does not obey the pattern of the edge or goes in the incorrect direction. |
 | 3 | Invariants | The location that enforces the invariant: at the Aggregate or as the architecture specifies, and not only in the UI. Each path that writes the same state. A test that tries to break the invariant. The permission check, compared with `may` of the Command. |
 | 4 | Model coupling | Shared domain types. Two contexts on one table. A `common` module with domain terms. An event that shows the internal model of the sender. |
 | 5 | Reverse direction | Domain logic in the code that is not in a `design.yaml`. In `codebase` mode, also model elements that must be in the code, as the ticket tree specifies, but are not there. |
@@ -103,7 +103,7 @@ Before the checker reports a finding, it looks for data that cancel the finding:
 
 - A mapping table
 - A decision record
-- Code in a different layer that enforces the rule
+- Code in the layer below that enforces the rule
 - A note in the model
 - A row in `accepted-deviations.md`.
 
@@ -119,7 +119,7 @@ The report is `{review_folder}/domain-model-review-<slug>.md`. The findings have
 
 Findings from checks 2 and 4 are context-boundary findings. The report shows them in their own section, because they show if the next epic can use the current boundaries. If `may` contains a Hotspot ID, the permission is open. The check shows it in "Not checked".
 
-The skill does not repair the code. Before it shows the report, it validates the report with `check_report.py`. Each finding must have two locations, a severity and a boundary mark. Each check must have a result or be in the list "Not checked". If there are gaps, the skill sends the report back to the checker one time.
+The skill does not repair the code. Before it shows the report, it validates the report with `check_report.py`. Each finding must have two locations, a severity and a boundary mark. For a model element without code, the code location is `-`. Each check must have a result or be in the list "Not checked". If there are gaps, the skill sends the report back to the checker one time.
 
 ## 5. Decide
 
@@ -135,15 +135,15 @@ The skill asks you one question for each high and medium finding, with the high 
 
 ## 6. Tie it to the retrospective
 
-Bind the model check to the retrospective one time ([page 2](02-install.md#optional-bindings)). Then each `bmad-retrospective` reads the report for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic that has a high finding without a decision.
+Bind the model check to the retrospective one time ([page 2](02-install.md#optional-bindings)). Then each `bmad-retrospective` reads the report for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic if a high finding has no decision or if the report does not have `status: final`.
 
 ## A worked loop on the shop
 
 Example: you built the cancel-order story without the model.
 
-1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." The location in the code is `src/ordering/cancel.py`. The related element in the model is `BC01-C02`, which has no such input.
+1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." The location in the code is `src/ordering/cancel.py`. The related element in the model is `BC01-C02`, and the design does not contain a refund reason.
 2. Your decision is **update the model**. The refund reason is domain knowledge, and there was no decision on it before.
-3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02`. If the reason changes a rule, the round also adds an invariant. In the same step, you answer the question about the invoice for a cancelled order. This question is Hotspot `H01` in the Big Picture and `BC02-H01` in the design of Billing.
+3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the refund reason to the value objects of the Aggregate `BC01-AGG01`. If the reason changes a rule, the round also adds an invariant. In the same step, you answer the question about the invoice for a cancelled order. This question is Hotspot `H01` in the Big Picture and `BC02-H01` in the design of Billing.
 4. The next check does not report the finding again.
 
 For the same finding, two other decisions are possible. You can **fix it in code** (remove the input) or **accept** it and tell the skill why.

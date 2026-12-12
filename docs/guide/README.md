@@ -42,10 +42,10 @@ Reference material is adjacent to the guide:
 ![How ycore-ddd fits into BMad](../diagrams/bmad-flow.svg)
 
 1. The Big Picture (`ycore-ddd-big-picture`) makes `context-map.yaml`, `glossary.yaml` and `event-storming.yaml` from an idea.
-2. The Design Level (`ycore-ddd-design-level`) makes a plan in `design-level-catalog.yaml`. Then it writes one `design.yaml` for each important context.
-3. The model review (`ycore-ddd-model-review`) runs in a fresh context. It runs after each Big Picture, after each Design-Level context and after each planning document. It finds decisions that are not in the model, hidden gaps and documents that disagree with the model. You make a decision on each finding.
+2. The Design Level (`ycore-ddd-design-level`) makes a plan in `design-level-catalog.yaml`. Then it writes one `design.yaml` for each context, full or lean.
+3. The model review (`ycore-ddd-model-review`) runs in a fresh context. It runs after each Big Picture, after each Design-Level context and after each planning document. It finds decisions that are not in the model, hidden gaps and documents that disagree with the model. You make a decision on each high and medium finding that is yours.
 4. BMad builds from the model. Sofia writes tickets from it, Winston records an architecture, and `bmad-build` writes the code.
-5. The model check (`ycore-ddd-model-check`) reads the code in a fresh context. It reports where the code does not agree with the model. You make a decision on each finding.
+5. The model check (`ycore-ddd-model-check`) reads the code in a fresh context. It reports where the code does not agree with the model. You make a decision on each high and medium finding.
 6. If the review, the check or a design shows that the model is incorrect, update the model. Then continue the work from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
 
 Three rules are always applicable:

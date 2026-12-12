@@ -16,7 +16,7 @@ This page has these subjects:
 | You want to correct a finding of the model review. | Use the next step that the report names. For a model finding, this is an update with `ycore-ddd-big-picture` or a revision of the context with `ycore-ddd-design-level`. For a document finding, it is an update by the persona. |
 | A design shows that the Big Picture is incorrect or that data are missing. | The design records a `big_picture_gaps` entry. Refer to the subsequent section. |
 | A term has a new or different meaning. | Update the glossary of the Big Picture. Each context that uses the term gets a revision round. |
-| You want to divide or merge contexts. | Update the boundaries in the Big Picture. Then revise the catalog, and then the designs. `validate.py --status` reports `catalog_stale` if the catalog does not agree with the Context Map. |
+| You want to divide or merge contexts. | Update the boundaries in the Big Picture. Then revise the catalog, and then the designs. `validate.py --status` shows new or changed contexts in `catalog_stale`. A context that is not in the Context Map is in `catalog_problems`. |
 | A lean context becomes more important. | Change it to a full run. The catalog row becomes `full` with a sequence number. The run starts at round 1, with the lean design as input. |
 
 ### The loop from a design back to the Big Picture
@@ -94,12 +94,12 @@ You can also use the same two commands in a pre-commit hook. The hook finds a ma
 | You want | Do |
 |---|---|
 | a draft of the Big Picture without your input | Start with `headless: true`. The run ends as `partial` at the checkpoint and gives the open questions as JSON. The brief has the mark `Status: unapproved (headless)`. |
-| a draft of the catalog and one design | Do the same for the Design Level. The skill writes the catalog as `design-level-catalog.draft.yaml`. |
+| a draft of the catalog or of one design | Do the same for the Design Level. Without an approved catalog, the run writes only `design-level-catalog.draft.yaml`. With an approved catalog, it makes a draft of one design. |
 | a model review without your input | Start with `headless: true`. The skill writes the report with `status: draft` and gives the open decisions as JSON. |
 | a check in a build loop or in the retrospective | The model check also runs in headless mode when the caller gives all inputs. The retrospective binding does this if the report is missing. |
 | to complete a headless run | Open a new interactive session with the same request. The skill finds the next step from the status line of the board and the files. Then it asks you for the acceptance. |
 
-A headless Big Picture or Design Level does not end as `complete`. A person must do the final acceptance, because you answer each domain question. A headless model check ends as `complete` when `check_report.py` accepts its report. The decisions on its findings stay open until you make them.
+A headless run that makes or updates a Big Picture or a design does not end as `complete`. A person must do the final acceptance, because you answer each domain question. A headless model check ends as `complete` when `check_report.py` accepts its report. The decisions on its findings stay open until you make them.
 
 ## Continue an interrupted run
 
@@ -116,7 +116,7 @@ The memlogs contain each answer, decision, override and assumption, with one lin
 
 You can customize each skill through `bmad-customize`:
 
-- `workflow.finalize_reviewers`: Add reviewer lenses. Examples are a lens for laws, or the consumer lenses of Sofia, John, Winston and Sally.
+- `workflow.finalize_reviewers`: Add reviewer lenses. Only the Big Picture and the Design Level have this key. Examples are a lens for laws, or the consumer lenses of Sofia, John, Winston and Sally.
 - `workflow.on_complete`: Add a last step.
 - `workflow.persistent_facts`: Add facts that each run uses.
 - `activation_steps_prepend` and `activation_steps_append`: Add steps that run at the start of the skill.
@@ -129,7 +129,7 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 |---|---|
 | `validate.py` reports `schema_errors` with a path, for example `hotspots/0/status` | The path names the incorrect key. Correct the value in the YAML. |
 | `Additional properties are not allowed ('…' was unexpected)` immediately after a flow mapping | A comma without quotation marks in `{rule: …}` divided the text. Put the text in quotation marks, or use block style. |
-| `context-map.yaml: unusable, so cross references were not checked` | The Context Map has a schema error. Correct this error first, because the cross-reference rules use the Context Map. |
+| `context-map.yaml: unusable, so cross references were not checked` | The Context Map is missing or has an error. Correct this first, because the cross-reference rules use the Context Map. |
 | `X cites source H77, which exists nowhere in the model` | The `source` ID is incorrect, or the element is not in the model. Use an ID of the model, or use `{doc: …, section: …}`. |
 | `board.md names Hotspot H05, which event-storming.yaml lacks` | The Hotspot is only on the board. Add it to the YAML. It stays open until you make a decision. |
 | `open Hotspots H02, H03 at board status done` | Make the decisions, set the Hotspots to moot or defer them. As an alternative, set the board back to `checkpoint`. |
@@ -143,6 +143,6 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 | A ycore-ddd skill says that BMad is not set up | Run `bmad setup`. The skills do not install software. |
 | A round of a workshop ends without its participant file, or a subagent stops | The facilitator records a blocked round in the iterations log and the memlog. Start the same request again in a new session. The skill continues from the status line and the files. If there is no subagent tool, the roles run one after the other in one context. The result then gets a mark as not independent. |
 | A run stops because of a token limit or a context limit | Start a new session with the same request. The data in the memlogs stay available. In the Coaching path, the skill offers a new session after each round. |
-| `check_report.py` shows missing sections or findings without locations | The skill names the gaps and sends them back to the checker one time. If gaps remain, the frame of the report tells you. |
-| `scope.py` shows a note about a plan without a baseline or a calculated range end | This is a note for the frame of the report. The skill asks you if `HEAD` is the end of the work. It can run the check again with `--to <commit>`. |
+| `check_report.py` shows missing sections or findings without locations | The skill names the gaps and sends them back to the checker one time. If gaps remain in a headless run, they are in `open_questions`, and the run ends as `partial`. |
+| `scope.py` shows a note about a plan without a baseline, or `to_derived` is `true` | The skill puts this data into the frame of the report. The skill asks you if `HEAD` is the end of the work. It can run the check again with `--to <commit>`. |
 | The agent does not find a new skill or a skill with a new name | Start a new agent session. An open session keeps the skill list from its start. |
