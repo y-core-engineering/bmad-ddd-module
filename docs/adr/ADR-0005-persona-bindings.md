@@ -25,6 +25,11 @@ A BMad module cannot supply an override for a skill of a different module.
 
 How to make the bindings is in [page 2 of the guide](../guide/02-install.md#optional-bindings).
 
+## Alternatives
+
+- **A question in `bmad setup` that makes the binding.** The setup only records the answer. It does not start a skill, so `bmad-customize` must make the binding in all cases.
+- **A binding only after the first report of the model check.** The first binding, for the retrospective, operated like this. Then the first retrospective possibly did not use the domain model. Thus a user can make each binding immediately after the setup.
+
 ## Consequences
 
 - An update of BMad does not remove the bindings, because they are not in the skills of BMad.

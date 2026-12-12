@@ -18,6 +18,10 @@ BMad 7 changed parts that this module uses:
 2. The module does not support BMad 6.
 3. The module contains a copy of `memlog.py` from BMad 6.13, with the MIT notice of BMad Code, LLC. `bmad setup` installs it with the other scripts.
 
+## Alternatives
+
+- **Support for BMad 6 and BMad 7.** BMad 6 is out of date. This module uses the current version of BMad, and projects with BMad 6 must upgrade.
+
 ## Consequences
 
 - The skills contain one set of names, paths and handoffs.

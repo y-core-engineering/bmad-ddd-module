@@ -20,6 +20,11 @@ A reader of the model must also know if a missing transport is a gap in the mode
 4. The model makes each hand-over visible. If a Policy reacts to an Event of an upstream context, the design has an entry in `open_for_spec`. The entry contains the ID of the Policy.
 5. The same division applies to a trust boundary. The model records the boundary and the protection need. The architecture selects the mechanism.
 
+## Alternatives
+
+- **The Policy in the design of the context that sends the Event.** The prototype of the format did this. The Policy then called a Command of the other context. This was the opposite of the edge in the Context Map, where the downstream context uses the Event of the upstream context.
+- **Fields for the hand-over on each edge of the Context Map.** Runs with the architect persona asked for this data. But these points are decisions of the architect. An entry in `open_for_spec` is sufficient to make them visible.
+
 ## Consequences
 
 - `validate.py` checks that the Context Map has an edge for each such Policy, and that the entry in `open_for_spec` is there.
