@@ -146,7 +146,7 @@ After an update of the module, run the UX binding, the PM binding and the PO bin
 npx skills update -p
 ```
 
-This command updates all project skills from `skills-lock.json`. If a new version has new settings, run `bmad setup` after the update. This updates `_bmad/`. Then start a new agent session, because an open session keeps the skill list from its start.
+This command updates all project skills from `skills-lock.json`. After each update, run `bmad setup ycore-ddd`. This installs the scripts of the new version in `_bmad/` and asks for new settings. Then run `validate.py --folder docs/ddd`, because a new version can have new validator rules. Then start a new agent session, because an open session keeps the skill list from its start.
 
 ## Next
 
