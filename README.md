@@ -15,7 +15,7 @@ A model review examines the model after each storming. It also examines each pla
 
 ## What a run looks like
 
-This example shows a short version of a Big Picture run in the Fast path. The run starts from an idea file:
+This example shows a Big Picture run in the Fast path. It is not the full conversation. The run starts from an idea file:
 
 ```text
 You:    Run a big picture event storming for docs/idea.md
@@ -63,27 +63,27 @@ Then tell the agent what you want in your own words, or call a skill by its name
 | "Bind the model check to the retrospective" | `ycore-ddd-model-check` | `bmad-retrospective` does not accept an epic that has a high finding without a decision |
 | "Bind the UX to the domain model so Sally, the UX designer, uses our glossary and bounded contexts" | `ycore-ddd-big-picture` | Sally (`bmad-agent-ux-designer`) loads the domain model and uses only the terms of the glossary |
 
-For the details, refer to [Installation](#installation) and [Usage](#usage).
+For more data, refer to [Installation](#installation) and [Usage](#usage).
 
 ## Origin: part of the Y-Core Method, made public
 
-The Y-Core Method is the delivery method of Y-Core Consulting GmbH. It takes a product from the first idea to the epic that is built and examined. The steps between them are the domain model, the architecture and the delivery plan. Each step has its own specialised agents.
+The Y-Core Method is the delivery method of Y-Core Consulting GmbH. It starts with the first idea of a product and ends with a completed and examined epic. The steps between them are the domain model, the architecture and the delivery plan. Each step has special agents.
 
-Y-Core Consulting GmbH publishes the domain model part of the method as this open module. The module has the MIT licence and contains:
+Y-Core Consulting GmbH publishes the domain model part of the method as this open module. The module has the MIT license and contains:
 
-- the Big-Picture Event Storming, which finds the Bounded Contexts
-- the Design-Level Event Storming, which gives the Aggregates, the invariants and the permissions of each context
-- the model review, which examines the model and the planning documents before the next step
-- the domain model check, which compares the code with the model after the build.
+- The Big-Picture Event Storming, which finds the Bounded Contexts
+- The Design-Level Event Storming, which gives the Aggregates, the invariants and the permissions of each context
+- The model review, which examines the model and the planning documents before the next step
+- The domain model check, which compares the code with the model after the build.
 
 The rules of the method did not change:
 
 - The agents ask one question at a time.
-- The agents do not guess.
+- The agents show you each assumption.
 - Each open domain question is a Hotspot, and a person makes the decision.
-- The agent that does a check did not see the work before.
+- A check agent did not see the work before the check.
 
-The method is now a set of BMad skills, so that it operates in the BMad flow. Some parts of the Y-Core Method are not in this module. Examples are the idea analysis, the competitive analysis, the architecture concept, the delivery plan and the security check. If you want to know more about the full method, write to Sebastian Herden at [sebastian.herden@ycore.engineering](mailto:sebastian.herden@ycore.engineering).
+The method is a set of BMad skills. Thus it operates in the BMad flow. Some parts of the Y-Core Method are not in this module. Examples are the idea analysis, the competitive analysis, the architecture concept, the delivery plan and the security check. If you want to know more about the full method, write to Sebastian Herden at [sebastian.herden@ycore.engineering](mailto:sebastian.herden@ycore.engineering).
 
 ## Where it fits in BMad
 
@@ -93,16 +93,16 @@ In BMad 7, the ticket is the spec. `bmad-build` builds from a ticket in the tick
 
 ycore-ddd adds the domain model to the sources of the tickets. Between the model and the tickets there are three optional steps: a PRD, a UX contract and an architecture spine. Do these steps only when the work makes them necessary:
 
-| BMad skill | Role | What it takes from ycore-ddd | When to use it |
+| BMad skill | Role | What it gets from ycore-ddd | When to use it |
 | --- | --- | --- | --- |
-| John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, he shows you this content and does not ask for a brain dump. | The requirements must have much detail: many stakeholders, compliance, integrations or a product launch. |
-| Sally, `bmad-agent-ux-designer` | How the product looks (`DESIGN.md`) and operates (`EXPERIENCE.md`): information architecture, states, key flows and mocks | The glossary for labels and microcopy, and the event flow for the key flows. She does not find the domain model without help. Bind it one time (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources. | The product has a user interface that is important. |
-| Winston, `bmad-agent-architect` | The decisions that keep separately built parts consistent: paradigm, stack and boundaries | The Context Map for the major boundaries, the trust-boundary notes for security, and the `design.md` files for the rules of each part. He also takes the Policies that react to an Event of a different context. They are in the list `Open for spec`, and he decides how the system sends each Event. | More than one person, agent or session builds parts that must fit together. |
-| Sofia, `bmad-agent-po` | The ticket tree: initiative, epics and stories. Each ticket is the spec at its level. | All of it: the idea, the glossary, the Context Map, the `design.md` files and the points in `Open for spec`. If they exist, she also takes the PRD, `DESIGN.md`, `EXPERIENCE.md` and the architecture. | The work is larger than one bounded story. |
+| John, `bmad-agent-pm` | PRD: users, journeys, requirements, invariants and OKRs | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, John shows you this content and does not ask for a brain dump. | The requirements must contain much data: many stakeholders, compliance, integrations or a product launch. |
+| Sally, `bmad-agent-ux-designer` | How the product looks (`DESIGN.md`) and operates (`EXPERIENCE.md`): information architecture, states, key flows and mocks | The glossary for labels and microcopy, and the event flow for the key flows. Without the binding, Sally does not find the domain model. Bind the model one time (installation step 5), or name `ubiquitous-language.md` and `context-map.md` as sources. | The product has a user interface that is important. |
+| Winston, `bmad-agent-architect` | The decisions that make sure that different parts of the system agree: paradigm, stack and boundaries | The Context Map for the primary boundaries, the trust-boundary notes for security, and the `design.md` files for the rules of each part. Winston also gets the Policies that react to an Event of a different context. They are in the list `Open for spec`. Winston makes the decision on how the system sends each Event. | More than one person, agent or session builds parts that must fit together. |
+| Sofia, `bmad-agent-po` | The ticket tree: initiative, epics and stories. Each ticket is the spec at its level. | All of it: the idea, the glossary, the Context Map, the `design.md` files and the points in `Open for spec`. If they are available, Sofia also gets the PRD, `DESIGN.md`, `EXPERIENCE.md` and the architecture. | The work is larger than one bounded story. |
 
 After each of these documents, `ycore-ddd-model-review` compares the document with the model. It answers these questions:
 
-- Do the IDs in the document exist?
+- Are the IDs of the document in the model?
 - Does the document disagree with a decision?
 - Does the document contain the invariants?
 
@@ -110,7 +110,7 @@ After the binding, John and Sally start the review themselves. After the work of
 
 Two steps are important for the subsequent model check:
 
-- Tell Winston to write a table with the columns `Context` and `Path` in the architecture spine. The table gives the folder or module of each Bounded Context, and the model check uses it to assign the code to the contexts. As an alternative, keep the same table as `code-map.md` in the domain model folder.
+- Tell Winston to write a table with the columns `Context` and `Path` in the architecture spine. The table gives the folder or module of each Bounded Context. The model check uses it to find the context of each file. As an alternative, keep the same table as `code-map.md` in the domain model folder.
 - Use the terms of the glossary in the tickets. Then the model check can compare the names in the code with the model.
 
 | Skill | What it produces | Typical request |
@@ -124,21 +124,23 @@ The model files are YAML, and a schema validates them. Scripts generate the Mark
 
 ## Documentation
 
-The [guide](docs/guide/README.md) explains the module step by step with one example:
+The [guide](docs/guide/README.md) shows how to use the module, step by step, with one example:
 
-- [the concepts](docs/guide/01-concepts.md)
-- [the setup](docs/guide/02-install.md)
-- [a tour of the completed example model](docs/guide/03-running-example.md)
-- [how to run a Big Picture](docs/guide/04-howto-big-picture.md)
-- [how to run a Design Level](docs/guide/05-howto-design-level.md)
-- [how to build and check](docs/guide/06-howto-build-and-check.md)
-- [maintenance, CI and troubleshooting](docs/guide/07-maintain-and-troubleshoot.md).
+- [The concepts](docs/guide/01-concepts.md)
+- [The setup](docs/guide/02-install.md)
+- [A tour of the completed example model](docs/guide/03-running-example.md)
+- [How to run a Big Picture](docs/guide/04-howto-big-picture.md)
+- [How to run a Design Level](docs/guide/05-howto-design-level.md)
+- [How to build and check](docs/guide/06-howto-build-and-check.md)
+- [Maintenance, CI and troubleshooting](docs/guide/07-maintain-and-troubleshoot.md).
 
 The [notation reference](docs/notation.md) contains each file, field and validator rule.
 
+An AI agent helped to write this README and the guide. The agent compared the text with the rules and the dictionary of ASD-STE100 Simplified Technical English, Issue 9. The terms of Domain-Driven Design, BMad and software are technical nouns and technical verbs. We do not declare that the text fully agrees with the standard.
+
 ## Status
 
-The module is a beta version. Version 0.3.0 changed the format: the domain model is now YAML, and scripts generate the Markdown and the diagrams from it. The module does not convert models from version 0.2. For such a model, run the Big Picture again.
+The module is a beta version. Version 0.3.0 changed the format: the domain model is YAML, and scripts generate the Markdown and the diagrams from it. The module cannot use models from version 0.2. If you have such a model, run the Big Picture again.
 
 These limits are known:
 
@@ -147,18 +149,18 @@ These limits are known:
 - There is no special notation for failure Events.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
-For the reason for the format, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
+To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
 
 ## Requirements
 
 - BMad 7. Refer to [BMad version](#bmad-version).
 - [uv](https://docs.astral.sh/uv/). Each skill runs its own scripts and the shared BMad scripts with `uv run`. `uv` supplies Python 3.11 or later for them.
 - The Python packages `pyyaml` and `jsonschema`. `validate.py` and `render.py` declare them, and `uv` gets them on the first run. For this, a network connection or a cache is necessary.
-- Node and Chrome or Chromium, only for the SVG images in the generated Markdown. Without them there are no images, but the model stays valid. `render.py markdown --check --no-images` ignores the images.
+- Node and Chrome or Chromium, only for the SVG images in the generated Markdown. Without them there are no images, but the model stays correct. `render.py markdown --check --no-images` ignores the images.
 - Git. The model check gets its scope from commits, and `bmad-build` ends with a commit.
-- An agent that can run subagents. The workshops run their teams of experts and their reviewers as subagents. The model review and the model check each run in a fresh subagent.
+- An agent that can run subagents. The workshops run their teams of experts and their reviewers as subagents. The model review and the model check each run in a new subagent.
 
-We tested the module with Claude Code and OpenCode. `npx skills add` also installs it for other agents that read Agent Skills, such as Codex, Cursor or ZCode. We did not test these agents.
+We did tests of the module with Claude Code and OpenCode. `npx skills add` also installs it for other agents that read Agent Skills, for example Codex, Cursor or ZCode. We did no tests with these agents.
 
 If an agent has no subagents, the skills run the roles one after the other in the same context. The skills then mark the result as not independent. If an agent has no question tool, the skills ask in plain text.
 
@@ -209,30 +211,30 @@ If an agent has no subagents, the skills run the roles one after the other in th
    claude "/ycore-ddd-model-check bind the retrospective"
    ```
 
-   The skill writes a team override through `bmad-customize`, because a module cannot supply overrides for other skills. If you do not do this step now, the model check offers it one time after its first final report.
+   The skill writes a team override through `bmad-customize`, because a module cannot supply overrides for other skills. If you do not do this step, the model check offers it one time after its first final report.
 
-5. Optional: bind Sally, the UX designer, to the domain model. Then each UX run with Sally loads the glossary, the Context Map, the event flow and the designs. She uses only the terms of the glossary in screens, labels and microcopy. She arranges the screens and flows along the Bounded Contexts.
+5. Optional: bind Sally, the UX designer, to the domain model. Then each UX run with Sally loads the glossary, the Context Map, the event flow and the designs. Sally uses only the terms of the glossary in screens, labels and microcopy. The screens and flows agree with the Bounded Contexts.
 
-   You can do this step during the setup or at a later time. The domain model files are not necessary at this time. When Sally starts, she reads the files that exist.
+   You can do this step during the setup or after it. The domain model files are not necessary for this step. When Sally starts, the agent reads the files that are available.
 
    ```bash
    claude "/ycore-ddd-big-picture bind the ux to the domain model"
    ```
 
-   This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-ux-designer.toml` with the paths of your domain model folder. If you move that folder, do the binding again. A document that you start in `bmad-facilitate` without Sally does not get the model. If you do not do this step now, the Big Picture offers it one time when it is complete.
+   This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-ux-designer.toml` with the paths of your domain model folder. If you move that folder, do the binding again. A document that you start in `bmad-facilitate` without Sally does not get the model. If you do not do this step, the Big Picture offers it one time when the run is done.
 
-6. Optional: bind John, the product manager, to the domain model. Then each product document that he creates (a PRD, a brief or a pitch) starts from the model.
+6. Optional: bind John, the product manager, to the domain model. Then each product document that John makes (a PRD, a brief or a pitch) starts from the model.
 
-   Without the binding, his templates start with a brain dump. They ask again why the product exists, who uses it and how it operates. You answered these questions in the Big Picture interview.
+   Without the binding, the templates of John start with a brain dump. They ask again about the purpose, the users and the operation of the product. You answered these questions in the Big Picture interview.
 
    With the binding, John does these steps:
 
-   - He reads the brief, the Event Storming, the glossary, the Context Map and the designs.
-   - He shows you the decisions that they contain, section by section.
-   - He asks only about the points that the model leaves open, such as OKRs and their measures.
-   - He sends a contradiction or a missing term back to the domain model as a Hotspot.
-   - If a design contains a decision on a point that the Big Picture left open, he obeys the design.
-   - Before each document, he runs `validate.py --status`. If there are open Big-Picture gaps or an incomplete context, he recommends the revision first.
+   - John reads the brief, the Event Storming, the glossary, the Context Map and the designs.
+   - John shows you the decisions that they contain, section by section.
+   - John asks only about the points that the model does not contain, for example OKRs and their measures.
+   - If there is a contradiction or a missing term, John sends it back to the domain model as a Hotspot.
+   - If a design contains a decision on an open point of the Big Picture, John obeys the design.
+   - Before each document, John runs `validate.py --status`. If there are open Big-Picture gaps or contexts that are not done, John recommends the revision first.
 
    The binding of Sally (step 5) does the same status check before UX work.
 
@@ -240,28 +242,28 @@ If an agent has no subagents, the skills run the roles one after the other in th
    claude "/ycore-ddd-big-picture bind the pm to the domain model"
    ```
 
-   This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-pm.toml`. If you move the domain model folder, do the binding again. If you do not do this step now, the Big Picture offers it one time when it is complete.
+   This binding is also a team override through `bmad-customize`. The skill writes it to `_bmad/custom/bmad-agent-pm.toml`. If you move the domain model folder, do the binding again. If you do not do this step, the Big Picture offers it one time when the run is done.
 
-If you start a ycore-ddd skill without BMad, the skill tells you and refers to this section. The skills do not install software. To see and change the settings at a later time, run `bmad setup ycore-ddd`.
+If you start a ycore-ddd skill without BMad, the skill tells you and refers to this section. The skills do not install software. To see and change the settings after the setup, run `bmad setup ycore-ddd`.
 
 ### BMad version
 
-ycore-ddd must have BMad 7.0.0 or later. The module record contains this requirement, and `bmad setup` tells you if the installed `bmad` is too old. The module uses these parts of BMad 7:
+ycore-ddd must have BMad 7.0.0 or later. The module record contains this requirement, and `bmad setup` tells you if the version of the installed `bmad` is not sufficient. The module uses these parts of BMad 7:
 
-- module records with `bmod.toml`
-- the shared scripts in `_bmad/scripts/`
-- a method that builds from the ticket tree, with build plans that contain a `baseline_revision`.
+- Module records with `bmod.toml`
+- The shared scripts in `_bmad/scripts/`
+- A method that builds from the ticket tree, with build plans that contain a `baseline_revision`.
 
 The module does not operate with BMad 6.
 
 To upgrade a project from BMad 6:
 
 1. Install BMad 7 and this module again, as in steps 1 and 2.
-2. Run `claude "bmad setup"`. It offers to delete skills that BMad 7 does not use, such as `bmad-spec`, `bmad-ux` and `bmad-architecture`. It also installs the memlog script, which is not a part of BMad 7.
-3. If the project has `epics.md`, `sprint-status.yaml` or an older ticket layout, run `claude "bmad migrate method"`. The model check finds the files of an epic only through the build plans in the ticket tree.
-4. If you had a binding for `bmad-ux`, bind the UX again (installation step 5). The old `_bmad/custom/bmad-ux.toml` has no effect now. The retrospective binding continues to operate.
+2. Run `claude "bmad setup"`. It offers to delete skills that BMad 7 does not use, for example `bmad-spec`, `bmad-ux` and `bmad-architecture`. It also installs the memlog script, which is not a part of BMad 7.
+3. If the project has `epics.md`, `sprint-status.yaml` or the ticket layout of a version before BMad 7, run `claude "bmad migrate method"`. The model check finds the files of an epic only through the build plans in the ticket tree.
+4. If you had a binding for `bmad-ux`, bind the UX again (installation step 5). The file `_bmad/custom/bmad-ux.toml` has no effect in BMad 7. The retrospective binding continues to operate.
 
-The domain model files and their memlogs do not change. Keep one BMad version for each project. If BMad skills of an older version are installed globally, the agent also finds their old steps. To see the installed modules and versions, run `claude "bmad status"`.
+The domain model files and their memlogs do not change. Keep one BMad version for each project. If skills from BMad 6 are installed globally, the agent also finds the steps of that version. To see the installed modules and versions, run `claude "bmad status"`.
 
 ### Updating
 
@@ -290,19 +292,23 @@ Run a big picture event storming for docs/product-brief.md
 
 First, the skill asks what is at stake: a hobby, an internal tool or a product launch. The answer sets the depth of the run. The skill reads the data that the project and the environment contain. Then it asks you about the remaining points, one question at a time.
 
-When you approve the brief, the skill writes it to `workshop-brief.md`. The brief contains the scope from the start Event to the end Event, the Domain Experts, the external systems and the open points. Then a team of agents does six rounds: Events, timeline, Hotspots, Commands and Policies, Bounded Contexts with the Context Map, and the glossary.
+After your approval, the skill writes the brief to `workshop-brief.md`. The brief contains the scope from the start Event to the end Event, the Domain Experts, the external systems and the open points. Then a team of agents does six rounds: Events, timeline, Hotspots, Commands and Policies, Bounded Contexts with the Context Map, and the glossary.
 
 After each round, the facilitator puts the new Hotspots into three groups:
 
 - Domain questions go to you. Examples are the scope, a context boundary, a term or a protection need.
-- Technical details go to the spec under `Open for spec`. Examples are formats or exit codes.
+- Technical data go to the spec in `Open for spec`. Examples are formats or exit codes.
 - If the sources contain the answer, the facilitator answers the question.
 
-For a domain Hotspot, you have three options. You can decide it. You can declare it moot. You can defer it with an assumption, an owner and a target step.
+For a domain Hotspot, you have three options:
+
+- Make a decision.
+- Declare the Hotspot moot.
+- Defer the Hotspot with an assumption, an owner and a target step.
 
 A Hotspot can also stay open, for example in a headless run. Then `event-storming.yaml` contains it with `status: open`, the assumption for the subsequent work and the elements that it blocks. When the board says `done`, `validate.py` reports each open Hotspot.
 
-Each question tells you its subject, who raised it and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Before the handover, reviewer agents with a fresh context examine the boundaries, the sources and the usability.
+Each question tells you its subject, the role that found it and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Before the handover, reviewer agents with a fresh context examine the boundaries, the sources and the usability.
 
 ![States of a Big Picture run](docs/diagrams/big-picture-states.svg)
 
@@ -322,17 +328,17 @@ Each full run examines one context in seven rounds:
 
 1. Commands, and who has permission to issue them
 2. Aggregates
-3. invariants, with the mark `❗🔒` if they are important for security
+3. Invariants, with the mark `❗🔒` if they are important for security
 4. Policies and Read Models
 5. External Systems behind ACLs
-6. abuse cases along STRIDE
-7. the synthesis.
+6. Abuse cases along STRIDE
+7. The synthesis.
 
-The skill asks you about the domain Hotspots: an Aggregate boundary, an invariant, a permission or a defence. Storage, formats and frameworks go to `Open for spec`. For a hobby project, the catalog recommends lean notes.
+The skill asks you about the domain Hotspots: an Aggregate boundary, an invariant, a permission or a defense. Storage, formats and frameworks go to `Open for spec`. For a hobby project, the catalog recommends lean notes.
 
 The result is a `design.yaml` for each context, which a schema validates. The scripts generate a `design.md` and diagrams from it. Sofia, Winston and the model check can read these files.
 
-A design can show that the Big Picture is incorrect or incomplete. For example, an Event is missing, or an edge of the Context Map does not carry the data for a Policy. A term or a boundary can also be incorrect. The skill does not hide such a gap. It records the gap in `big_picture_gaps` of the `design.yaml`, with an ID (`BC##-U##`), the related Big-Picture IDs and `status: open`.
+A design can show that the Big Picture is incorrect or that data are missing. For example, an Event is missing, or an edge of the Context Map does not show the data that a Policy uses. A term or a boundary can also be incorrect. The skill records such a gap in `big_picture_gaps` of the `design.yaml`, with an ID (`BC##-U##`), the related Big-Picture IDs and `status: open`.
 
 When a gap is open, the context is not done. `validate.py --status` shows it in the list `big_picture_revision_needed`. The sequence is then:
 
@@ -348,22 +354,22 @@ When a gap is open, the context is not done. `validate.py --status` shows it in 
 Review the domain model
 ```
 
-The Big Picture and each context of the Design Level end with this review. They start it themselves after the final acceptance. The review runs in a fresh subagent. It looks for problems that `validate.py` and the reviewer gate of the run do not find:
+The Big Picture and each context of the Design Level end with this review. The skills start the review after the final acceptance. The review runs in a new subagent. It looks for problems that `validate.py` and the reviewer gate of the run do not find:
 
-- a decision that is in the log but not in the model
-- a gap that is not in `big_picture_gaps`, or an element that exists only to satisfy a rule
-- a name that does not agree with its element
-- a domain question that the facilitator decided without you.
+- A decision that is in the log but not in the model
+- A gap that is not in `big_picture_gaps`, or an element that has no purpose other than to obey a rule
+- A name that does not agree with its element
+- A domain question that the facilitator answered without you.
 
-In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs exist and that the document contains the invariants. It also looks for contradictions between the document and a decided Hotspot or a design. After the binding, John and Sally run the review after each document that they write.
+In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison. After the binding, John and Sally run the review after each document that they write.
 
-Each finding gives its evidence, its cause, the next step and who makes the decision. If the cause is in the module itself, the finding goes to a separate list for the issue tracker of the module. Then the skill asks you for a decision on each high and medium finding. For the code, use the model check (section 5).
+Each finding gives its source, its cause, the next step and the person who makes the decision. If the cause is in the module, the finding goes to a different list for the issue tracker of the module. Then the skill asks you for a decision on each high and medium finding. For the code, use the model check (section 5).
 
 ### 4. Build with BMad
 
 For one bounded story, `bmad-build` builds directly from your request. Name the domain model in the request.
 
-For larger work, Sofia (`bmad-agent-po`) writes the initiative ticket or the epic ticket from the idea and the domain model. She divides it into stories, and `bmad-build` builds them one by one. If the work makes them necessary, write a PRD, a UX contract and an architecture spine first. Refer to [Where it fits in BMad](#where-it-fits-in-bmad). ycore-ddd does not change how these skills operate.
+For larger work, Sofia (`bmad-agent-po`) writes the initiative ticket or the epic ticket from the idea and the domain model. Sofia divides it into stories, and `bmad-build` builds them one by one. If the work makes them necessary, write a PRD, a UX contract and an architecture spine first. Refer to [Where it fits in BMad](#where-it-fits-in-bmad). ycore-ddd does not change how these skills operate.
 
 ### 5. Model check: does the code still reflect the model?
 
@@ -373,15 +379,15 @@ Check epic 3 against the domain model
 
 The check runs in a subagent that did not see the build. An agent that built the code reads the code through its plan, and thus it does not see some errors. The check compares the code with the glossary, the Context Map and the designs. It has five parts:
 
-- terms
-- context boundaries
-- invariants
-- coupling between contexts
-- domain logic in the code that is not in the model.
+- Terms
+- Context boundaries
+- Invariants
+- Coupling between contexts
+- Domain logic in the code that is not in the model.
 
-Each finding gives a location in the code and the related element in the model. The skill does not repair the code. It asks you for a decision on each high and medium finding. You can repair the code, update the model or accept the deviation with a reason. The skill records an accepted deviation, and subsequent checks do not report it again.
+Each finding gives a location in the code and the related element in the model. The skill does not repair the code. It asks you for a decision on each high and medium finding. You can repair the code, update the model or accept the deviation. If you accept a deviation, tell the skill why. The skill records an accepted deviation, and subsequent checks do not report it again.
 
-For an epic, the check gets the changed files from the build plans in the `tickets/` folder of the epic. The range is from the oldest `baseline_revision` to `HEAD`. A table with the columns `Context` and `Path` assigns the files to the contexts. The table is in `code-map.md` or in the architecture document. If there is no table, the skill offers to write `code-map.md` with you.
+For an epic, the check gets the changed files from the build plans in the `tickets/` folder of the epic. The range is from the first `baseline_revision` to `HEAD`. A table with the columns `Context` and `Path` gives the context of each file. The table is in `code-map.md` or in the architecture document. If there is no table, the skill offers to write `code-map.md` with you.
 
 If you bind the check to `bmad-retrospective` (installation step 4), each retrospective reads the report. The retrospective does not accept an epic that has a high finding without a decision.
 
@@ -420,13 +426,13 @@ Accept the defaults. The domain model then goes into `docs/ddd`.
 claude "/ycore-ddd-big-picture docs/idea.md"
 ```
 
-Answer "hobby" to the stakes question. When the skill asks, select DDD-lite and the Fast path. The rounds then run without a stop, and you decide the domain Hotspots in one final acceptance.
+Answer "hobby" to the stakes question. When the skill asks, select DDD-lite and the Fast path. The rounds then run without a stop, and you make the decisions on the domain Hotspots in one final acceptance.
 
-This small idea also causes many questions when the view of a user and the view of an operator come together. Examples are:
+This small idea causes many questions when the view of a user and the view of an operator come together. Examples are:
 
 - Does the line end with a newline?
 - Which exit code does a closed pipe cause?
-- Can colour codes go into a pipe?
+- Can color codes go into a pipe?
 
 Most of these questions are technical and go to `Open for spec`. The skill asks you only domain questions, for example what "output" and "end" mean to each side.
 
@@ -438,7 +444,7 @@ The result is `context-map.yaml`, `glossary.yaml` and `event-storming.yaml` in `
 claude "/ycore-ddd-design-level"
 ```
 
-The skill reads the Big Picture and makes the catalog of contexts with you. Then it writes a `design.yaml` for each context, with the Commands, the invariants and their sources. For each context, the catalog recommends a full team run or a lean note. For this idea, a lean note is a good choice. Each context that gets the status `done` also gets a model review.
+The skill reads the Big Picture and makes the catalog of contexts with you. Then it writes a `design.yaml` for each context, with the Commands, the invariants and their sources. For each context, the catalog recommends a full team run or a lean note. For this idea, a lean note is sufficient. Each context that gets the status `done` also gets a model review.
 
 ### 3. Build the MVP
 
@@ -448,7 +454,7 @@ Start a new session for the build:
 claude "/bmad-build build the program described in docs/idea.md with the domain model in docs/ddd"
 ```
 
-`bmad-build` plans the work, writes the code with tests, reviews it and commits it. It does not push. Your Hotspot decisions and the points under `Open for spec` are part of its input. An example is the exit code for a closed pipe.
+`bmad-build` plans the work, writes the code with tests, reviews it and commits it. It does not push. Your Hotspot decisions and the points in `Open for spec` are part of its input. An example is the exit code for a closed pipe.
 
 This is one bounded story, and thus a ticket is not necessary. For a larger product, Sofia writes the tickets first. If necessary, John writes a PRD and Winston writes an architecture spine before that. After the build, the program prints `hello world` when you call it from the shell.
 
@@ -458,7 +464,7 @@ This is one bounded story, and thus a ticket is not necessary. For a larger prod
 claude "/ycore-ddd-model-check codebase"
 ```
 
-First, the skill offers to write `code-map.md`, which assigns the code to the contexts. For one program, the table has one row. Then a checker with a fresh context compares the code with the glossary, the Context Map and the design. It writes a report to `_bmad-output/ddd-reviews/`. Each finding gives the location in the code and the related element in the model.
+First, the skill offers to write `code-map.md`, which gives the context of each path. For one program, the table has one row. Then a checker with a fresh context compares the code with the glossary, the Context Map and the design. It writes a report to `_bmad-output/ddd-reviews/`. Each finding gives the location in the code and the related element in the model.
 
 Make a decision on each high and medium finding:
 
@@ -468,7 +474,7 @@ Make a decision on each high and medium finding:
 
 ### 5. Optional: extend the MVP
 
-With [`examples/hello-world/extension.md`](examples/hello-world/extension.md), the program greets a person by name. The first idea excluded parameters. Thus the change starts in the model and not in the code:
+With [`examples/hello-world/extension.md`](examples/hello-world/extension.md), the program greets a person by name. The first idea did not include parameters. Thus the change starts in the model and not in the code:
 
 ```bash
 curl -fsSL -o docs/extension.md https://raw.githubusercontent.com/y-core-engineering/bmad-ddd-module/main/examples/hello-world/extension.md
@@ -478,7 +484,7 @@ claude "/bmad-build build the change in docs/extension.md with the domain model 
 claude "/ycore-ddd-model-check codebase"
 ```
 
-The update runs one revision round for the part that the extension changes. You decide the domain questions before an agent writes code. Examples are the new parameter and its term in the glossary. Other examples are Hotspots such as an empty name, a name with spaces or a very long name.
+The update runs one revision round for the part that the extension changes. You answer the domain questions before an agent writes code. Examples are the new parameter and its term in the glossary. Other examples are Hotspots about an empty name, a name with spaces or a very long name.
 
 To see the purpose of the model check, try the short path one time. Build the extension directly from `docs/extension.md` with `bmad-build`, and do not update the model. The check then reports the name parameter as domain logic that is not in the model. The finding gives the location in the code and the correct location in the model.
 
@@ -495,13 +501,13 @@ The two workshops have three intents, as the BMad planning skills do:
 The workshops have two working modes:
 
 - **Coaching path:** The skill does the full interview. It stops after each round and asks you about the Hotspots of that round.
-- **Fast path:** The skill writes a draft of the brief or the catalog with `[ASSUMPTION]` tags. Then it does the rounds, the draft artifacts and the reviews without a stop. At the end there is one final acceptance, or one for each context in the Design Level. There you decide all assumptions and all Hotspots.
+- **Fast path:** The skill writes a draft of the brief or the catalog with `[ASSUMPTION]` tags. Then it does the rounds, the draft artifacts and the reviews without a stop. At the end there is one final acceptance, or one for each context in the Design Level. There you make the decision on all assumptions and all Hotspots.
 
 The Fast path has fewer stops, but you make the same decisions. The two modes have these rules in common:
 
 - They start with the question what is at stake: a hobby, an internal tool or a product launch. The answer sets the depth.
 - They read the project and the environment before they ask.
-- They ask you only domain questions. Technical details go to the tickets and the architecture under `Open for spec`.
+- They ask you only domain questions. Technical data go to the tickets and the architecture in `Open for spec`.
 
 With Claude Code, the Hotspots are questions with options that you can select. In a headless run, for example in an automatic build loop, the workshops stop at the first point where your answer is necessary. The model check runs fully and gives its result as JSON.
 
@@ -509,9 +515,9 @@ The memlogs in the domain model folder contain the decisions. You can customize 
 
 ## Continuing an interrupted run
 
-A workshop session can end too early, for example when you cancel it during the final acceptance. You do not lose data that is in the log. There are two methods to continue.
+A workshop session can end before the run is done, for example when you cancel it during the final acceptance. The data in the memlogs stay available. There are two methods to continue.
 
-**Method 1: open the Claude Code session again.** In the project directory, `claude --continue` opens the last session, and `claude --resume` shows a list of sessions. In the VS Code extension, open the session from the list of past conversations. Then tell the agent to continue.
+**Method 1: open the Claude Code session again.** In the project directory, `claude --continue` opens the last session, and `claude --resume` shows a list of sessions. In the VS Code extension, open the session from the list of conversations. Then tell the agent to continue.
 
 **Method 2: start the skill again with the same input:**
 
@@ -521,11 +527,11 @@ A workshop session can end too early, for example when you cancel it during the 
 
 The workshops use the files in the domain model folder to find the next step. They do not use the conversation. The first line of `board.md` contains the status: `round <N>`, `checkpoint`, `revision <N>`, `review` or `done`. In the Design Level, each context has its own board.
 
-- **`checkpoint`:** The skill asks only about the Hotspots that have no result. Then it completes the artifacts that exist and does not write them again.
+- **`checkpoint`:** The skill asks only about the Hotspots that have no result. Then it completes the available artifacts and does not write them again.
 - **`review`:** The skill runs the reviewer gate first.
 - **A round folder after the last completed round:** This round is not complete. The skill assigns only the missing or empty contributions again.
 
-The skill reads your earlier answers from the memlogs (`big-picture.memlog.md`, `design-level.memlog.md`, `<context>/design.memlog.md`). If you gave an answer immediately before the session ended, it is possibly not in the memlog. Then the skill asks about that Hotspot again.
+The skill reads your previous answers from the memlogs (`big-picture.memlog.md`, `design-level.memlog.md`, `<context>/design.memlog.md`). If you gave an answer immediately before the session ended, it is possibly not in the memlog. Then the skill asks about that Hotspot again.
 
 ## What lands where
 
@@ -577,4 +583,4 @@ The diagrams in this README are SVG files. Their Mermaid sources are in `docs/di
 
 ## Licence
 
-The module has the MIT licence. Refer to [LICENSE](LICENSE). The licence applies to this module. It does not apply to the name Y-Core and to the parts of the Y-Core Method that are not in this module.
+The module has the MIT license. Refer to [LICENSE](LICENSE). The license applies to this module. It does not apply to the name Y-Core and to the parts of the Y-Core Method that are not in this module.

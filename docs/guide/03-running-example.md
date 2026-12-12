@@ -2,7 +2,7 @@
 
 The example is a small web shop. Customers place and cancel orders. The shop invoices each placed order. An external payment provider settles the invoices. The full idea is [`idea.md`](../domain-model-format/example/idea.md). The completed model is the folder [`docs/domain-model-format/example/`](../domain-model-format/example/).
 
-This page explains the model file by file. Thus you know the result before the next pages show the procedure. The paths on this page are relative to the example folder. A run also makes a board, round files, memlogs and reports of the reviewers.
+This page shows the model file by file. Thus you know the result before the next pages show the procedure. The paths on this page are relative to the example folder. A run also makes a board, round files, memlogs and reports of the reviewers.
 
 ## The idea
 
@@ -29,7 +29,7 @@ Orders and invoices are kept apart: what the customer ordered, and what the shop
 
 (This page does not show the section *Flow* of [`idea.md`](../domain-model-format/example/idea.md). It has four steps: place an order, invoice it, record the payment, and cancel.)
 
-The section *Result* contains constraints (ten years, no card data). In the model, they become `CON01` and reasons for protection. The section *Not part of the idea* (delivery, discounts, stock) limits the scope.
+The section *Result* contains constraints (ten years, no card data). In the model, they become `CON01` and the source of the protection needs. The section *Not part of the idea* (delivery, discounts, stock) limits the scope.
 
 ## Step 1: the Big Picture produces three files
 
@@ -51,15 +51,15 @@ edges:
 
 Each context contains these data:
 
-- its `subdomain`, with the reason in `event-storming.yaml`
-- the most sensitive data that it holds
-- its protection need and the source of this need.
+- Its `subdomain`, with an explanation in `event-storming.yaml`
+- The most sensitive data that it holds
+- Its protection need and the source of this need.
 
 Each edge has a pattern and shows if it goes across a trust boundary. The generated `context-map.md` has the same content as tables, and then the map:
 
 ![Context Map](../domain-model-format/example/diagrams/context-map.svg)
 
-Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider is outside, behind an Anti-Corruption Layer and across a trust boundary (the thick red arrow). Billing must not trust the data that comes from it.
+Ordering is the Core context and publishes placed orders to Billing (`K-01`). The payment provider is an external system, behind an Anti-Corruption Layer and across a trust boundary (the thick red arrow). Billing must not trust the data that comes from it.
 
 ### `glossary.yaml`: one meaning per term and context
 
@@ -109,12 +109,12 @@ timeline:
 
 ![Event flow](../domain-model-format/example/diagrams/event-flow.svg)
 
-The renderer sets the colours and shapes (Actor, Command, Event, Policy, External System, Read Model). It puts the Events into groups by their context. The policy `P01` is the arrow from Ordering to Billing.
+The renderer sets the colors and shapes (Actor, Command, Event, Policy, External System, Read Model). It puts the Events into groups by their context. The policy `P01` is the arrow from Ordering to Billing.
 
 The goals of the Actors use the terms of GRL, the goal language of URN:
 
-- a `goal`
-- a `softgoal` for a quality ("Ordering feels quick", shown as a cloud)
+- A `goal`
+- A `softgoal` for a quality ("Ordering feels quick", shown as a cloud)
 - `decomposes` for sub-goals
 - `means_to` on a Command
 - `contributions` with a GRL type.
@@ -131,7 +131,7 @@ The example has one Hotspot, and it is deferred:
 |---|---|---|---|
 | H01 | Does a cancelled order still produce an invoice? | deferred | assumption: A cancelled order voids its invoice; owner: Product owner; target step: Design-Level of Billing |
 
-The user agreed to defer it, with an assumption, an owner and the step where it returns. The field `target_context: BC02` refers to the design that must close it.
+The user agreed to defer it, with an assumption, an owner and the step in which the question comes back. The field `target_context: BC02` refers to the design that must close it.
 
 ## Step 2: the Design Level plans in a catalog
 
@@ -144,10 +144,10 @@ The user agreed to defer it, with an assumption, an owner and the step where it 
 
 This table is only a part of the generated table. The full table also has columns for the folder, the MVP flag, the Hotspots, the External Systems and the design status. The catalog also contains these data:
 
-- the constraints (`CON01`: "Orders must be traceable for 10 years", with its source)
-- the team of Domain Experts for each context
-- the Hotspots that block a run
-- the working mode.
+- The constraints (`CON01`: "Orders must be traceable for 10 years", with its source)
+- The team of Domain Experts for each context
+- The Hotspots that block a run
+- The working mode.
 
 ## Step 3: a design per context
 
@@ -178,7 +178,7 @@ Read the design from the bottom to the top:
 - The abuse case tells you how a person can misuse the feature. Its STRIDE classes are Elevation of privilege and Tampering. It names the invariant that prevents the abuse (`BC01-INV02`, with the mark `security: true`).
 - That invariant refers to the Command that it comes from.
 - For each constraint of the context, there is an invariant that refers to it (`BC01-INV03` for `CON01`).
-- The Command tells you who has permission to issue it and on which Aggregate it acts. `allowed_in` gives the states in which it is permitted, and `moves_to` gives the subsequent state.
+- The Command tells you who has permission to issue it and which Aggregate it changes. `allowed_in` gives the states in which it is permitted, and `moves_to` gives the subsequent state.
 
 These are the generated pictures of the flow and the states:
 
@@ -188,7 +188,7 @@ These are the generated pictures of the flow and the states:
 
 ### The lean design of Billing (`bc02-billing/design.yaml`)
 
-Billing is Supporting. Thus it gets a lean design without a team run, and `why_lean` gives the reason. A lean design contains at least the Aggregates, the Commands, the External Systems and the Hotspots, with the necessary invariants.
+Billing is Supporting. Thus it gets a lean design without a team run, and `why_lean` tells you why. A lean design must contain the Aggregates, the Commands, the External Systems and the Hotspots, with the necessary invariants.
 
 A Policy is part of the context that reacts. `BC02-P01` reacts to `E01`, an Event of the upstream context Ordering. Thus the validator makes sure that there is an edge from Ordering to Billing (`K-01`). Ordering does not call Billing. The transport of the Event is a technical question. It is in the list `open_for_spec`, where Winston finds it.
 
@@ -210,14 +210,14 @@ abuse_cases:
      prevented_by: X01, protection_need: High}
 ```
 
-Billing is behind a trust boundary (`K-02`). Thus the validator must find at least one abuse case in its design.
+Billing is behind a trust boundary (`K-02`). Thus its design must contain one or more abuse cases.
 
 ## What the validator checks across the files
 
 Run `validate.py --folder example`. The validator then examines each link:
 
 - Each `from` must refer to a Big-Picture element.
-- Each `source` must refer to an ID that exists.
+- Each `source` must refer to an ID of the model.
 - The `when` of each Policy must refer to an Event of the same design or of an upstream context.
 - Each deferred Hotspot must refer to its target.
 
@@ -225,13 +225,13 @@ For the full list of rules, refer to [`docs/notation.md`](../notation.md#what-th
 
 To see an example, change `E01` to `E99` only in `event-storming.yaml`. The validator then reports errors. Two of them are:
 
-- for the design of Ordering: `E01 is not an Event of event-storming.yaml`
-- for the design of Billing: `BC02-P01 reacts to E01, not an Event of this file or of an upstream context`.
+- For the design of Ordering: `E01 is not an Event of event-storming.yaml`
+- For the design of Billing: `BC02-P01 reacts to E01, not an Event of this file or of an upstream context`.
 
 ## Where to go from here
 
 | You want | Go to |
 |---|---|
-| to make files like these from your own idea | [4. Big Picture](04-howto-big-picture.md), then [5. Design Level](05-howto-design-level.md) |
+| to make such files from your idea | [4. Big Picture](04-howto-big-picture.md), then [5. Design Level](05-howto-design-level.md) |
 | to use them in a build | [6. Build and check](06-howto-build-and-check.md) |
 | the full field list | [`docs/notation.md`](../notation.md) |

@@ -14,7 +14,7 @@ This page follows one run from the idea to the accepted model. It uses the shop 
 Run a big picture event storming for docs/idea.md
 ```
 
-Give this request to your agent in a project that contains the module ([page 2](02-install.md)). Answer some questions and approve a brief. In the Coaching path, you then answer the Hotspots after each round. In the Fast path, you answer them one time at the end. The result goes into the domain model folder (`docs/ddd` by default):
+Give this request to your agent in a project that contains the module ([page 2](02-install.md)). Answer some questions and give your approval for the brief. In the Coaching path, you then answer the Hotspots after each round. In the Fast path, you answer them one time at the end. The result goes into the domain model folder (`docs/ddd` by default):
 
 ```text
 context-map.yaml  glossary.yaml  event-storming.yaml      the model (source)
@@ -27,20 +27,20 @@ A larger domain makes the run longer and uses more tokens. Each round runs one s
 
 ## 1. Write the idea down
 
-The skill accepts all types of text: a product brief, a PRFAQ, a draft of a PRD or a page of notes. If you do not name a file, the skill looks for files with the names `*brief*`, `*prfaq*`, `*prd*`, `*idea*` and `*vision*`. Then it asks you to confirm the file.
+The skill accepts all types of text: a product brief, a PRFAQ, a draft of a PRD or a page of notes. If you do not name a file, the skill looks for files with the names `*brief*`, `*prfaq*`, `*prd*`, `*idea*` and `*vision*`. Then it asks you if the file is correct.
 
-The skill makes a domain profile from these parts of an idea:
+The skill uses these parts of an idea:
 
 | Part | Why it is important | Shop |
 |---|---|---|
 | The subject and the problem | mission of the workshop | "A small web shop" |
 | The users, with their goals | selection of the Domain Expert roles | customers, the accountant |
 | The flow, from start to end | frame for round 1 and the timeline | place order, invoice, pay, cancel |
-| The result, with constraints and regulation | constraints, protection needs | personal data, card data, ten years |
+| The result, with constraints and laws | constraints, protection needs | personal data, card data, ten years |
 | The points that are *not* part of it | limits the scope | delivery, discounts, stock |
 | External systems | candidates for ACL and Generic | the payment provider |
 
-During the preparation, the skill asks about missing parts, one question at a time. It does not ask about points that are in the idea. For an idea of the correct size, refer to [`idea.md`](../domain-model-format/example/idea.md).
+During the preparation, the skill asks about missing parts, one question at a time. It does not ask about points that are in the idea. For an example with the correct quantity of data, refer to [`idea.md`](../domain-model-format/example/idea.md).
 
 ## 2. Start the run
 
@@ -59,13 +59,13 @@ You:    A product launch.
 |---|---|
 | hobby or experiment | DDD-lite by default, with two or three Domain Experts. You must answer only the points on scope and team. |
 | internal tool | The skill also asks about external systems and terms. |
-| product launch | The full profile: business model, regulation and constraints, with three to five Domain Experts. |
+| product launch | The full set of questions: business model, laws and constraints, with three to five Domain Experts. |
 
 The skill then reads the data in the project and on the computer (the README, code, configuration, the operating system). It does not ask you for these data. It shows a maximum of fifteen lines:
 
-- its understanding of the idea in five bullets
-- the number of open points for each priority
-- the first subject.
+- Its understanding of the idea in five bullets
+- The number of open points, with the most important points first
+- The first subject.
 
 ### Choose the working mode
 
@@ -81,7 +81,7 @@ You select the mode at the start, and the brief records it.
 
 ### Answer the interview
 
-The example shows a typical question. Each question tells you what its answer changes. If there is a real choice, the question has two to four options. The option with the best evidence is first:
+The example shows a typical question. Each question tells you what its answer changes. If more than one answer is possible, the question has two to four options. The option that agrees best with the sources is first:
 
 ```text
 Claude: Section 3 of the idea says a cancelled order is refunded, section 5 says the
@@ -90,42 +90,42 @@ Claude: Section 3 of the idea says a cancelled order is refunded, section 5 says
         (a) refund  (b) void the invoice  (c) the idea does not decide yet
 ```
 
-Answer with the option or in your own words. "I don't know" is a valid answer, and the point then becomes a Hotspot. After approximately fifteen questions, the skill asks if it can write the brief with the available data.
+Answer with the option or in your own words. "I don't know" is a permitted answer, and the point then becomes a Hotspot. After approximately fifteen questions, the skill asks if it can write the brief with the available data.
 
 ### Approve the brief
 
-When you approve the brief, the skill writes `workshop-brief.md`. The brief contains these data:
+After your approval, the skill writes `workshop-brief.md`. The brief contains these data:
 
-- the scope ("from *Order placed* to *Payment received*"), as Events in the past tense
-- the points that are out of scope
-- the constraints
-- the team (`DE-<role>`), with the goals, activities and terms of each role
-- the external systems, with a mark for systems that you buy
-- the first Hotspots
-- the candidates for language conflicts
-- the working mode
-- the number of rounds (a minimum of six).
+- The scope ("from *Order placed* to *Payment received*"), as Events in the past tense
+- The points that are out of scope
+- The constraints
+- The team (`DE-<role>`), with the goals, tasks and terms of each role
+- The external systems, with a mark for systems that you buy
+- The first Hotspots
+- The terms that possibly have more than one meaning
+- The working mode
+- The number of rounds (a minimum of six).
 
-Read the brief carefully, because it is the frame for all subsequent rounds. The skill accepts an existing brief as approved, and thus a run can continue from it in a new session. The exception is a headless brief with the mark `Status: unapproved (headless)`.
+Read the brief carefully, because it is the frame for all subsequent rounds. If there is a brief, the skill accepts it as approved. Thus a run can continue from it in a new session. This does not apply to a headless brief with the mark `Status: unapproved (headless)`.
 
 ## 3. The rounds
 
-A team of agents then works on the wall. Each role starts with only its own view, because the different views show the boundaries between the contexts:
+A team of agents then does the work on the wall. Each role starts with only its own view, because the different views show the boundaries between the contexts:
 
 - Each `DE-<role>` agent speaks for one Actor.
 - The `DDD-Modeler` finds the contexts and the language.
-- The `Challenger` looks for gaps and for assumptions without evidence.
+- The `Challenger` looks for gaps and for assumptions without a source.
 
 | Round | What happens | Who |
 |---|---|---|
 | 1 | Chaotic exploration: each Domain Expert makes a list of its Events, without a sequence. No Domain Expert sees the file of a different one. | all `DE-*` in parallel |
-| 2 | Timeline: put the Events between start and end into sequence, merge synonyms, and mark gaps and term conflicts. | facilitator, Challenger |
+| 2 | Timeline: put the Events between start and end into sequence, merge synonyms, and mark gaps and terms with more than one meaning. | facilitator, Challenger |
 | 3 | Hotspots and Pivotal Events | Challenger, DDD-Modeler |
 | 4 | Commands, Actors, Policies, External Systems, Read Models and the goals of each Actor. Each Command refers to the goal that it helps. | Domain Experts |
 | 5 | Strategic structure: group the Events into Bounded Contexts. Give each subdomain the class Core, Supporting or Generic. Make a draft of the Context Map. Each context gets its most sensitive data and its protection need. Each edge gets a trust-boundary note. | DDD-Modeler, Challenger |
 | 6 | Glossary for each context | DDD-Modeler |
 
-With DDD-lite, the facilitator can skip a role if a round has no work for it. An example is the Modeler in a round that adds no data for an Actor. The facilitator does not skip the Challenger in rounds 3 and 5. It records each skip with its reason.
+With DDD-lite, the facilitator can skip a role if a round has no work for it. An example is the Modeler in a round that adds no data for an Actor. The facilitator does not skip the Challenger in rounds 3 and 5. It records each skipped role and the cause.
 
 You can read the files during the run:
 
@@ -142,16 +142,16 @@ After each merge, the facilitator puts each new Hotspot into one of three groups
 | Type | Example | What happens |
 |---|---|---|
 | **Domain** | scope, a context boundary, a term, an invariant, a protection need | It stays a Hotspot and comes to you at the checkpoint. |
-| **Technical** | a format, a code, a signal, the behaviour of a platform, an implementation detail | It becomes a note under `Open for spec` for the ticket and the architecture. The skill does not ask you. |
+| **Technical** | a format, a code, a signal, the properties of a platform, a question about the code | It becomes a note in `Open for spec` for the ticket and the architecture. The skill does not ask you. |
 | **Answerable** | the idea, the brief, the memlog or the environment contains the answer | The facilitator answers it, names the source and records it as decided. |
 
 A Hotspot that the skill asks you about gets one of three statuses, with the decision and the date:
 
 - `decided`: The skill puts the answer into the timeline, the contexts and the glossary.
-- `moot`: One sentence gives the reason why it has no more effect on the Big Picture.
-- `deferred`: This status is possible only if you agree. It must have the assumption for the subsequent work, an owner and the step where it returns. This step is the Design Level of a named context or the architecture. If one of the three is missing, the Hotspot stays open.
+- `moot`: One sentence tells you why the Hotspot has no more effect on the Big Picture.
+- `deferred`: This status is possible only if you agree. It must have the assumption for the subsequent work, an owner and the step in which the question comes back. This step is the Design Level of a named context or the architecture. If one of the three is missing, the Hotspot stays open.
 
-Each question tells you its subject, who raised it, in which round, and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Answer only the question that the skill asks. If you cannot answer it, tell the skill, and the Hotspot stays open.
+Each question tells you its subject, the role and the round that it comes from, and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Answer only the question that the skill asks. If you cannot answer it, tell the skill, and the Hotspot stays open.
 
 A Hotspot can be open at the end, for example in a headless run. Then the skill writes it into `event-storming.yaml` with `status: open`, the assumption for the subsequent work and the elements that it `blocks`.
 
@@ -170,7 +170,7 @@ The first line of `board.md` is the status. The sequence of its values is differ
 
 | Path | Statuses in sequence |
 |---|---|
-| Coaching | `round N` (the skill asks the Hotspots of each round) → `checkpoint` (you decide each remaining domain Hotspot) → `review` (artifacts and reviewer gate) → `done`. If the gate finds an open domain question, the status goes back to `checkpoint`. |
+| Coaching | `round N` (the skill asks the Hotspots of each round) → `checkpoint` (you make the decision on each remaining domain Hotspot) → `review` (artifacts and reviewer gate) → `done`. If the gate finds an open domain question, the status goes back to `checkpoint`. |
 | Fast | `round N` → `review` (the skill writes the draft artifacts, and the reviewer gate examines the draft) → `checkpoint` (one final acceptance with all open questions) → `done` |
 | Headless | the same as Fast, but the run stops at `checkpoint` with `Status: checkpoint \| waiting for the user` |
 
@@ -181,24 +181,24 @@ The reviewers of the gate are agents with a fresh context. They do not see the c
 | Lens | Checks |
 |---|---|
 | Boundaries | Each context boundary must come from a change of language or responsibility that the board names. The lens also finds contexts that you must divide or merge, and edges with an incorrect direction or pattern. |
-| Traceability | Each context, term, edge and protection need must have a source in the idea, the brief, the memlog or a round file. The lens marks each hypothesis that looks like a decision. |
+| Traceability | Each context, term, edge and protection need must have a source in the idea, the brief, the memlog or a round file. The lens marks each assumption that looks like a decision. |
 | Consumer | The lens reads the three files as the Design Level and a PRD do. It marks the points that these readers cannot use. |
 
-The reviewers write their full reviews to `reviews/big-picture-review-<lens>.md`. They return only their verdict and the most important findings.
+The reviewers write their full reviews to `reviews/big-picture-review-<lens>.md`. They give the facilitator only their result and the most important findings.
 
 The gate makes only corrections that agree with the sources. Examples are an incorrect source or a missing `[ASSUMPTION]` mark that is in the memlog. These changes become a Hotspot:
 
-- a new statement
-- a change of a name, a boundary, a classification, a protection need, a goal or a pattern.
+- A new statement
+- A change of a name, a boundary, a subdomain class, a protection need, a goal or a pattern.
 
 In the Fast path, you then get the open domain Hotspots in two groups:
 
-- **Hotspots with a large effect:** They block the next context, or they concern a context boundary, the Core classification or a protection need. The skill asks them one by one. It groups them by their effect on the scope, the context boundaries and the language.
+- **Hotspots with a large effect:** They block the next context, or they change a context boundary, the Core class or a protection need. The skill asks them one by one. It groups them by their effect on the scope, the context boundaries and the language.
 - **All other Hotspots:** The skill shows one list, with the assumption for each Hotspot. You can accept the assumptions, answer some of the Hotspots or defer them.
 
-At the end, there is one question: *accept the draft?* In the Coaching path, you decided the Hotspots round by round, and you accept one time.
+At the end, there is one question: *accept the draft?* In the Coaching path, you made the decisions round by round, and you accept the draft one time.
 
-If an answer changes a name or adds a term, the skill also changes the brief and the board. Thus no file contradicts a different file. Then the reviewer gate runs one more time for the changed names. If an answer names an incorrect sticky, for example a different Event, the Hotspot stays open. The skill then asks one more question.
+If an answer changes a name or adds a term, the skill also changes the brief and the board. Thus all files agree. Then the reviewer gate runs one more time for the changed names. If an answer names an incorrect sticky, for example a different Event, the Hotspot stays open. The skill then asks one more question.
 
 ## 6. The artifacts
 
@@ -214,19 +214,19 @@ bash _bmad/ycore-ddd/scripts/mermaid-render.sh docs/ddd/diagrams
 - `render.py` writes the Markdown views and the diagram sources.
 - `mermaid-render.sh` makes SVG images from the sources.
 
-After the acceptance, the board says `Status: done`. If a Hotspot is `open` at that time, `validate.py` fails.
+After the acceptance, the board says `Status: done`. If a Hotspot is `open` at that time, `validate.py` reports an error.
 
 Read the generated Markdown: `context-map.md`, `ubiquitous-language.md` and `event-storming.md`. The pictures are on [the example page](03-running-example.md#step-1-the-big-picture-produces-three-files).
 
 When the Big Picture is done, the skill first starts `ycore-ddd-model-review` in a fresh context. The review looks for these problems:
 
-- a decision that is in the log but not in the model
-- a name that does not agree with its element
-- a domain question that the facilitator decided without you.
+- A decision that is in the log but not in the model
+- A name that does not agree with its element
+- A domain question that the facilitator answered without you.
 
 Make a decision on each high and medium finding. Then the skill offers `ycore-ddd-design-level` for the Core contexts that `event-storming.yaml` names (`deepen_next`). It also offers Sofia and John as the next BMad steps.
 
-If you want John and Sally to use the model, bind them one time ([page 2](02-install.md#optional-bindings)). Without the binding, the PRD of John starts with a brain dump. It asks again about points that the storming settled.
+If you want John and Sally to use the model, bind them one time ([page 2](02-install.md#optional-bindings)). Without the binding, the PRD of John starts with a brain dump. It asks again about points that you answered in the storming.
 
 ## Other intents
 
@@ -247,13 +247,13 @@ A headless run operates without a person, for example in a script or a loop. To 
 2. It marks each inference with `[ASSUMPTION]` and records it as a Hotspot.
 3. It runs the rounds and the reviewer gate.
 4. It stops at the checkpoint. The board then has `Status: checkpoint | waiting for the user`, and the brief has `Status: unapproved (headless)`.
-5. It returns a JSON object with the open questions.
+5. It writes a JSON object with the open questions.
 
 The result of a headless run is always `partial`, because only you can do the final acceptance.
 
 ### Consumer check (optional)
 
-Use this check for a product launch or for a team of more than one person. Each BMad persona that uses the model tries its own work as a reviewer. Then it reports the data that are missing in the model.
+Use this check for a product launch or for a team of more than one person. Each BMad persona that uses the model tries its usual work as a reviewer. Then it reports the data that are missing in the model.
 
 There are four lenses: Sofia, John, Winston and Sally. Add them one time for each project through `bmad-customize`, to `workflow.finalize_reviewers`. When the status is `done`, the skill offers this step and tells you the cost. Each lens adds one reviewer subagent at each gate.
 
@@ -270,5 +270,5 @@ Run `validate.py` after each manual change. Obey the same rules as the skill:
 
 ## Tips
 
-- If you cannot answer a question, leave it as a Hotspot. If you guess, your answer becomes an assumption, and the Design Level and the architecture build on it.
-- One Bounded Context is a valid result for a small idea. The Challenger asks for the reason for each boundary.
+- If you cannot answer a question, leave it as a Hotspot. If you give an answer without sufficient data, the answer becomes an assumption, and the Design Level and the architecture build on it.
+- One Bounded Context is a correct result for a small idea. The Challenger asks why each boundary is necessary.

@@ -1,8 +1,8 @@
 # 5. How to run a Design Level
 
-The Big Picture shows which contexts exist. The Design Level examines one context at a time. It answers these questions:
+The Big Picture shows the contexts. The Design Level examines one context at a time. It answers these questions:
 
-- Which Aggregates does the context have, and which invariants do they protect?
+- Which Aggregates does the context have, and which invariants do they obey?
 - Who has permission to issue each Command?
 - Which Policies react to which Events?
 - Which Read Models are necessary for an Actor?
@@ -11,7 +11,7 @@ The Big Picture shows which contexts exist. The Design Level examines one contex
 
 The result is one `design.yaml` for each context. Before that, the skill makes a plan, `design-level-catalog.yaml`.
 
-You must have a completed Big Picture first. If `board.md` of the domain model folder says `Status: done`, `validate.py --status` reports `big_picture_done: true`. If the value is false, the skill recommends that you complete the Big Picture before the start.
+You must have a completed Big Picture first. If `board.md` of the domain model folder says `Status: done`, `validate.py --status` reports `big_picture_done: true`. If the value is `false`, the skill recommends that you complete the Big Picture before the start.
 
 ## 1. Start
 
@@ -25,9 +25,9 @@ The skill runs `validate.py --status` and uses the result to find the next step.
 
 The catalog gives these data for each context of the Context Map:
 
-- the depth: a `full` run (a team, seven rounds) or a `lean` note (a draft of the design without a team)
-- the sequence
-- the data that each run must have before it starts.
+- The depth: a `full` run (a team, seven rounds) or a `lean` note (a draft of the design without a team)
+- The sequence
+- The data that each run must have before it starts.
 
 ```text
 Claude: Proposed catalog, from the Big Picture:
@@ -42,13 +42,13 @@ Claude: Proposed catalog, from the Big Picture:
 | `depth` | `full` or `lean`. A hobby context or a Supporting context is usually lean. |
 | `order` | the sequence of the full runs, by risk and by the needs of the MVP |
 | `mvp` | shows if the context is part of the first release |
-| `aggregate_candidates` | names from the board of the Big Picture, as the start point |
+| `aggregate_candidates` | names from the board of the Big Picture, as the first input |
 | `constraints` | technical and legal rules for each context, each with a source. An invariant must refer to each of them. |
 | `team` | the Domain Experts for each context |
 | `blocking_hotspots` | open Big-Picture Hotspots that stop a run |
 | `working_mode`, `rounds` | Coaching or Fast, and a minimum of seven rounds |
 
-When you approve the catalog, the skill writes it as `design-level-catalog.yaml`. A headless run writes it as `design-level-catalog.draft.yaml`. This draft is only a proposal, and a run does not start from it. To approve it, tell the skill to go through its assumptions with you. The skill then changes the file name and renders the views.
+After your approval, the skill writes the catalog as `design-level-catalog.yaml`. A headless run writes it as `design-level-catalog.draft.yaml`. This draft is only a proposal, and a run does not start from it. To give your approval, tell the skill to show you its assumptions. The skill then changes the file name and renders the views.
 
 The sequence in the catalog can be different from `deepen_next` in `event-storming.yaml`. Then the catalog applies, because it uses the risk. The list of the Big Picture is only a recommendation. The skill records a different sequence as a decision.
 
@@ -62,8 +62,8 @@ uv run _bmad/ycore-ddd/scripts/validate.py --folder docs/ddd --status
 
 For each context, the JSON shows these fields:
 
-- `board_status`: The value is `null` if there is no board. Other values are `round N`, `checkpoint`, `review`, `done` and `revision N`. The value is `unreadable` if the first line is not a valid status.
-- `design_ok`: The design file is valid.
+- `board_status`: The value is `null` if there is no board. Other values are `round N`, `checkpoint`, `review`, `done` and `revision N`. The value is `unreadable` if the first line is not a correct status.
+- `design_ok`: The design file is correct.
 - `done`: The context is complete.
 
 Use these fields to see the status of a run. The skill uses the same data to find the next step.
@@ -72,17 +72,17 @@ Use these fields to see the status of a run. The skill uses the same data to fin
 
 The team has these roles:
 
-- one `DE-<role>` for each Domain Expert in the catalog
-- the `DDD-Modeler`, who makes small Aggregates as consistency boundaries. Each Aggregate has a root, and access is possible only through the root.
-- the `Constraint-Keeper`, who makes invariants from the constraints of the catalog
-- the `Challenger`, who tries to break each invariant
-- the `Red Team`, from round 6.
+- One `DE-<role>` for each Domain Expert in the catalog
+- The `DDD-Modeler`, who makes small Aggregates as consistency boundaries. Each Aggregate has a root, and access is possible only through the root.
+- The `Constraint-Keeper`, who makes invariants from the constraints of the catalog
+- The `Challenger`, who tries to break each invariant
+- The `Red Team`, from round 6.
 
 | Round | What happens |
 |---|---|
 | 1 | Commands and Actors, in parallel. For each Event of the context, the team finds its Command, its Actor and the person who `may` issue it. |
 | 2 | Aggregates. The team puts Commands and Events into groups (one transaction, one Aggregate). If an Aggregate has a lifecycle, the team names its states. Each Command gets the states in which it is permitted, and the subsequent state. |
-| 3 | Invariants of each Aggregate. The Challenger tries to break each invariant. An invariant gets a security mark if a violation has an effect on the protection need (tenant separation, permissions). |
+| 3 | Invariants of each Aggregate. The Challenger tries to break each invariant. An invariant gets a security mark if a broken invariant has an effect on the protection need (tenant separation, permissions). |
 | 4 | Policies and Read Models: the reactions from Events to subsequent Commands, and the information that an Actor uses to make a decision. |
 | 5 | External Systems and ACLs. For each interaction, the team finds what the ACL translates and what it keeps out of the context. The Challenger adds paths for errors and concurrency. |
 | 6 | The view of the attacker: one to three abuse cases along STRIDE for each Aggregate and each outward edge. Each abuse case names the element that prevents it. |
@@ -104,19 +104,19 @@ A Policy is part of the context that reacts. It has two fields:
 
 A sender does not call a different context. The transport of the Event between the contexts is a technical question. It goes into `open_for_spec` with the ID of the Policy. Thus the architecture finds each hand-over.
 
-At the checkpoint, the skill asks you about each domain Hotspot of the context. The sequence depends on the effect on the Aggregate boundaries, the invariants and the integration. Each Hotspot gets the status `decided`, `moot` or `deferred`. The status `deferred` is possible only if you agree. It must have an assumption, an owner and the step where the Hotspot returns.
+At the checkpoint, the skill asks you about each domain Hotspot of the context. The sequence depends on the effect on the Aggregate boundaries, the invariants and the integration. Each Hotspot gets the status `decided`, `moot` or `deferred`. The status `deferred` is possible only if you agree. It must have an assumption, an owner and the step in which the question comes back.
 
-The skill does not ask about technical details (storage, formats, protocols, frameworks). They become entries in `open_for_spec`.
+The skill does not ask about technical data (storage, formats, protocols, frameworks). They become entries in `open_for_spec`.
 
 ## 5. A lean run
 
 A lean context gets no team. The skill makes a draft of the design from the catalog row, the Big-Picture files and the Events of the context. Then it asks you about the open Hotspots of the context. The design contains these fields:
 
 - `depth: lean`
-- `why_lean`: the responsibility, the reason for no team run and the MVP status
-- at least `aggregates`, `commands`, `externals` and `hotspots`.
+- `why_lean`: the responsibility, why there is no team run, and the MVP status
+- `aggregates`, `commands`, `externals` and `hotspots`, which are always necessary.
 
-A lean design is done only when you confirm it. If you want a full run for a lean context, tell the skill. It sets the catalog row to `full` with a sequence number. Then it starts at round 1, with the lean design as input.
+A lean design is done only after your approval. If you want a full run for a lean context, tell the skill. It sets the catalog row to `full` with a sequence number. Then it starts at round 1, with the lean design as input.
 
 ## 6. Read and review the design
 
@@ -143,18 +143,18 @@ Read `design.md` and the pictures: the flow, and a state diagram for each Aggreg
 | `commands[].allowed_in`, `moves_to`, `creates` | In an Aggregate with states, each Command must create the Aggregate or have a list of the states in which it is permitted. |
 | `externals[]` | `{id, system, acl_translates, kept_out}` |
 | `abuse_cases[]` | `{id, abuse, stride, prevented_by, protection_need}`. `prevented_by` is an invariant, Command, Hotspot, Read Model, External System or edge. A Hotspot is permitted only when it is open or deferred. |
-| `hotspots[]` | `from` connects a Hotspot that the catalog assigned to this context. `open` is permitted at the checkpoint. |
+| `hotspots[]` | `from` connects a Hotspot that the catalog gave to this context. `open` is permitted at the checkpoint. |
 | `open_for_spec[]` | `{note, board_ref}` for technical points and hand-overs |
 
 For the full list with each rule, refer to [`docs/notation.md`](../notation.md#design-bc-folderdesignyaml).
 
 ## 7. When the design finds a gap in the Big Picture
 
-A design can show that the Big Picture is incomplete or incorrect. Examples are:
+A design can show that the Big Picture is incorrect or that data are missing. Examples are:
 
-- an Event that does not exist
-- an edge that does not carry the data for a Policy
-- a boundary in the incorrect position.
+- An Event that is missing
+- An edge that does not show the data that a Policy uses
+- A boundary in the incorrect position.
 
 The design records the gap in `big_picture_gaps`:
 
@@ -164,21 +164,21 @@ big_picture_gaps:
      refs: [K-01, E02], status: open}
 ```
 
-When a gap is open, the context is not done. `validate.py --status` shows it under `big_picture_revision_needed`. The skill then runs the update intent of the Big Picture for only the open gaps. After that, this design gets a revision round. Each other design that refers to a changed Big-Picture ID also gets a revision round. [Page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture) shows this loop, with the `--status` output and the diagram.
+When a gap is open, the context is not done. `validate.py --status` shows it in `big_picture_revision_needed`. The skill then runs the update intent of the Big Picture for only the open gaps. After that, this design gets a revision round. Each other design that refers to a changed Big-Picture ID also gets a revision round. [Page 7](07-maintain-and-troubleshoot.md#the-loop-from-a-design-back-to-the-big-picture) shows this loop, with the `--status` output and the diagram.
 
 ## 8. Done
 
 Each context that gets the status `done` gets a `ycore-ddd-model-review` in a fresh context. Then the skill continues with the next target. The review does more than the reviewer gate. It also looks for these problems:
 
-- a decided Hotspot whose decision is not in the model
-- a gap that is not in `big_picture_gaps`
-- a Command that exists only to give an Event a producer.
+- A Hotspot decision that is not in the model
+- A gap that is not in `big_picture_gaps`
+- A Command that has no purpose other than to cause an Event.
 
 Make a decision on each high and medium finding.
 
-`validate.py --status` reports `all_done: true` when these conditions are true:
+`validate.py --status` reports `all_done: true` when all these conditions apply:
 
-- Each context of the catalog has a valid design.
+- Each context of the catalog has a correct design.
 - The board of each context has the status `done`.
 - There is no open gap.
 - The catalog is current.

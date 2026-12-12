@@ -1,20 +1,20 @@
 # 7. Maintain, automate, troubleshoot
 
-This page explains these subjects:
+This page has these subjects:
 
-- how the domain model changes after the workshop
-- how to keep it consistent in CI
-- how to continue and customise runs
-- what to do when there is an error.
+- How the domain model changes after the workshop
+- How to make sure in CI that the model stays correct
+- How to continue and customize runs
+- What to do when there is an error.
 
 ## When the model has to change
 
-| What happened | Route |
+| What occurred | What to do |
 |---|---|
 | The idea or the scope changed. | Use the update intent of `ycore-ddd-big-picture`: "Update the big picture: …". It does one revision round for the part that you name, and then checkpoint and review again. |
 | A finding of the model check shows that the code contains knowledge that the model does not have. | Select "update model" in the decision of the check. Use `ycore-ddd-design-level` for the context. If a context-boundary finding is about the boundary itself, use `ycore-ddd-big-picture`. |
 | You want to correct a finding of the model review. | Use the next step that the report names. For a model finding, this is an update with `ycore-ddd-big-picture` or a revision of the context with `ycore-ddd-design-level`. For a document finding, it is an update by the persona. |
-| A design shows that the Big Picture is incomplete or incorrect. | The design records a `big_picture_gaps` entry. Refer to the subsequent section. |
+| A design shows that the Big Picture is incorrect or that data are missing. | The design records a `big_picture_gaps` entry. Refer to the subsequent section. |
 | A term has a new or different meaning. | Update the glossary of the Big Picture. Each context that uses the term gets a revision round. |
 | You want to divide or merge contexts. | Update the boundaries in the Big Picture. Then revise the catalog, and then the designs. `validate.py --status` reports `catalog_stale` if the catalog does not agree with the Context Map. |
 | A lean context becomes more important. | Change it to a full run. The catalog row becomes `full` with a sequence number. The run starts at round 1, with the lean design as input. |
@@ -41,18 +41,18 @@ The Design-Level skill runs the update intent of the Big Picture with only these
 
 ### What is not automatic
 
-After a change of the Big Picture, the scripts do not mark other designs as out of date:
+After a change of the Big Picture, the scripts do not mark other designs as incorrect:
 
-- If a design refers to an ID that does not exist, `validate.py` reports an error.
+- If a design refers to an ID that is not in the model, `validate.py` reports an error.
 - If only the meaning of an element changed, the scripts do not find the problem. A reviewer or you must find it.
 
 If the change came from the `big_picture_gaps` of a design, the Design-Level skill also does more. It runs a revision round for each other design that refers to a changed ID. After each change of the Big Picture, run `validate.py --folder docs/ddd` and read the results.
 
 ### Renaming
 
-An ID does not change when its name changes. For example, `E02` keeps its ID when "Order cancelled" becomes "Order voided". The skill writes the new name into `workshop-brief.md` and `board.md`. Thus no file contradicts a different file.
+An ID does not change when its name changes. For example, `E02` keeps its ID when "Order cancelled" becomes "Order voided". The skill writes the new name into `workshop-brief.md` and `board.md`. Thus all files agree.
 
-Round files and earlier memlog entries keep their words. They show how the model was made, and the skills only add data to them. The reviewer gate runs one more time for the changed names before the status becomes `done`.
+Round files and earlier memlog entries keep their words. They show the history of the model, and the skills only add data to them. The reviewer gate runs one more time for the changed names before the status becomes `done`.
 
 ## Check the model in CI
 
@@ -81,7 +81,7 @@ jobs:
         run: python _bmad/ycore-ddd/scripts/render.py markdown docs/ddd --check --no-images
 ```
 
-With `--root .`, each `{doc: …}` source must also exist. The paths are relative to the root that you give. Thus, with `--root .`, write `docs/idea.md` and not `idea.md`.
+With `--root .`, the files of all `{doc: …}` sources must also be there. The paths are relative to the root that you give. Thus, with `--root .`, write `docs/idea.md` and not `idea.md`.
 
 The scripts must be available to the job. Commit `_bmad/ycore-ddd/scripts/`, or install them in the job as you did locally.
 
@@ -93,30 +93,30 @@ You can also use the same two commands in a pre-commit hook. The hook finds a ma
 
 | You want | Do |
 |---|---|
-| a draft of the Big Picture without your presence | Start with `headless: true`. The run ends as `partial` at the checkpoint and gives the open questions as JSON. The brief has the mark `Status: unapproved (headless)`. |
+| a draft of the Big Picture without your input | Start with `headless: true`. The run ends as `partial` at the checkpoint and gives the open questions as JSON. The brief has the mark `Status: unapproved (headless)`. |
 | a draft of the catalog and one design | Do the same for the Design Level. The skill writes the catalog as `design-level-catalog.draft.yaml`. |
-| a model review without your presence | Start with `headless: true`. The skill writes the report with `status: draft` and returns the open decisions as JSON. |
+| a model review without your input | Start with `headless: true`. The skill writes the report with `status: draft` and gives the open decisions as JSON. |
 | a check in a build loop or in the retrospective | The model check also runs in headless mode when the caller gives all inputs. The retrospective binding does this if the report is missing. |
 | to complete a headless run | Open a new interactive session with the same request. The skill finds the next step from the status line of the board and the files. Then it asks you for the acceptance. |
 
-A headless Big Picture or Design Level does not end as `complete`. A person must do the final acceptance, because you decide each domain question. A headless model check ends as `complete` when `check_report.py` accepts its report. The decisions on its findings stay open until you make them.
+A headless Big Picture or Design Level does not end as `complete`. A person must do the final acceptance, because you answer each domain question. A headless model check ends as `complete` when `check_report.py` accepts its report. The decisions on its findings stay open until you make them.
 
 ## Continue an interrupted run
 
 The state is in the files, and thus each session can continue the run. The skill finds the next step from two sources:
 
-- the first line of `board.md` (`Status: round N | …`, `checkpoint`, `review`, `revision N | <part>`, `done`)
+- The first line of `board.md` (`Status: round N | …`, `checkpoint`, `review`, `revision N | <part>`, `done`)
 - `validate.py --status`.
 
 If the skill cannot read the first line of a board, it asks you for the last merged round. Then it writes the line again.
 
-The memlogs contain each answer, decision, override and assumption, with one line for each. They are `big-picture.memlog.md`, `design-level.memlog.md` and `<bc>/design.memlog.md`. Data that are not in a memlog are lost. A new session reads the memlogs.
+The memlogs contain each answer, decision, override and assumption, with one line for each. They are `big-picture.memlog.md`, `design-level.memlog.md` and `<bc>/design.memlog.md`. If data are not in a memlog, a new session cannot find them. A new session reads the memlogs.
 
 ## Customise
 
-You can customise each skill through `bmad-customize`:
+You can customize each skill through `bmad-customize`:
 
-- `workflow.finalize_reviewers`: Add reviewer lenses. Examples are a regulation lens, or the consumer lenses of Sofia, John, Winston and Sally.
+- `workflow.finalize_reviewers`: Add reviewer lenses. Examples are a lens for laws, or the consumer lenses of Sofia, John, Winston and Sally.
 - `workflow.on_complete`: Add a last step.
 - `workflow.persistent_facts`: Add facts that each run uses.
 - `activation_steps_prepend` and `activation_steps_append`: Add steps that run at the start of the skill.
@@ -127,22 +127,22 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 
 | Symptom | Cause and fix |
 |---|---|
-| `validate.py` reports `schema_errors` with a path such as `hotspots/0/status` | The path names the incorrect key. Correct the value in the YAML. |
+| `validate.py` reports `schema_errors` with a path, for example `hotspots/0/status` | The path names the incorrect key. Correct the value in the YAML. |
 | `Additional properties are not allowed ('…' was unexpected)` immediately after a flow mapping | A comma without quotation marks in `{rule: …}` divided the text. Put the text in quotation marks, or use block style. |
 | `context-map.yaml: unusable, so cross references were not checked` | The Context Map has a schema error. Correct this error first, because the cross-reference rules use the Context Map. |
-| `X cites source H77, which exists nowhere in the model` | The `source` ID is incorrect, or the element does not exist now. Use an ID that exists, or use `{doc: …, section: …}`. |
-| `board.md names Hotspot H05, which event-storming.yaml lacks` | The Hotspot is only on the board. Add it to the YAML. It stays open until you decide it. |
-| `open Hotspots H02, H03 at board status done` | Decide the Hotspots, set them to moot or defer them. As an alternative, set the board back to `checkpoint`. |
+| `X cites source H77, which exists nowhere in the model` | The `source` ID is incorrect, or the element is not in the model. Use an ID of the model, or use `{doc: …, section: …}`. |
+| `board.md names Hotspot H05, which event-storming.yaml lacks` | The Hotspot is only on the board. Add it to the YAML. It stays open until you make a decision. |
+| `open Hotspots H02, H03 at board status done` | Make the decisions, set the Hotspots to moot or defer them. As an alternative, set the board back to `checkpoint`. |
 | `render.py markdown --check` prints `drift: …` | A generated file does not agree with the YAML. Possibly, a person changed the file manually, or the YAML changed and `render.py markdown` did not run. Run `render.py markdown` again. Do not edit the Markdown manually. |
 | `drift: … (image missing: render it with mermaid-render.sh)` | Run `mermaid-render.sh <folder>/diagrams`. With `--no-images`, the check ignores images. |
-| The SVG diagrams are missing and `mermaid-render.sh` fails | Node and a local Chrome are necessary. Without them, the model stays valid. |
-| `_bmad/ycore-ddd/scripts/` contains only `.gitkeep` | The installed `bmad` is older than version 7. Update it and run `bmad setup` again. |
+| The SVG diagrams are missing and `mermaid-render.sh` reports an error | Node and a local Chrome are necessary. Without them, the model stays correct. |
+| `_bmad/ycore-ddd/scripts/` contains only `.gitkeep` | The version of the installed `bmad` is before 7. Update it and run `bmad setup` again. |
 | `--status` says `big_picture_done: false` | `board.md` of the domain model folder does not have `Status: done`. The Design Level recommends that you complete the Big Picture. |
-| `--status` says `unreadable` for a context board | The first line of `<bc>/board.md` is not a valid status line. The skill asks you for the last merged round. |
-| You have a `.md` model from version 0.2 | The module does not convert it (breaking change of 0.3.0). Run the Big Picture again. |
+| `--status` says `unreadable` for a context board | The first line of `<bc>/board.md` is not a correct status line. The skill asks you for the last merged round. |
+| You have a `.md` model from version 0.2 | The module cannot use it, because version 0.3.0 changed the format. Run the Big Picture again. |
 | A ycore-ddd skill says that BMad is not set up | Run `bmad setup`. The skills do not install software. |
-| A round of a workshop ends without its participant file, or a subagent fails | The facilitator records a blocked round in the iterations log and the memlog. Start the same request again in a new session. The skill continues from the status line and the files. If there is no subagent tool, the roles run one after the other in one context. The result then gets a mark as not independent. |
-| A run stops because of a token limit or a context limit | Start a new session with the same request. You do not lose data that are in the log. In the Coaching path, the skill offers a fresh session after each round. |
+| A round of a workshop ends without its participant file, or a subagent stops | The facilitator records a blocked round in the iterations log and the memlog. Start the same request again in a new session. The skill continues from the status line and the files. If there is no subagent tool, the roles run one after the other in one context. The result then gets a mark as not independent. |
+| A run stops because of a token limit or a context limit | Start a new session with the same request. The data in the memlogs stay available. In the Coaching path, the skill offers a new session after each round. |
 | `check_report.py` shows missing sections or findings without locations | The skill names the gaps and sends them back to the checker one time. If gaps remain, the frame of the report tells you. |
 | `scope.py` shows a note about a plan without a baseline or a calculated range end | This is a note for the frame of the report. The skill asks you if `HEAD` is the end of the work. It can run the check again with `--to <commit>`. |
 | The agent does not find a new skill or a skill with a new name | Start a new agent session. An open session keeps the skill list from its start. |

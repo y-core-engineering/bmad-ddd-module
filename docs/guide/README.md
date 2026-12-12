@@ -2,21 +2,21 @@
 
 ycore-ddd adds strategic and tactical Domain-Driven Design to the BMad Method. It has four parts:
 
-- a Big-Picture Event Storming that finds the Bounded Contexts
-- a Design Level that gives the Aggregates and the invariants of each context
-- a model review that examines the model and the planning documents that use it
-- a model check that compares the code with the model.
+- A Big-Picture Event Storming that finds the Bounded Contexts
+- A Design Level that gives the Aggregates and the invariants of each context
+- A model review that examines the model and the planning documents that use it
+- A model check that compares the code with the model.
 
-This guide explains how to use the module, step by step, with one example.
+This guide shows how to use the module, step by step, with one example.
 
-The [README](../../README.md) contains the overview, the installation commands and a quick start.
+The [README](../../README.md) contains the overview, the installation commands and short examples.
 
 ## The running example
 
 Each page uses the same small web shop. Thus you can follow one model from the idea to the check:
 
-- the idea: [`example/idea.md`](../domain-model-format/example/idea.md), approximately thirty lines
-- the completed model: [`example/`](../domain-model-format/example/), with four YAML files (Context Map, glossary, event storming, catalog) and one `design.yaml` for each context. It also contains each generated view and diagram.
+- The idea: [`example/idea.md`](../domain-model-format/example/idea.md), approximately thirty lines
+- The completed model: [`example/`](../domain-model-format/example/), with four YAML files (Context Map, glossary, event storming, catalog) and one `design.yaml` for each context. It also contains each generated view and diagram.
 
 The example is in the repository of the module. The installer does not copy it into your project. Open it on GitHub or clone the repository (`git clone --depth 1 https://github.com/y-core-engineering/bmad-ddd-module`).
 
@@ -35,7 +35,7 @@ The example is in the repository of the module. The installer does not copy it i
 Reference material is adjacent to the guide:
 
 - [`docs/notation.md`](../notation.md): each file, field, ID, diagram notation and validator rule
-- [`docs/adr/ADR-0001-domain-model-format.md`](../adr/ADR-0001-domain-model-format.md): the reason why the model is YAML with generated views.
+- [`docs/adr/ADR-0001-domain-model-format.md`](../adr/ADR-0001-domain-model-format.md): why the model is YAML with generated views.
 
 ## The whole flow on one page
 
@@ -50,6 +50,6 @@ Reference material is adjacent to the guide:
 
 Three rules always apply:
 
-- **The YAML is the source.** Scripts generate the Markdown views and the SVG diagrams. Do not edit them manually. The same model always gives the same Markdown and the same diagram sources, with each agent. A Mermaid CLI with a fixed version renders the SVG images from these sources.
-- **You decide the domain questions.** The agents ask you about a scope, a context boundary, a term or a protection need as a Hotspot. If the idea, the memlog or the environment contains the answer, the facilitator answers the question. The facilitator sends technical details to the spec. It records both in the log.
+- **The YAML is the source.** Scripts generate the Markdown views and the SVG diagrams. Do not edit them manually. The same model always gives the same Markdown and the same diagram sources, with each agent. A Mermaid CLI with a specified version renders the SVG images from these sources.
+- **You answer the domain questions.** The agents ask you about a scope, a context boundary, a term or a protection need as a Hotspot. If the idea, the memlog or the environment contains the answer, the facilitator answers the question. The facilitator sends technical data to the spec. It records the answers and the technical data in the memlog.
 - **The state is in files.** You can stop a run after each round and continue it in a new session.

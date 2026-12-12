@@ -1,23 +1,23 @@
 # 1. Concepts
 
-This page defines the terms of the guide and shows where each one is in the files. You do not have to know DDD. If you know DDD, read the first table quickly and then go to "How the pieces fit".
+This page defines the terms of the guide and shows where each one is in the files. It is not necessary to know DDD. If you know DDD, read the first table quickly and then go to "How the pieces fit".
 
 ## The vocabulary
 
 | Term | Meaning | Where it lives | Example (the shop) |
 |---|---|---|---|
 | Domain Event | Something that occurred, in the past tense | `event-storming.yaml` (`events`, `E01`) | Order placed |
-| Command | An intention that a person or the system acts on | `commands` (`C01`) | Place order |
+| Command | An intention that causes a person or the system to do something | `commands` (`C01`) | Place order |
 | Actor | The person or system that issues a Command. An Actor has goals. | `actors` (`A01`) | Customer, Accountant |
 | Policy | "Whenever this Event, then this Command" | `policies` (`P01`) | Whenever Order placed, create invoice |
 | Read Model | Information that an Actor uses to make a decision | `read_models` (`R01`) | Open invoices |
 | External System | A system that is not part of the system that you build | `externals` (`X01`) | Payment provider |
 | Hotspot | A question that the sources do not answer | `hotspots` (`H01`) | Does a cancelled order still produce an invoice? |
 | Bounded Context | A boundary in which each term has only one meaning | `context-map.yaml` (`BC01`) | Ordering, Billing |
-| Subdomain | How important a context is. Core makes you different from others. Supporting is necessary, but does not make you different. Generic is something that you buy. External is a system outside. | `subdomain` on a context | Ordering is Core, Billing is Supporting, the payment provider is External |
+| Subdomain | How important a context is. Core makes you different from others. Supporting is necessary, but does not make you different. Generic is something that you buy. External is an external system. | `subdomain` on a context | Core: Ordering. Supporting: Billing. External: the payment provider. |
 | Context Map | The contexts and the relations between them | `context-map.yaml` (`edges`, `K-01`) | Ordering publishes placed orders to Billing |
 | Ubiquitous Language | The agreed terms of a context | `glossary.yaml` | "Order" in Ordering, "Order" in Billing |
-| Aggregate | A group of objects that changes as one unit and protects its rules | `design.yaml` (`BC01-AGG01`) | Order |
+| Aggregate | A group of objects that changes as one unit and obeys its rules | `design.yaml` (`BC01-AGG01`) | Order |
 | Invariant | A rule that an Aggregate must always obey | `design.yaml` (`BC01-INV01`) | The total equals the sum of its lines |
 | Abuse case | How a person can misuse a feature, with its STRIDE class | `design.yaml` (`BC01-M01`) | A customer cancels another customer's order |
 | STRIDE | Six types of threat: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege | `stride: [E, T]` on an abuse case | The cancel abuse is Elevation and Tampering |
@@ -32,7 +32,7 @@ The module is a community module for the [BMad Method](https://github.com/bmad-c
 
 - John (`bmad-agent-pm`) writes a PRD.
 - Sally (`bmad-agent-ux-designer`) writes the UX contract.
-- Winston (`bmad-agent-architect`) writes an architecture document. It contains the decisions that keep separately built parts consistent.
+- Winston (`bmad-agent-architect`) writes an architecture document. It contains the decisions that make sure that different parts of the system agree.
 - Sofia (`bmad-agent-po`) writes the ticket tree. In a ticket tree, an initiative has epics, and an epic has stories. Each ticket is the specification at its level.
 - `bmad-build` makes one story or feature: plan, code, review and verification.
 - `bmad-retrospective` closes an epic.
@@ -43,7 +43,7 @@ BMad includes the requirements and the build, but none of its skills models the 
 ## What the four skills add
 
 - **Big Picture (strategic design):** It shows the parts of the domain, their relations and their words. Here a team learns that "order" has one meaning for the customer and a different meaning for the accountant. The team then puts the boundary between the two.
-- **Design Level (tactical design):** It examines one context. It shows which Aggregates protect which invariants, who has permission to issue each Command and which Events follow. It also shows the security rules and the abuse cases.
+- **Design Level (tactical design):** It examines one context. It shows the invariants of each Aggregate, who has permission to issue each Command and which Events follow. It also shows the security rules and the abuse cases.
 - **Model review:** It shows if the model and the planning documents (PRD, UX contract, architecture, tickets) are good input for the next step. It looks for decisions that are not in the model, for hidden gaps and for documents that disagree with the model.
 - **Model check (conformance):** It shows if the completed code agrees with the model.
 
@@ -75,15 +75,15 @@ The model has two layers of IDs:
 
 A design connects the layers with `from`. For example, its command `BC01-C01` has `from: C01`. The validator examines each link. `validate.py --status` shows the Big-Picture elements that no design refines. For the full table of prefixes, refer to [`docs/notation.md`](../notation.md#identifiers).
 
-The agents write the YAML files, and the scripts read them. For people, `render.py markdown` writes these views:
+The agents write the YAML files, and the scripts read them. For persons, `render.py markdown` writes these views:
 
 - `context-map.md`
 - `ubiquitous-language.md`
 - `event-storming.md`
 - `design-level-catalog.md`
-- one `design.md` for each context.
+- One `design.md` for each context.
 
-The SVG diagrams are adjacent to the views. Read the Markdown, but edit only the YAML. [ADR-0001](../adr/ADR-0001-domain-model-format.md) gives the reasons for YAML. A JSON schema validates it, and the diagrams look the same with each language model that wrote the file.
+The SVG diagrams are adjacent to the views. Read the Markdown, but edit only the YAML. [ADR-0001](../adr/ADR-0001-domain-model-format.md) tells you why the format is YAML. A JSON schema validates it, and the diagrams look the same with each language model that wrote the file.
 
 ## What stays Markdown
 
@@ -92,22 +92,22 @@ The state of a run stays in Markdown:
 - `board.md`: the wall of the facilitator and its status line
 - `rounds/round-NN/<role>.md`: the contribution of each participant
 - `workshop-brief.md`
-- the memlogs (`big-picture.memlog.md`, `design-level.memlog.md`, `design.memlog.md`)
-- the reports of the reviewers in `reviews/`
+- The memlogs (`big-picture.memlog.md`, `design-level.memlog.md`, `design.memlog.md`)
+- The reports of the reviewers in `reviews/`
 - `code-map.md` for the model check.
 
 The skills write these files. When a run continues, the skills read them again.
 
 ## Who reads the model afterwards
 
-| Reader | What it takes |
+| Reader | What it gets |
 |---|---|
 | Sofia, `bmad-agent-po` | All of it, as the sources of an initiative ticket or an epic ticket. The points in `open_for_spec` become requirements. |
-| John, `bmad-agent-pm` | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, he shows you this content and does not ask for a brain dump (refer to [page 2](02-install.md#optional-bindings)). |
-| Winston, `bmad-agent-architect` | The Context Map for the major boundaries. `open_for_spec` for the hand-overs between contexts and for the mechanisms of the trust boundaries. |
+| John, `bmad-agent-pm` | The brief, the Actors with their goals, the event flow for the journeys, the invariants of the designs, the glossary and the Context Map. After the binding, John shows you this content and does not ask for a brain dump (refer to [page 2](02-install.md#optional-bindings)). |
+| Winston, `bmad-agent-architect` | The Context Map for the primary boundaries. `open_for_spec` for the hand-overs between contexts and for the mechanisms of the trust boundaries. |
 | Sally, `bmad-agent-ux-designer` | The glossary for labels and the contexts for the information architecture (after the binding, refer to [page 2](02-install.md#optional-bindings)). |
 | `bmad-build` | The designs that you name in the request or in the ticket. |
 | `ycore-ddd-model-review` | The full model with its memlogs and boards, and the planning documents. It compares them with each other. |
 | `ycore-ddd-model-check` | The glossary, the Context Map and the designs as the reference. |
 
-Some decisions are part of the architecture. For example, an Event between two contexts can arrive synchronously or asynchronously, with different guarantees. The mechanism for a trust boundary is also such a decision. The model contains a list of these hand-overs. The guide calls these points *open for spec*.
+Some decisions are part of the architecture. For example, the transport of an Event between two contexts can be synchronous or asynchronous, with different guarantees. The mechanism for a trust boundary is also such a decision. The model contains a list of these hand-overs. The guide calls these points *open for spec*.
