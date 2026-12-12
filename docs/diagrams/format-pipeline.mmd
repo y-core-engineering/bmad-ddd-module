@@ -1,0 +1,6 @@
+flowchart LR
+    Y["YAML files<br/>(the source)"] -->|"validate.py"| M["checked model"]
+    Y -->|"render.py markdown"| V["Markdown views"]
+    Y -->|"render.py markdown"| S["diagrams/*.mmd"]
+    S -->|"mermaid-render.sh"| G["diagrams/*.svg"]
+    G -.->|"shown in"| V
