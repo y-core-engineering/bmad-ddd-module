@@ -89,5 +89,4 @@ if [ "${#FAIL[@]}" -gt 0 ]; then
   exit 1
 fi
 
-# Y-Core Method. Copyright (c) 2026 Y-Core Consulting GmbH. All rights reserved.
-# Use and distribution only with written permission, see LICENSE.
+# Copyright (c) 2026 Y-Core Consulting GmbH. MIT License, see the LICENSE file of the ycore-ddd module.
