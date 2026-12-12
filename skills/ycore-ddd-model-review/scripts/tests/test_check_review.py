@@ -98,5 +98,44 @@ class CheckReviewTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
 
 
+    SCAN = {"decided_hotspots": {"big_picture": [{"id": "H01", "carried_by": None}],
+                                 "bc01-ordering": [{"id": "BC01-H01", "carried_by": ["BC01-INV01"]}],
+                                 "bc02-billing": [{"id": "BC02-H01", "carried_by": None}]}}
+
+    def coverage(self, rows: str, context: str = "bc01-ordering", mode: str = "model", scan: dict | None = None):
+        path = self.root / "scan.json"
+        path.write_text(json.dumps(scan or self.SCAN))
+        table = f"\n## Hotspot coverage\n| Hotspot | Carried by | Verdict | Finding |\n|---|---|---|---|\n{rows}" if rows else ""
+        text = report(ROW_HIGH, sound="Check 1, 3: ok.\nCheck 1: ok\nCheck 3: ok\nCheck 4: ok\nCheck 5: ok\nCheck 6: ok",
+                      not_checked="Check 7: no documents", gaps="none", extra=table)
+        text = text.replace("mode: all", f"mode: {mode}" + (f"\ncontext: {context}" if context else ""), 1)
+        return self.run_on(text, "--scan", str(path))
+
+    def test_a_row_per_decided_hotspot_of_big_picture_and_context_is_complete(self):
+        code, out = self.coverage("| H01 | E01, P01 | carried | - |\n| BC01-H01 | BC01-INV01 | partly | MR-1 |\n")
+        self.assertEqual((code, out["hotspot_coverage"]), (0, []), out)
+
+    def test_a_hotspot_without_a_row_is_named(self):
+        code, out = self.coverage("| H01 | E01 | carried | - |\n", context="")
+        self.assertEqual(code, 1)
+        self.assertEqual(out["hotspot_coverage"], ["no row for BC01-H01, BC02-H01"])
+
+    def test_a_missing_table_is_a_gap_in_model_mode_only(self):
+        self.assertIn("needs a table", self.coverage("")[1]["hotspot_coverage"][0])
+        code, out = self.coverage("", mode="planning")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("hotspot_coverage", out)
+
+    def test_coverage_rows_need_element_verdict_and_finding(self):
+        found = " ".join(self.coverage("| H01 | - | carried | - |\n| BC01-H01 | x | perhaps | - |\n"
+                                       "| BC01-H01 | x | partly | MR-9 |\n| H77 | - | missing | MR-1 |\n")[1]["hotspot_coverage"])
+        for part in ("H01 is carried but names no element", "verdict 'perhaps'", "BC01-H01 has more than one row",
+                     "BC01-H01 is partly but names no finding", "H77 is no decided Hotspot"):
+            self.assertIn(part, found)
+
+    def test_an_unreadable_scan_is_an_error(self):
+        self.assertEqual(self.run_on(report(ROW_HIGH), "--scan", str(self.root / "none.json"))[0], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

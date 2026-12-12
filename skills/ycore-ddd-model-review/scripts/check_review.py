@@ -13,7 +13,13 @@ gaps", and every check 1-7 has findings or is named under "Checked and sound" or
 "Not checked". Whether a finding is right stays with the reader.
 
 Usage:
-  check_review.py --report <report.md> [--require-decisions]
+  check_review.py --report <report.md> [--scan <review_scan.json>] [--require-decisions]
+
+With --scan, and a report in mode "model" or "all", it also checks the "## Hotspot
+coverage" table: one row for every decided Hotspot the scan lists (the Big Picture's and
+those of the design the report's "context" names, or of every design), a Verdict of
+"carried", "partly", "missing" or "none needed", the elements under "Carried by", and for
+"partly" and "missing" a finding of the report.
 
 With --require-decisions it also checks the "## Decisions" table the skill adds after
 the user has decided: every high and medium finding whose Decides is "user" has a row
@@ -24,6 +30,7 @@ Output, one JSON object on stdout:
   {"ok": bool, "sections_missing": [...], "columns_missing": [...],
    "findings": [{"id", "row", "problems": [...]}, ...]   (only rows with problems),
    "checks_unaccounted": [int, ...], "module_gaps_missing": [ids],
+   "hotspot_coverage": [problem, ...] (with --scan, mode model or all),
    "decisions_missing": [ids] (with --require-decisions),
    "tally": {"total", "by_check": {...}, "by_severity": {...}, "by_cause": {...}}}
 Exit 0 when no gaps, 1 when gaps were found, 2 when the report cannot be read.
@@ -44,6 +51,9 @@ SEVERITIES = ("high", "medium", "low")
 CAUSES = ("model", "document", "process", "module")
 DECIDERS = ("user", "agent")
 DECISIONS = ("fix", "accept", "leave open")
+COVERAGE = "Hotspot coverage"
+COVERAGE_COLUMNS = ["Hotspot", "Carried by", "Verdict", "Finding"]
+VERDICTS = ("carried", "partly", "missing", "none needed")
 CHECK_LABEL = re.compile(r"^\s*(?:[-*]\s*|#+\s*)?check\s*([1-7])\b", re.IGNORECASE | re.MULTILINE)
 
 
@@ -77,9 +87,47 @@ def parse_table(body: str) -> tuple[list[str], list[list[str]]]:
     return header, data
 
 
-def check(report: Path, require_decisions: bool = False) -> dict:
+def front_matter(text: str) -> dict[str, str]:
+    front = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
+    return dict(re.findall(r"^(\w+):\s*(\S+)", front.group(1), re.MULTILINE)) if front else {}
+
+
+def check_coverage(body: str, decided: dict[str, list[dict]], context: str | None, findings: set[str]) -> list[str]:
+    """Problems of the Hotspot coverage table against the decided Hotspots of the scan."""
+    expected = [h["id"] for name, hotspots in decided.items()
+                if name == "big_picture" or not context or name == context for h in hotspots]
+    header, rows = parse_table(body)
+    if not expected and not rows:
+        return []
+    missing = [c for c in COVERAGE_COLUMNS if c not in header]
+    if missing:
+        return [f"section '{COVERAGE}' needs a table with the columns {', '.join(COVERAGE_COLUMNS)}"]
+    problems, seen = [], set()
+    for r in rows:
+        cell = dict(zip(header, r))
+        hid, verdict = cell["Hotspot"], cell.get("Verdict", "").lower()
+        if hid in seen:
+            problems.append(f"{hid} has more than one row")
+        seen.add(hid)
+        if hid not in expected:
+            problems.append(f"{hid} is no decided Hotspot of the scan")
+        if verdict not in VERDICTS:
+            problems.append(f"{hid}: verdict '{cell.get('Verdict', '')}' is not {', '.join(VERDICTS)}")
+        if verdict in ("carried", "partly") and cell.get("Carried by", "") in ("", "-", "—"):
+            problems.append(f"{hid} is {verdict} but names no element")
+        named = set(re.findall(r"MR-\d+", cell.get("Finding", "")))
+        if verdict in ("partly", "missing") and not named & findings:
+            problems.append(f"{hid} is {verdict} but names no finding of this report")
+    absent = [h for h in expected if h not in seen]
+    if absent:
+        problems.append(f"no row for {', '.join(absent)}")
+    return problems
+
+
+def check(report: Path, require_decisions: bool = False, scan: dict | None = None) -> dict:
     text = report.read_text(encoding="utf-8")
     sections = split_sections(text)
+    front = front_matter(text)
     result: dict = {
         "sections_missing": [s for s in REQUIRED_SECTIONS if s not in sections],
         "columns_missing": [],
@@ -154,6 +202,10 @@ def check(report: Path, require_decisions: bool = False) -> dict:
                                      if not re.search(rf"(?<![\w-]){re.escape(fid)}(?!\d)", gaps_text)]
     result["tally"] = tally
 
+    if scan is not None and front.get("mode") in ("model", "all"):
+        result["hotspot_coverage"] = check_coverage(sections.get(COVERAGE, ""), scan.get("decided_hotspots", {}),
+                                                    front.get("context"), seen)
+
     if require_decisions:
         d_header, d_rows = parse_table(sections.get("Decisions", ""))
         decided = set()
@@ -163,27 +215,33 @@ def check(report: Path, require_decisions: bool = False) -> dict:
             if found and cell.get("Decision", "").lower() in DECISIONS and cell.get("Follow-up"):
                 decided.add(found.group(0))
         result["decisions_missing"] = [fid for fid in weighty if fid not in decided]
-        front = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
-        status = re.search(r"^status:\s*(\w+)", front.group(1), re.MULTILINE) if front else None
-        if not status or status.group(1) != "final":
+        if front.get("status") != "final":
             result["decisions_missing"].append("status: final")
 
     result["ok"] = not (result["sections_missing"] or result["columns_missing"] or result["findings"]
                         or result["checks_unaccounted"] or result["module_gaps_missing"]
-                        or result.get("decisions_missing"))
+                        or result.get("hotspot_coverage") or result.get("decisions_missing"))
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", required=True, type=Path, help="report markdown file")
+    parser.add_argument("--scan", type=Path, help="JSON of review_scan.py, to check the Hotspot coverage table")
     parser.add_argument("--require-decisions", action="store_true",
                         help="also require a decision for every high and medium finding the user decides")
     args = parser.parse_args()
     if not args.report.is_file():
         print(json.dumps({"ok": False, "error": f"report not found: {args.report}"}))
         return 2
-    result = check(args.report, args.require_decisions)
+    scan = None
+    if args.scan:
+        try:
+            scan = json.loads(args.scan.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(json.dumps({"ok": False, "error": f"scan cannot be read: {e}"}))
+            return 2
+    result = check(args.report, args.require_decisions, scan)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["ok"] else 1
 

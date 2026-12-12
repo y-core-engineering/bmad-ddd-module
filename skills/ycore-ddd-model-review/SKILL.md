@@ -47,7 +47,7 @@ Without a subagent tool, say that a fresh session is the independent route and g
 
 ## Before presenting
 
-Run `uv run "{skill-root}/scripts/check_review.py" --report <report path>`. Gaps it lists (missing sections, findings without evidence, cause or next step, checks neither run nor listed as not checked) go back to the subagent once, named. Then show its tally, every `high` finding, and the module gaps apart from the rest. Give the report path.
+Run `uv run "{skill-root}/scripts/check_review.py" --report <report path> --scan <scan JSON>`. Gaps it lists (missing sections, decided Hotspots without a row under `Hotspot coverage`, findings without evidence, cause or next step, checks neither run nor listed as not checked) go back to the subagent once, named. Then show its tally, every `high` finding, and the module gaps apart from the rest. Give the report path.
 
 ## Decide
 

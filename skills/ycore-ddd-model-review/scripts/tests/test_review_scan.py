@@ -75,6 +75,14 @@ class ReviewScanTest(unittest.TestCase):
                                          "change by facilitator": 1})
         self.assertEqual([d["line"] for d in log["facilitator_decisions"]], [6, 8])
 
+    def test_decided_hotspots_are_listed_per_file_with_their_carriers(self):
+        (self.model / "bc01-ordering" / "design.yaml").write_text(
+            "hotspots:\n  - {id: BC01-H01, status: decided, decision: d, carried_by: [BC01-INV01]}\n"
+            "  - {id: BC01-H02, status: deferred}\n")
+        self.assertEqual(self.run_scan()["decided_hotspots"], {
+            "big_picture": [{"id": "H02", "carried_by": None}],
+            "bc01-ordering": [{"id": "BC01-H01", "carried_by": ["BC01-INV01"]}]})
+
     def test_design_commands_without_events(self):
         found = self.run_scan()["design_commands_without_events"]
         self.assertEqual([f["command"] for f in found], ["BC01-C02", "BC01-C03"])
