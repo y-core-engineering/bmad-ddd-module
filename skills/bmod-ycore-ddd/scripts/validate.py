@@ -498,8 +498,8 @@ def design_hints(model: dict, es: dict | None, hint) -> None:
         for state in a.get("states", []):
             if state in left and not any(state in states for c, states in allowed.items() if c not in everywhere):
                 hint(f"{a['id']} leaves the state '{state}' only by {', '.join(sorted(everywhere))}, which is allowed "
-                     "in every state: name the Command that continues from here, or the Event of another context "
-                     "that does")
+                     "in every state: name the Command that continues from here; if an Event of another context "
+                     "does, write a Policy on that Event and the Command it triggers")
 
 
 def check_across_designs(cmap: dict, es: dict | None, designs: dict[str, dict], problem_for) -> None:

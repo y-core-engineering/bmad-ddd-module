@@ -211,6 +211,8 @@ In an Aggregate with states, every Command either creates the Aggregate or lists
 
 A Policy's `when` is an Event of the same design, or the Big-Picture ID of an Event of an upstream context (a Context Map edge points from that context to this one). Its `then` is always a Command of the same context. A Policy that reacts to an upstream Event needs an `open_for_spec` entry with the Policy's ID as `board_ref`: how that Event reaches the Policy (synchronous or asynchronous, delivery guarantee, idempotency, versioning) is a decision of the architecture, not a gap of the model.
 
+An Event of another context can also move an Aggregate to its next state. The Policy reacts to the Event and triggers a Command of its own context, and the Command carries `allowed_in` and `moves_to`. Example: whenever `E02` Order cancelled, then `BC02-C03` Void invoice, from `open` to `voided`.
+
 ### Flow diagram
 
 ![Flow](domain-model-format/example/bc01-ordering/diagrams/flow.svg)
@@ -261,4 +263,4 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 The validator also prints `hints` for a design. A hint names a spot where a decision may not have reached the model. It can be right as it stands, so it changes neither `ok` nor the exit code:
 
 - A rule of an invariant or a Command calls something open in the same sentence as a settled Hotspot or a resolved gap. The search knows English and German words such as "open" and "pending".
-- A state of an Aggregate is left only by a Command that is allowed in every state, such as an abort. Either a Command is missing, or an Event of another context moves the Aggregate on, which the format does not show.
+- A state of an Aggregate is left only by a Command that is allowed in every state, such as an abort. Then a Command is possibly missing. If an Event of another context moves the Aggregate on, write a Policy that reacts to this Event and a Command of this context that the Policy triggers.
