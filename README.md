@@ -140,7 +140,7 @@ The [guide](docs/guide/README.md) shows how to use the module, step by step, wit
 
 The [notation reference](docs/notation.md) contains each file, field and validator rule.
 
-An AI agent helped to write this README and the guide. The agent compared the text with the rules and the dictionary of ASD-STE100 Simplified Technical English, Issue 9. The terms of Domain-Driven Design, BMad and software are technical nouns and technical verbs. We do not declare that the text fully agrees with the standard.
+An AI agent helped to write this README and the guide.
 
 ## Status
 
@@ -148,10 +148,6 @@ The module is a beta version. Version 0.3.0 changed the format: the domain model
 
 These limits are known:
 
-- There is no migration script.
-- There is no export to the CML format of Context Mapper.
-- There is no special notation for failure Events.
-- If an Event of a different context moves an Aggregate to its next state, the design cannot show this.
 - The validator cannot find each decision that is missing in the design. If no rule or Command refers to the Hotspot, only a reviewer can find the problem.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 

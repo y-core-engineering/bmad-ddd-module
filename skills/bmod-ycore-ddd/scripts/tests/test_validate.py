@@ -446,6 +446,20 @@ class ValidateTest(unittest.TestCase):
         found = self.lifecycle(["placed"], ["paid"])
         self.assertEqual(len(found), 1, found)
         self.assertIn("leaves the state 'rejected' only by BC01-C02", found[0])
+        self.assertIn("write a Policy on that Event", found[0])
+
+    def test_an_event_of_another_context_moves_an_aggregate_through_a_policy_and_a_command(self):
+        def change(d):
+            d["aggregates"][0]["states"].append("voided")
+            d["commands"].append({"id": "BC02-C03", "name": "Void invoice", "actor": "system",
+                                  "may": {"rule": "Only the Policy on a cancelled order"}, "aggregate": "BC02-AGG01",
+                                  "events": ["BC02-E01"], "allowed_in": ["open"], "moves_to": "voided"})
+            d["events"].append({"id": "BC02-E01", "name": "Invoice voided", "aggregate": "BC02-AGG01"})
+            d["policies"].append({"id": "BC02-P02", "when": "E02", "then": "BC02-C03"})
+            d["open_for_spec"].append({"note": "Transport of the cancelled order", "board_ref": "BC02-P02"})
+        self.edit("bc02-billing/design.yaml", change)
+        code, out = self.run_validate()
+        self.assertEqual((code, out["cross_refs"], out["hints"]), (0, [], []), out)
 
     def test_a_state_with_a_command_of_its_own_is_no_hint(self):
         self.assertEqual(self.lifecycle(["placed"], ["paid", "rejected"]), [])
