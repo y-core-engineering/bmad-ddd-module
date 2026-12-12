@@ -492,7 +492,7 @@ def check_across_designs(cmap: dict, es: dict | None, designs: dict[str, dict], 
 def check_catalog(model: dict, cmap: dict, es: dict | None, designs: dict[str, dict], known: set[str],
                   root: Path | None, problem, stale) -> None:
     """The catalog against the Context Map (stale), the Big Picture and the designs written so far."""
-    known = {c["id"]: c for c in cmap["contexts"] if c["id"].startswith("BC")}
+    bcs = {c["id"]: c for c in cmap["contexts"] if c["id"].startswith("BC")}
     rows = {c["bc"]: c for c in model["contexts"]}
     for bc in duplicates(c["bc"] for c in model["contexts"]):
         problem(f"catalog row {bc} repeated")
@@ -502,19 +502,19 @@ def check_catalog(model: dict, cmap: dict, es: dict | None, designs: dict[str, d
         problem(f"catalog Order {n} used twice")
     for i in duplicates(c["id"] for c in model["constraints"]):
         problem(f"constraint ID {i} used twice")
-    for bc in sorted(set(known) - set(rows)):
-        stale(f"{bc} {known[bc]['name']} is in context-map.yaml but not in the catalog")
+    for bc in sorted(set(bcs) - set(rows)):
+        stale(f"{bc} {bcs[bc]['name']} is in context-map.yaml but not in the catalog")
     es_events = {e["id"]: e["context"] for e in es["events"]} if es else {}
     es_hotspots = {h["id"]: h["status"] for h in es["hotspots"]} if es else {}
     x_ids = {c["id"] for c in cmap["contexts"] if c["id"].startswith("X")}
     for bc, c in rows.items():
-        if bc not in known:
+        if bc not in bcs:
             problem(f"catalog row {bc} has no row in context-map.yaml")
             continue
-        if known[bc]["name"] != c["name"]:
-            stale(f"{bc} is '{known[bc]['name']}' in context-map.yaml, '{c['name']}' in the catalog")
-        if known[bc]["subdomain"] != c["subdomain"]:
-            stale(f"{bc} is {known[bc]['subdomain']} in context-map.yaml, {c['subdomain']} in the catalog")
+        if bcs[bc]["name"] != c["name"]:
+            stale(f"{bc} is '{bcs[bc]['name']}' in context-map.yaml, '{c['name']}' in the catalog")
+        if bcs[bc]["subdomain"] != c["subdomain"]:
+            stale(f"{bc} is {bcs[bc]['subdomain']} in context-map.yaml, {c['subdomain']} in the catalog")
         if not c["folder"].startswith(bc.lower() + "-"):
             problem(f"catalog row {bc} folder '{c['folder']}' is not {bc.lower()}-<ascii-kebab-name>")
         for e in c["events"]:
@@ -555,7 +555,7 @@ def check_catalog(model: dict, cmap: dict, es: dict | None, designs: dict[str, d
         if c["depth"] == "full" and bc not in team:
             problem(f"{bc} is full but has no team entry")
     for h in model["blocking_hotspots"]:
-        if h["id"] in es_hotspots:
+        if es_hotspots.get(h["id"], "open") != "open":
             problem(f"blocking Hotspot {h['id']} is already {es_hotspots[h['id']]} in event-storming.yaml, "
                     f"so it does not block a run")
         check_source(h["source"], h["id"], known, root, problem)

@@ -214,6 +214,24 @@ class ValidateTest(unittest.TestCase):
                             lambda: self.edit("design-level-catalog.yaml", lambda d: d["blocking_hotspots"].append(
                                 {"id": "H01", "question": "Q", "context": "BC01", "round": 3, "source": {"id": "H01"}})))
 
+    def test_an_open_big_picture_hotspot_blocks_a_run(self):
+        self.edit("event-storming.yaml", lambda d: d["hotspots"].append(
+            {"id": "H02", "question": "Who refunds?", "status": "open", "assumption": "Nobody", "blocks": ["E01"]}))
+        self.edit("design-level-catalog.yaml", lambda d: d["blocking_hotspots"].append(
+            {"id": "H02", "question": "Who refunds?", "context": "BC01", "round": 3, "source": {"id": "H02"}}))
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"]), (0, True), out)
+
+    def test_a_catalog_source_may_cite_any_model_id(self):
+        self.edit("design-level-catalog.yaml", lambda d: d["constraints"][0].update(source={"id": "E01"}))
+        code, out = self.run_validate()
+        self.assertEqual((code, out["ok"]), (0, True), out)
+
+    def test_a_catalog_source_must_exist_in_the_model(self):
+        self.assert_problem("constraint of BC01 cites source E99, which exists nowhere in the model",
+                            lambda: self.edit("design-level-catalog.yaml",
+                                              lambda d: d["constraints"][0].update(source={"id": "E99"})))
+
     def test_actor_from_must_be_a_big_picture_actor(self):
         self.assert_problem("actor_from A99",
                             lambda: self.edit("bc01-ordering/design.yaml",
