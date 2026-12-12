@@ -3,7 +3,7 @@
 # In this module: turns the diagrams/*.mmd files that render.py writes into the SVG images the generated
 # Markdown shows. Needs Node (npx) and a local Chrome or Chromium.
 # Uses a locally installed Chrome/Chromium (no external render service, no data
-# leaves the machine). Origin: qr-deal/docs/ddd/render.sh, generalised for all projects.
+# leaves the machine).
 #
 # Usage:  mermaid-render.sh [-f] PATH [PATH ...]
 #   PATH  a .mmd file or a directory (recursive, without node_modules and .git)
@@ -89,5 +89,4 @@ if [ "${#FAIL[@]}" -gt 0 ]; then
   exit 1
 fi
 
-# Y-Core Method. Copyright (c) 2026 Y-Core Consulting GmbH. All rights reserved.
-# Use and distribution only with written permission, see LICENSE.
+# Copyright (c) 2026 Y-Core Consulting GmbH. MIT License, see the LICENSE file of the ycore-ddd module.

@@ -10,7 +10,7 @@ BMad community module (code `ycore-ddd`) that adds Domain-Driven Design to the B
 - Write everything committed in English, including commit messages and the `AI-Step:` trailer; use German only where a rule needs it (umlaut examples and fixtures).
 - Never commit anything under `skills/` that this module does not ship: `npx skills add` drops links to the untracked `.agents/skills/` there, which ship broken. Third-party skills stay in `.agents/` and `.claude/skills/`.
 - Never hand-edit the generated `.md` and `.mmd` views of a model in `docs/domain-model-format/example/`; edit the YAML, then run `render.py markdown` and `mermaid-render.sh`.
-- Never put a mermaid code block in the README; write `docs/diagrams/<name>.mmd`, render it with `bash skills/bmod-ycore-ddd/scripts/mermaid-render.sh docs/diagrams`, and commit `.mmd` and `.svg` together.
+- Never put a mermaid code block or a diagram drawn with text characters (arrows, boxes, file trees) in the README or in `docs/`; write `docs/diagrams/<name>.mmd`, render it with `bash skills/bmod-ycore-ddd/scripts/mermaid-render.sh docs/diagrams`, and commit `.mmd` and `.svg` together.
 - Add no dependency beyond `pyyaml` and `jsonschema` to the model scripts without maintainer approval; CI installs only those two.
 - Merge pull requests with a merge commit, never squash: the token trailers of each commit must survive.
 

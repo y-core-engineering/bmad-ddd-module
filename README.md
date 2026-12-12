@@ -150,6 +150,7 @@ These limits are known:
 - There is no export to the CML format of Context Mapper.
 - There is no special notation for failure Events.
 - If an Event of a different context moves an Aggregate to its next state, the design cannot show this.
+- The validator cannot find each decision that is missing in the design. If no rule or Command refers to the Hotspot, only a reviewer can find the problem.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
 To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
@@ -576,34 +577,38 @@ The skill reads your previous answers from the memlogs (`big-picture.memlog.md`,
 
 ## What lands where
 
-```text
-docs/ddd/                          domain_model_folder
-├── workshop-brief.md              Big Picture: approved brief
-├── big-picture.memlog.md          Big Picture: decisions
-├── board.md                       Big Picture: the wall and its status
-├── rounds/round-NN/<role>.md      Big Picture: each participant's contribution
-├── iterations-log.md              Big Picture: the results of each round
-├── event-storming.yaml            Big Picture: Actors and goals, flow, subdomains, Hotspots
-├── context-map.yaml               Big Picture: contexts and edges
-├── glossary.yaml                  Big Picture: terms per context
-├── design-level-catalog.yaml      Design Level: contexts, depth, order, constraints
-├── event-storming.md, context-map.md, ubiquitous-language.md, design-level-catalog.md, diagrams/
-│                                  generated from the YAML files (Markdown and SVG), never edited by hand
-├── design-level.memlog.md         Design Level: catalog decisions
-├── bc01-ordering/
-│   ├── board.md, rounds/, iterations-log.md, design.memlog.md
-│   ├── design.yaml                Design Level: the tactical design and its gaps in the Big Picture
-│   └── design.md, diagrams/       generated from design.yaml
-├── code-map.md                    Model check: which path belongs to which context
-├── accepted-deviations.md         Model check: deviations you accepted, with reason
-└── reviews/                       reviewer gate and validation reports
+The domain model folder (`domain_model_folder`, by default `docs/ddd`) contains these files:
 
-_bmad-output/ddd-reviews/          review_folder
-├── model-review-<slug>.md         Model review: report on the model or the planning documents
-├── .review-scan-<slug>.json       Model review: what its scan counted
-├── domain-model-review-<slug>.md  Model check: report with findings and decisions
-└── .scope-<slug>.json             Model check: the files checked and their contexts
-```
+| File | Written by | Contents |
+| --- | --- | --- |
+| `workshop-brief.md` | Big Picture | the approved brief |
+| `board.md` | Big Picture | the wall and its status |
+| `rounds/round-NN/<role>.md` | Big Picture | the contribution of each participant |
+| `iterations-log.md` | Big Picture | the results of each round |
+| `big-picture.memlog.md` | Big Picture | the decisions |
+| `event-storming.yaml` | Big Picture | Actors and goals, flow, subdomains, Hotspots |
+| `context-map.yaml` | Big Picture | contexts and edges |
+| `glossary.yaml` | Big Picture | the terms of each context |
+| `design-level-catalog.yaml` | Design Level | contexts, depth, sequence, constraints |
+| `design-level.memlog.md` | Design Level | the decisions on the catalog |
+| `<context>/design.yaml` | Design Level | the tactical design and its gaps in the Big Picture |
+| `<context>/board.md`, `<context>/rounds/`, `<context>/iterations-log.md`, `<context>/design.memlog.md` | Design Level | the run of this context |
+| `event-storming.md`, `context-map.md`, `ubiquitous-language.md`, `design-level-catalog.md`, `diagrams/` | scripts | generated from the YAML files. Do not edit them. |
+| `<context>/design.md`, `<context>/diagrams/` | scripts | generated from `design.yaml`. Do not edit them. |
+| `code-map.md` | Model check | the context of each path |
+| `accepted-deviations.md` | Model check | the deviations that you accepted, with the reason |
+| `reviews/` | reviewer gate | the reports of the gate and of the validation |
+
+A context folder has a name such as `bc01-ordering`.
+
+The folder for the reports (`review_folder`, by default `_bmad-output/ddd-reviews`) contains these files:
+
+| File | Written by | Contents |
+| --- | --- | --- |
+| `model-review-<slug>.md` | Model review | the report on the model or the planning documents |
+| `.review-scan-<slug>.json` | Model review | the results of its scan |
+| `domain-model-review-<slug>.md` | Model check | the report with findings and decisions |
+| `.scope-<slug>.json` | Model check | the files that it examined, and their contexts |
 
 ## Development
 
@@ -625,4 +630,6 @@ The diagrams in this README are SVG files. Their Mermaid sources are in `docs/di
 
 ## License
 
-The module has the MIT license. Refer to [LICENSE](LICENSE). The license is applicable to this module. It is not applicable to the name Y-Core or to the parts of the Y-Core Method that are not in this module.
+The module has the MIT license. Refer to [LICENSE](LICENSE). The license is applicable to this module and all its scripts. `memlog.py` comes from the BMad Method and has the MIT license of BMad Code, LLC. Refer to [LICENSE-memlog](skills/bmod-ycore-ddd/scripts/LICENSE-memlog).
+
+The license is not applicable to the name Y-Core or to the parts of the Y-Core Method that are not in this module.

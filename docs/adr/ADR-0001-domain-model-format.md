@@ -18,7 +18,7 @@ Alternatives looked at: Context Mapper's CML as the source (no construct for sec
 
 1. The domain model is **YAML validated by a JSON Schema** (`skills/bmod-ycore-ddd/scripts/schema.json`). Four file kinds share one schema, selected by `kind`: `context-map`, `glossary`, `design` (one per Bounded Context), `event-storming` (Big-Picture timeline: actors, commands, events grouped by context, policies, externals, read models, hotspots).
 2. The YAML files are the **single source**. The Markdown files become generated views; nobody edits them by hand.
-3. **Agents never author diagrams.** A deterministic script renders every diagram from the YAML, with fixed notation (the sticky colours and emoji of `facilitate.md`, one layout direction per view, labels taken verbatim from the model, sorted by ID). Same model in, same diagram out, whichever LLM wrote the model. The existing Mermaid-to-SVG pipeline (`ddd-agents/tools/mermaid-render.sh`) stays for the README.
+3. **Agents never author diagrams.** A deterministic script renders every diagram from the YAML, with fixed notation (the sticky colours and emoji of `facilitate.md`, one layout direction per view, labels taken verbatim from the model, sorted by ID). Same model in, same diagram out, whichever LLM wrote the model. The existing Mermaid-to-SVG pipeline (`skills/bmod-ycore-ddd/scripts/mermaid-render.sh`) stays for the README.
 4. **CML is an export**, generated from the YAML (`cm validate`, Context Map graphic, PlantUML), optional and only when `cm` is installed. Invariants, `May`, abuse cases and Hotspots have no CML counterpart and are left out of the export.
 5. Prose stays Markdown: reviewer reports, memlogs, brief, the human-readable `design.md` text around the tables.
 

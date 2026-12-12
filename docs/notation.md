@@ -4,11 +4,7 @@ This page describes everything the domain model format uses: the YAML files and 
 
 ## How the pieces fit
 
-```text
-YAML files (the source)  --validate.py-->  checked model
-        |
-        +--render.py markdown-->  Markdown views + diagrams/*.mmd  --mermaid-render.sh-->  diagrams/*.svg
-```
+![From the YAML source to the views and the images](diagrams/format-pipeline.svg)
 
 Nobody edits the Markdown or the `.mmd` files by hand. Agents write the YAML; the renderer writes everything else, so the same model always gives the same text and the same pictures.
 

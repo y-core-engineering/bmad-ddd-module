@@ -1,0 +1,13 @@
+flowchart TD
+    I["Idea or brief"] --> BP["Big Picture"]
+    BP --> BPF["context-map.yaml<br/>glossary.yaml<br/>event-storming.yaml"]
+    BPF --> DL["Design Level"]
+    DL --> DLF["design-level-catalog.yaml<br/>design.yaml of each context"]
+    BPF --> MR["Model review"]
+    DLF --> MR
+    MR -->|"findings"| D1(["You decide:<br/>fix, accept or leave open"])
+    D1 --> P["John (PRD)<br/>Sally (UX)<br/>Winston (architecture)<br/>Sofia (tickets)"]
+    P -->|"each document"| MR
+    P --> B["bmad-build: the code"]
+    B --> MC["Model check"]
+    MC -->|"findings"| D2(["You decide:<br/>fix the code, update<br/>the model or accept"])
