@@ -49,6 +49,8 @@ After a change of the Big Picture, the scripts do not tell you which designs are
 
 If the change came from the `big_picture_gaps` of a design, the Design-Level skill also does more. It runs a revision round for each other design that refers to a changed ID. After each change of the Big Picture, run `validate.py --folder docs/ddd` and read the results.
 
+The scripts also cannot find each decision that is missing in a design. `validate.py` finds a Command or a rule that still calls the Hotspot open. If no element refers to the Hotspot, the validator does not find the problem. The model review examines each decision.
+
 ### Renaming
 
 An ID does not change when its name changes. For example, `E02` keeps its ID when "Order cancelled" becomes "Order voided". The skill writes the new name into `workshop-brief.md` and `board.md`. Thus the brief and the board agree with the new name.

@@ -49,24 +49,7 @@ BMad includes the requirements and the build, but none of its skills models the 
 
 ## How the pieces fit
 
-```text
-idea / brief ──► Big Picture ──► context-map.yaml, glossary.yaml, event-storming.yaml
-                                        │
-                                        ▼
-                  design-level-catalog.yaml (plan) ──► <context>/design.yaml (one per context)
-                                        │
-                                        ▼
-                               model review ──► findings ──► you decide: fix / accept / leave open
-                                        │
-                                        ▼
-   John (PRD), Sally (UX), Winston (architecture), Sofia (tickets) ──► model review
-                                        │
-                                        ▼
-                                 bmad-build (code)
-                                        │
-                                        ▼
-                               model check ──► findings ──► you decide: fix code / update model / accept
-```
+![From the idea to the checked code](../diagrams/model-path.svg)
 
 The model has two layers of IDs:
 
