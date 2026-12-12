@@ -149,6 +149,7 @@ These limits are known:
 - There is no migration script.
 - There is no export to the CML format of Context Mapper.
 - There is no special notation for failure Events.
+- If an Event of a different context moves an Aggregate to its next state, the design cannot show this.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
 To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
@@ -299,7 +300,15 @@ You can also run the install command from step 2 again.
 
 CAUTION: Before you install the skills again, make a copy of your changes in the skill folders. The command replaces these folders and deletes your changes.
 
-If the new version has new settings or makes other skills necessary, run `claude "bmad setup"` after the update. This updates `_bmad/`. Then run the UX binding, the PM binding and the PO binding (steps 5 to 7) again. They add only the new lines of the version and do not change the other lines.
+After each update, run `claude "bmad setup ycore-ddd"`. This installs the scripts of the new version in `_bmad/` and asks for new settings. Then run the UX binding, the PM binding and the PO binding (steps 5 to 7) again. They add only the new lines of the version and do not change the other lines.
+
+A new version can have new validator rules. Thus a model that was correct before the update can have errors. To find them, run this command:
+
+```bash
+uv run _bmad/ycore-ddd/scripts/validate.py --folder docs/ddd
+```
+
+If there are errors in a design, start a revision of its context with `ycore-ddd-design-level`.
 
 Then start a new Claude Code session. An open session keeps the skill list from its start. It possibly does not find new skills or skills with a new name.
 
@@ -360,6 +369,11 @@ Each full run examines one context in seven rounds:
 The skill asks you about the domain Hotspots: an Aggregate boundary, an invariant, a permission or a defense. Storage, formats and frameworks go to `Open for spec`. For a hobby project, the catalog recommends lean notes.
 
 The result is a `design.yaml` for each context, which a schema validates. The scripts generate a `design.md` and diagrams from it. Sofia, Winston and the model check can read these files.
+
+Each decision on a Hotspot must also be in the design, not only in the text of the Hotspot. Thus the skill adds the related invariant, Command, Policy or state. `validate.py` helps with this:
+
+- It reports an error if a Command still names a decided Hotspot as the open point of its permission.
+- It prints `hints` for rules that call a decided Hotspot open, and for states that only an abort can end. A hint is not always an error. The skill examines each hint.
 
 A design can show that the Big Picture is incorrect or that data are missing. For example, an Event is missing, or an edge of the Context Map does not show the data that a Policy uses. A term or a boundary can also be incorrect. The skill records such a gap in `big_picture_gaps` of the `design.yaml`, with an ID (`BC##-U##`), the related Big-Picture IDs and `status: open`.
 
