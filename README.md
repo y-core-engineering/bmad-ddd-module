@@ -150,6 +150,7 @@ These limits are known:
 - There is no export to the CML format of Context Mapper.
 - There is no special notation for failure Events.
 - If an Event of a different context moves an Aggregate to its next state, the design cannot show this.
+- The validator cannot find each decision that is missing in the design. If no rule or Command refers to the Hotspot, only a reviewer can find the problem.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
 To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
@@ -629,4 +630,6 @@ The diagrams in this README are SVG files. Their Mermaid sources are in `docs/di
 
 ## License
 
-The module has the MIT license. Refer to [LICENSE](LICENSE). The license is applicable to this module. It is not applicable to the name Y-Core or to the parts of the Y-Core Method that are not in this module.
+The module has the MIT license. Refer to [LICENSE](LICENSE). The license is applicable to this module and all its scripts. `memlog.py` comes from the BMad Method and has the MIT license of BMad Code, LLC. Refer to [LICENSE-memlog](skills/bmod-ycore-ddd/scripts/LICENSE-memlog).
+
+The license is not applicable to the name Y-Core or to the parts of the Y-Core Method that are not in this module.
