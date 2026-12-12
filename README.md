@@ -140,7 +140,7 @@ The [guide](docs/guide/README.md) shows how to use the module, step by step, wit
 
 The [notation reference](docs/notation.md) contains each file, field and validator rule.
 
-An AI agent helped to write this README and the guide. The agent compared the text with the rules and the dictionary of ASD-STE100 Simplified Technical English, Issue 9. The terms of Domain-Driven Design, BMad and software are technical nouns and technical verbs. We do not declare that the text fully agrees with the standard.
+An AI agent helped to write this README and the guide.
 
 ## Status
 
