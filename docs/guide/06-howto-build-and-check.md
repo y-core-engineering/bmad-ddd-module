@@ -1,18 +1,18 @@
 # 6. How to build and check
 
-With a Big Picture and the designs in place, BMad builds the product, and the model check tells you afterwards whether the code still reflects the model. Apart from the three optional bindings of [page 2](02-install.md#optional-bindings), the BMad skills work unchanged and read the model as input.
+When you have a Big Picture and the designs, BMad builds the product. After the build, the model check tells you if the code agrees with the model. The BMad skills do not change, and they read the model as input. The only exceptions are the three optional bindings of [page 2](02-install.md#optional-bindings).
 
 ## 1. From the model to a build
 
 | Step | Skill | What it takes from the model | Use it when |
 |---|---|---|---|
-| Requirements | John, `bmad-agent-pm` | the brief, the event flow, the designs' invariants, the glossary and the Context Map; bind him once ([page 2](02-install.md#optional-bindings)) so he plays them back instead of asking for a brain dump | the requirements need real detail: many stakeholders, compliance, integrations, a launch |
-| Experience | Sally, `bmad-agent-ux-designer` | the glossary for labels, the contexts for information architecture | the product has a user interface worth designing; bind her once ([page 2](02-install.md#optional-bindings)) |
-| Architecture | Winston, `bmad-agent-architect` | the Context Map for the major boundaries; the `open_for_spec` points for hand-overs and trust-boundary mechanisms | several people, agents or sessions build parts that must fit |
-| Tickets | Sofia, `bmad-agent-po` | everything: idea, PRD, glossary, Context Map, event storming, designs and `open_for_spec` | always on the way to a larger build: she writes the initiative or epic ticket and slices it into stories |
-| Build | `bmad-build` | the designs, named in the request or the ticket | one bounded story goes straight here |
+| Requirements | John, `bmad-agent-pm` | The brief, the event flow, the invariants of the designs, the glossary and the Context Map. Bind him one time ([page 2](02-install.md#optional-bindings)). Then he shows you this content and does not ask for a brain dump. | The requirements must have much detail: many stakeholders, compliance, integrations or a launch. |
+| Experience | Sally, `bmad-agent-ux-designer` | The glossary for labels and the contexts for the information architecture. | The product has a user interface that is important. Bind her one time ([page 2](02-install.md#optional-bindings)). |
+| Architecture | Winston, `bmad-agent-architect` | The Context Map for the major boundaries. The `open_for_spec` points for hand-overs and the mechanisms of trust boundaries. | More than one person, agent or session builds parts that must fit together. |
+| Tickets | Sofia, `bmad-agent-po` | All of it: idea, PRD, glossary, Context Map, event storming, designs and `open_for_spec`. | Always for a larger build. She writes the initiative ticket or the epic ticket and divides it into stories. |
+| Build | `bmad-build` | The designs that you name in the request or in the ticket. | One bounded story goes directly to this step. |
 
-Ask Sofia with the files named as her sources:
+Give your request to Sofia and name the files as her sources:
 
 ```text
 Write the initiative from docs/idea.md, with docs/ddd/event-storming.md,
@@ -20,25 +20,31 @@ docs/ddd/context-map.md, docs/ddd/ubiquitous-language.md and the designs under
 docs/ddd/*/design.md as sources, and slice it into stories.
 ```
 
-(The Markdown is the readable form of the YAML; the YAML is the source and is what a skill reads when it has to be exact.)
+(The Markdown is the form that is easy to read. The YAML is the source, and a skill reads the YAML when it must be accurate.)
 
-A hand-over between contexts, such as the Policy in Billing that reacts to Ordering's Event, is listed under `open_for_spec` with the Policy's ID. For Winston, those entries are the input of the architecture decisions: sync or async, delivery guarantee, idempotency, contract versioning, and the mechanism behind every trust boundary.
+A hand-over between contexts is in the list `open_for_spec` with the ID of the Policy. An example is the Policy in Billing that reacts to the Event of Ordering. These entries are the input for the architecture decisions of Winston:
 
-Before the build, hold the planning documents against the model:
+- synchronous or asynchronous transport
+- the delivery guarantee
+- idempotency
+- the versions of the contract
+- the mechanism for each trust boundary.
+
+Before the build, compare the planning documents with the model:
 
 ```text
 Check the PRD, the UX contract and the tickets against the domain model
 ```
 
-`ycore-ddd-model-review` in planning mode reads each document and checks:
+In planning mode, `ycore-ddd-model-review` reads each document and examines these points:
 
-- the model IDs it cites exist;
-- it names the designs among its sources;
-- it contradicts no decided Hotspot or design;
-- it carries the invariants, the security ones at least;
-- a metric built on an Event counts what the Event means.
+- The model IDs in the document exist.
+- The document names the designs as sources.
+- The document does not disagree with a decided Hotspot or a design.
+- The document contains the invariants, or at least the security invariants.
+- A metric for an Event counts what the Event means.
 
-Bound John and Sally start it themselves after each document.
+After the binding, John and Sally start this review themselves after each document.
 
 For one bounded story:
 
@@ -49,7 +55,7 @@ follow docs/ddd/bc01-ordering/design.yaml.
 
 ## 2. Prepare the model check
 
-The check needs to know which file belongs to which context. It reads a table with a `Context` and a `Path` (or `Module`) column:
+For the check, it is necessary to know which file is part of which context. The check reads a table with a `Context` column and a `Path` (or `Module`) column:
 
 ```markdown
 | Context | Path |
@@ -58,9 +64,11 @@ The check needs to know which file belongs to which context. It reads a table wi
 | BC02 Billing | src/billing/ |
 ```
 
-`{domain_model_folder}/code-map.md` is the first place it looks, then such a table in the architecture document under the output folder. With neither, the skill offers once to write `code-map.md` with you: it proposes one row per context from the project's folders and writes it on your approval. If you decline, the checker assigns files by judgment and the report says so.
+The check first looks for the table in `{domain_model_folder}/code-map.md`. Then it looks in the architecture document in the output folder. If there is no table, the skill offers one time to write `code-map.md` with you.
 
-Update the code map when you move code; it is the one place that must stay in step with the layout. If Winston's architecture document has such a table, nothing more is needed.
+The skill recommends one row for each context from the folders of the project. When you approve the rows, it writes the file. If you do not want the file, the checker assigns the files by its own judgment. The report then tells you this.
+
+When you move code, update the code map. It is the only file that must agree with the layout of the code. If the architecture document of Winston has such a table, no other file is necessary.
 
 ## 3. Run the check
 
@@ -70,64 +78,72 @@ Check epic 3 against the domain model
 
 | Request | Scope |
 |---|---|
-| `epic <name>` | the files changed according to the build plans in the `tickets/` folder of the epic |
+| `epic <name>` | the changed files from the build plans in the `tickets/` folder of the epic |
 | `plan <file>` | one build plan |
-| `range <base>..<head>` | the commits in the range; with no mode named, the skill proposes the range from the merge base with the default branch to `HEAD` and waits for your yes |
-| `codebase` | the whole code, optionally narrowed to named contexts |
+| `range <base>..<head>` | The commits in the range. If you do not name a mode, the skill recommends the range from the merge base with the default branch to `HEAD`. Then it waits for your approval. |
+| `codebase` | the full code, or only the contexts that you name |
 
-The skill computes the scope with `scope.py` and saves it as `.scope-<slug>.json` beside the report. If the range end is derived, it asks whether `HEAD` is really the end of the work.
+The skill calculates the scope with `scope.py` and saves it as `.scope-<slug>.json` adjacent to the report. If `scope.py` calculated the end of the range, the skill asks you if `HEAD` is the end of the work.
 
-The check runs in a fresh context. Whoever built the code read the model while planning and reads the code through the plan; a check in that context inherits the blind spot it exists to catch. So the skill hands it to a subagent that has seen nothing of the build, with only the instruction, the scope, the contexts and the paths. Without a subagent tool, it says that a fresh session is the independent route and gives you the request for it; if you run it in the same session anyway, the report is marked "not independent of the builder".
+The check runs in a fresh context. The agent that built the code read the model during the planning. It reads the code through its plan, and thus it does not see some errors. For this reason, the skill gives the check to a subagent that did not see the build. The subagent gets only the instruction, the scope, the contexts and the paths.
+
+If there is no subagent tool, the skill recommends a fresh session and gives you the request for it. If you run the check in the same session, the report gets the mark "not independent of the builder".
 
 ### The five checks
 
 | # | Check | Looks for |
 |---|---|---|
-| 1 | Terms | names in the code (types, modules, tables, endpoints, event names, UI labels) held against the glossary: a synonym, a shifted meaning, an unknown domain term |
-| 2 | Context boundaries | access across contexts that bypasses the edge's pattern; a context writing into another's model without an edge |
-| 3 | Invariants | the enforcement point (at the Aggregate or where the architecture says, not only in the UI), every writing path to the same state, a test that tries to break the invariant, the permission check against the Command's `may` |
-| 4 | Model coupling | shared domain types, two contexts on one table, a `common` module holding domain terms, an event that exposes the sender's internal model |
-| 5 | Reverse direction | domain logic in the code that no `design.yaml` contains; in `codebase` mode also model elements with no counterpart in the code where the ticket tree says they should exist |
+| 1 | Terms | The check compares the names in the code (types, modules, tables, endpoints, event names, UI labels) with the glossary. It finds synonyms, different meanings and unknown domain terms. |
+| 2 | Context boundaries | Access between contexts that does not obey the pattern of the edge. A context that writes into the model of a different context without an edge. |
+| 3 | Invariants | The location that enforces the invariant: at the Aggregate or as the architecture specifies, and not only in the UI. Each path that writes the same state. A test that tries to break the invariant. The permission check, compared with `may` of the Command. |
+| 4 | Model coupling | Shared domain types. Two contexts on one table. A `common` module with domain terms. An event that shows the internal model of the sender. |
+| 5 | Reverse direction | Domain logic in the code that is not in a `design.yaml`. In `codebase` mode, also model elements that must be in the code, as the ticket tree specifies, but are not there. |
 
-Before it reports, the checker looks for what cancels each finding: a mapping table, a decision record, enforcement in the layer below, a note in the model, or a row in `accepted-deviations.md`.
+Before the checker reports a finding, it looks for a reason to cancel it:
+
+- a mapping table
+- a decision record
+- enforcement in the layer below
+- a note in the model
+- a row in `accepted-deviations.md`.
 
 ## 4. Read the report
 
-The report lands in `{review_folder}/domain-model-review-<slug>.md`. Findings are numbered `FM-<n>`, each names a place in the code and its counterpart in the model, and each has a severity:
+The report is `{review_folder}/domain-model-review-<slug>.md`. The findings have the numbers `FM-<n>`. Each finding gives a location in the code, the related element in the model and a severity:
 
 | Severity | Examples |
 |---|---|
-| `high` | an invariant not enforced or bypassable on a writing path; a context writing into another's model without an edge |
-| `medium` | an invariant enforced but without a test that tries to break it; an access past the edge's pattern; a shifted meaning; shared model outside an agreed kernel |
-| `low` | a synonym; an unknown term with no effect on a rule; a model update missing for an accepted decision |
+| `high` | The code does not enforce an invariant, or a path that writes the state can go around it. A context writes into the model of a different context without an edge. |
+| `medium` | The code enforces an invariant, but no test tries to break it. An access does not obey the pattern of the edge. A term has a different meaning. Contexts share a model outside an agreed kernel. |
+| `low` | A synonym. An unknown term with no effect on a rule. A missing model update for an accepted decision. |
 
-Findings from checks 2 and 4 are context-boundary findings. They are shown apart, because they decide whether the next epic can build on the current boundaries. A `may` that still holds a Hotspot ID is an open permission: the check lists it under "Not checked".
+Findings from checks 2 and 4 are context-boundary findings. The report shows them separately, because they show if the next epic can use the current boundaries. If `may` contains a Hotspot ID, the permission is open. The check shows it under "Not checked".
 
-The skill never fixes anything. Before showing the report it validates it with `check_report.py` (every finding has both locations, a severity and a boundary mark; every check is either run or listed as not checked) and sends gaps back to the checker once.
+The skill does not repair the code. Before it shows the report, it validates the report with `check_report.py`. Each finding must have two locations, a severity and a boundary mark. Each check must have a result or be in the list "Not checked". If there are gaps, the skill sends the report back to the checker one time.
 
 ## 5. Decide
 
-You go through every high and medium finding, high first, one question each. Each question stands alone: what it is about in plain words, its place in the code, its counterpart in the model. For each you choose:
+The skill asks you one question for each high and medium finding, with the high findings first. Each question is complete. It gives the subject in clear words, the location in the code and the related element in the model. Select one of these decisions for each finding:
 
 | Decision | Follow-up |
 |---|---|
-| **Fix in code** | a change for `bmad-build`, or a replan with Sofia when it reaches across several tickets |
-| **Update the model** | the code learned something the model lacks or has wrong: an update with `ycore-ddd-design-level` for the context, or with `ycore-ddd-big-picture` when a context-boundary finding questions the cut ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)) |
-| **Accept the deviation** | with your reason, appended as the next `DEV-##` row to `accepted-deviations.md`, so later checks do not report it again |
+| **Fix in code** | A change with `bmad-build`. If the change has an effect on more than one ticket, make a new plan with Sofia. |
+| **Update the model** | The code contains knowledge that is missing or incorrect in the model. Update the context with `ycore-ddd-design-level`. If a context-boundary finding is about the boundary itself, use `ycore-ddd-big-picture` ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)). |
+| **Accept the deviation** | Give your reason. The skill adds the deviation as the next `DEV-##` row to `accepted-deviations.md`. Subsequent checks do not report it again. |
 
-`accepted-deviations.md` has the columns `ID | Finding | Report | Deviation | Reason | Date`. Low findings are decided together or left open. The decisions go into a `## Decisions` table (`Finding | Decision | Follow-up`) in the report, whose frontmatter then says `status: final`.
+`accepted-deviations.md` has the columns `ID | Finding | Report | Deviation | Reason | Date`. You can decide all low findings together or leave them open. The skill writes the decisions into a table `## Decisions` (`Finding | Decision | Follow-up`) in the report. The frontmatter then has `status: final`.
 
 ## 6. Tie it to the retrospective
 
-Bind the model check to the retrospective once ([page 2](02-install.md#optional-bindings)). Afterwards every `bmad-retrospective` reads the report for its epic, runs the check headless when the report is missing, and does not accept an epic with an undecided high finding.
+Bind the model check to the retrospective one time ([page 2](02-install.md#optional-bindings)). Then each `bmad-retrospective` reads the report for its epic. If the report is missing, the retrospective runs the check in headless mode. It does not accept an epic that has a high finding without a decision.
 
 ## A worked loop on the shop
 
 Example: you built the cancel-order story without the model.
 
-1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." Place in the code: `src/ordering/cancel.py`; counterpart in the model: `BC01-C02` has no such input.
-2. You decide: **update the model**. The refund reason is real domain knowledge nobody had decided.
-3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02` and, if the reason changes a rule, an invariant. The question whether a cancelled order still produces an invoice (Hotspot `H01` in the Big Picture, `BC02-H01` in Billing's design) is decided in the same step.
-4. The next check no longer reports it.
+1. The check reports `FM-1` (medium, check 5): "The cancel command accepts a refund reason; no design contains it." The location in the code is `src/ordering/cancel.py`. The related element in the model is `BC01-C02`, which has no such input.
+2. Your decision is **update the model**. The refund reason is real domain knowledge, and there was no decision on it before.
+3. The skill offers `ycore-ddd-design-level` for Ordering. A revision round adds the input to `BC01-C02`. If the reason changes a rule, the round also adds an invariant. In the same step, you decide if a cancelled order still produces an invoice. This question is Hotspot `H01` in the Big Picture and `BC02-H01` in the design of Billing.
+4. The next check does not report the finding again.
 
-The same finding could instead have been **fixed in code** (remove the input) or **accepted** with a reason.
+For the same finding, two other decisions are possible. You can **fix it in code** (remove the input) or **accept** it with a reason.
