@@ -50,7 +50,7 @@ Claude: Proposed catalog, from the Big Picture:
 
 After your approval, the skill writes the catalog as `design-level-catalog.yaml`. A headless run writes it as `design-level-catalog.draft.yaml`. This draft is only a proposal, and a run does not start from it. To give your approval, tell the skill to show you its assumptions. The skill then changes the file name and renders the views.
 
-The sequence in the catalog can be different from `deepen_next` in `event-storming.yaml`. Then the catalog applies, because it uses the risk. The list of the Big Picture is only a recommendation. The skill records a different sequence as a decision.
+The sequence in the catalog can be different from `deepen_next` in `event-storming.yaml`. Then the sequence of the catalog is applicable, because it uses the risk. The list of the Big Picture is only a recommendation. The skill records a different sequence as a decision.
 
 ## 3. Pick the target
 
@@ -63,7 +63,7 @@ uv run _bmad/ycore-ddd/scripts/validate.py --folder docs/ddd --status
 For each context, the JSON shows these fields:
 
 - `board_status`: The value is `null` if there is no board. Other values are `round N`, `checkpoint`, `review`, `done` and `revision N`. The value is `unreadable` if the first line is not a correct status.
-- `design_ok`: The design file is correct.
+- `design_ok`: The validator finds no gaps in the design file.
 - `done`: The context is complete.
 
 Use these fields to see the status of a run. The skill uses the same data to find the next step.
@@ -82,7 +82,7 @@ The team has these roles:
 |---|---|
 | 1 | Commands and Actors, in parallel. For each Event of the context, the team finds its Command, its Actor and the person who `may` issue it. |
 | 2 | Aggregates. The team puts Commands and Events into groups (one transaction, one Aggregate). If an Aggregate has a lifecycle, the team names its states. Each Command gets the states in which it is permitted, and the subsequent state. |
-| 3 | Invariants of each Aggregate. The Challenger tries to break each invariant. An invariant gets a security mark if a broken invariant has an effect on the protection need (tenant separation, permissions). |
+| 3 | Invariants of each Aggregate. The Challenger tries to break each invariant. An invariant gets a security mark if its violation has an effect on the protection need (tenant separation, permissions). |
 | 4 | Policies and Read Models: the reactions from Events to subsequent Commands, and the information that an Actor uses to make a decision. |
 | 5 | External Systems and ACLs. For each interaction, the team finds what the ACL translates and what it keeps out of the context. The Challenger adds paths for errors and concurrency. |
 | 6 | The view of the attacker: one to three abuse cases along STRIDE for each Aggregate and each outward edge. Each abuse case names the element that prevents it. |
@@ -176,9 +176,9 @@ Each context that gets the status `done` gets a `ycore-ddd-model-review` in a fr
 
 Make a decision on each high and medium finding.
 
-`validate.py --status` reports `all_done: true` when all these conditions apply:
+`validate.py --status` reports `all_done: true` when all these conditions occur:
 
-- Each context of the catalog has a correct design.
+- Each context of the catalog has a design without validator gaps.
 - The board of each context has the status `done`.
 - There is no open gap.
 - The catalog is current.

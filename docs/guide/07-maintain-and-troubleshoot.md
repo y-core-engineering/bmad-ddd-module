@@ -3,7 +3,7 @@
 This page has these subjects:
 
 - How the domain model changes after the workshop
-- How to make sure in CI that the model stays correct
+- How to find gaps and changed views in CI
 - How to continue and customize runs
 - What to do when there is an error.
 
@@ -41,7 +41,7 @@ The Design-Level skill runs the update intent of the Big Picture with only these
 
 ### What is not automatic
 
-After a change of the Big Picture, the scripts do not mark other designs as incorrect:
+After a change of the Big Picture, the scripts do not tell you which designs are out of date:
 
 - If a design refers to an ID that is not in the model, `validate.py` reports an error.
 - If only the meaning of an element changed, the scripts do not find the problem. A reviewer or you must find it.
@@ -50,7 +50,7 @@ If the change came from the `big_picture_gaps` of a design, the Design-Level ski
 
 ### Renaming
 
-An ID does not change when its name changes. For example, `E02` keeps its ID when "Order cancelled" becomes "Order voided". The skill writes the new name into `workshop-brief.md` and `board.md`. Thus all files agree.
+An ID does not change when its name changes. For example, `E02` keeps its ID when "Order cancelled" becomes "Order voided". The skill writes the new name into `workshop-brief.md` and `board.md`. Thus the brief and the board agree with the new name.
 
 Round files and earlier memlog entries keep their words. They show the history of the model, and the skills only add data to them. The reviewer gate runs one more time for the changed names before the status becomes `done`.
 
@@ -89,7 +89,7 @@ The scripts must be available to the job. Commit `_bmad/ycore-ddd/scripts/`, or 
 
 You can also use the same two commands in a pre-commit hook. The hook finds a manual change of a generated file before the commit.
 
-## Unattended runs
+## Headless runs
 
 | You want | Do |
 |---|---|
@@ -112,7 +112,7 @@ If the skill cannot read the first line of a board, it asks you for the last mer
 
 The memlogs contain each answer, decision, override and assumption, with one line for each. They are `big-picture.memlog.md`, `design-level.memlog.md` and `<bc>/design.memlog.md`. If data are not in a memlog, a new session cannot find them. A new session reads the memlogs.
 
-## Customise
+## Customize
 
 You can customize each skill through `bmad-customize`:
 
@@ -135,7 +135,7 @@ The overrides go into `_bmad/custom/`. The skills do not write directly to this 
 | `open Hotspots H02, H03 at board status done` | Make the decisions, set the Hotspots to moot or defer them. As an alternative, set the board back to `checkpoint`. |
 | `render.py markdown --check` prints `drift: …` | A generated file does not agree with the YAML. Possibly, a person changed the file manually, or the YAML changed and `render.py markdown` did not run. Run `render.py markdown` again. Do not edit the Markdown manually. |
 | `drift: … (image missing: render it with mermaid-render.sh)` | Run `mermaid-render.sh <folder>/diagrams`. With `--no-images`, the check ignores images. |
-| The SVG diagrams are missing and `mermaid-render.sh` reports an error | Node and a local Chrome are necessary. Without them, the model stays correct. |
+| The SVG diagrams are missing and `mermaid-render.sh` reports an error | Node and a local Chrome are necessary. The images have no effect on the result of the validator. |
 | `_bmad/ycore-ddd/scripts/` contains only `.gitkeep` | The version of the installed `bmad` is before 7. Update it and run `bmad setup` again. |
 | `--status` says `big_picture_done: false` | `board.md` of the domain model folder does not have `Status: done`. The Design Level recommends that you complete the Big Picture. |
 | `--status` says `unreadable` for a context board | The first line of `<bc>/board.md` is not a correct status line. The skill asks you for the last merged round. |

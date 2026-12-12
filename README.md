@@ -156,7 +156,7 @@ To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.
 - BMad 7. Refer to [BMad version](#bmad-version).
 - [uv](https://docs.astral.sh/uv/). Each skill runs its own scripts and the shared BMad scripts with `uv run`. `uv` supplies Python 3.11 or later for them.
 - The Python packages `pyyaml` and `jsonschema`. `validate.py` and `render.py` declare them, and `uv` gets them on the first run. For this, a network connection or a cache is necessary.
-- Node and Chrome or Chromium, only for the SVG images in the generated Markdown. Without them there are no images, but the model stays correct. `render.py markdown --check --no-images` ignores the images.
+- Node and Chrome or Chromium, only for the SVG images in the generated Markdown. Without them there are no images. The images have no effect on the result of the validator. `render.py markdown --check --no-images` ignores the images.
 - Git. The model check gets its scope from commits, and `bmad-build` ends with a commit.
 - An agent that can run subagents. The workshops run their teams of experts and their reviewers as subagents. The model review and the model check each run in a new subagent.
 
@@ -274,7 +274,9 @@ npx skills update -p             # all project skills, ycore-ddd and BMad alike
 npx skills update ycore-ddd-big-picture ycore-ddd-design-level   # only the ones you name
 ```
 
-You can also run the install command from step 2 again. It overwrites the skill folders with the current version.
+You can also run the install command from step 2 again.
+
+CAUTION: Before you install the skills again, make a copy of your changes in the skill folders. The command replaces these folders and deletes your changes.
 
 If the new version has new settings or makes other skills necessary, run `claude "bmad setup"` after the update. This updates `_bmad/`. Then run the UX binding and the PM binding (steps 5 and 6) again. They add only the new lines of the version and do not change the other lines.
 
@@ -308,7 +310,7 @@ For a domain Hotspot, you have three options:
 
 A Hotspot can also stay open, for example in a headless run. Then `event-storming.yaml` contains it with `status: open`, the assumption for the subsequent work and the elements that it blocks. When the board says `done`, `validate.py` reports each open Hotspot.
 
-Each question tells you its subject, the role that found it and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Before the handover, reviewer agents with a fresh context examine the boundaries, the sources and the usability.
+Each question tells you its subject, the role that found it and the effect of each answer. It shows the label of each sticky, with the ID in brackets. Before the hand-over, reviewer agents with a fresh context examine the boundaries, the sources and the usability.
 
 ![States of a Big Picture run](docs/diagrams/big-picture-states.svg)
 
@@ -581,6 +583,6 @@ The diagrams in this README are SVG files. Their Mermaid sources are in `docs/di
 1. Run the renderer of the module: `bash skills/bmod-ycore-ddd/scripts/mermaid-render.sh docs/diagrams`.
 2. Commit the `.mmd` file together with its `.svg` file.
 
-## Licence
+## License
 
-The module has the MIT license. Refer to [LICENSE](LICENSE). The license applies to this module. It does not apply to the name Y-Core and to the parts of the Y-Core Method that are not in this module.
+The module has the MIT license. Refer to [LICENSE](LICENSE). The license is applicable to this module. It is not applicable to the name Y-Core or to the parts of the Y-Core Method that are not in this module.

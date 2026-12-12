@@ -10,7 +10,7 @@ The [README](../../README.md#installation) contains the installation commands an
 | BMad 7.0.0 or later in the project | The module record `bmod.toml` and the installer scripts make it necessary. The module does not operate with BMad 6. |
 | [`uv`](https://docs.astral.sh/uv/) | The scripts are single files with inline dependencies (`pyyaml`, `jsonschema`). `uv run` gets them on the first run. |
 | Git | The model check gets its scope from commits, and `bmad-build` ends with a commit. |
-| Node.js and a local Chrome | Only to make SVG images from the diagrams. Without them there are no images, but the model stays correct. |
+| Node.js and a local Chrome | Only to make SVG images from the diagrams. Without them there are no images. The images have no effect on the result of the validator. |
 
 ## Step by step
 
@@ -122,7 +122,7 @@ claude "/ycore-ddd-big-picture bind the pm to the domain model"
 
 If there is a contradiction or a missing term, John sends it back to the domain model as a Hotspot. The skill writes the paths into `_bmad/custom/bmad-agent-pm.toml`.
 
-These rules apply to John and Sally:
+These rules are applicable to John and Sally:
 
 - If a design contains a decision on an open point of the Big Picture, John and Sally obey the design.
 - Before each document, John and Sally run `validate.py --status`. If there are open Big-Picture gaps (`big_picture_revision_needed`) or contexts that are not done, they recommend the revision first. They continue only when you tell them to continue.

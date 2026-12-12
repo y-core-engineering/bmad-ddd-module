@@ -42,7 +42,7 @@ In planning mode, `ycore-ddd-model-review` reads each document and examines thes
 - The document names the designs as sources.
 - The document agrees with the Hotspot decisions and the designs.
 - The document contains the invariants. The security invariants are always necessary.
-- A metric for an Event counts what the Event means.
+- If a metric uses an Event, the metric counts the condition that the Event records.
 
 After the binding, John and Sally start this review themselves after each document.
 
@@ -85,7 +85,7 @@ Check epic 3 against the domain model
 
 The skill calculates the scope with `scope.py` and writes it to `.scope-<slug>.json` adjacent to the report. If `scope.py` calculated the end of the range, the skill asks you if `HEAD` is the end of the work.
 
-The check runs in a fresh context. The agent that built the code read the model during the planning. It reads the code through its plan, and thus it does not see some errors. Thus the skill gives the check to a subagent that did not see the build. The subagent gets only the instruction, the scope, the contexts and the paths.
+The check runs in a fresh context. The agent that built the code read the model during the planning. It reads the code through its plan and does not see some errors. Thus the skill gives the check to a subagent that did not see the build. The subagent gets only the instruction, the scope, the contexts and the paths.
 
 If there is no subagent tool, the skill recommends a new session and gives you the request for it. If you run the check in the same session, the report gets the mark "not independent of the builder".
 
@@ -95,7 +95,7 @@ If there is no subagent tool, the skill recommends a new session and gives you t
 |---|---|---|
 | 1 | Terms | The check compares the names in the code (types, modules, tables, endpoints, event names, UI labels) with the glossary. It finds synonyms, different meanings and unknown domain terms. |
 | 2 | Context boundaries | Access between contexts that does not obey the pattern of the edge. A context that writes into the model of a different context without an edge. |
-| 3 | Invariants | The location that applies the invariant: at the Aggregate or as the architecture specifies, and not only in the UI. Each path that writes the same state. A test that tries to break the invariant. The permission check, compared with `may` of the Command. |
+| 3 | Invariants | The location that enforces the invariant: at the Aggregate or as the architecture specifies, and not only in the UI. Each path that writes the same state. A test that tries to break the invariant. The permission check, compared with `may` of the Command. |
 | 4 | Model coupling | Shared domain types. Two contexts on one table. A `common` module with domain terms. An event that shows the internal model of the sender. |
 | 5 | Reverse direction | Domain logic in the code that is not in a `design.yaml`. In `codebase` mode, also model elements that must be in the code, as the ticket tree specifies, but are not there. |
 
@@ -103,7 +103,7 @@ Before the checker reports a finding, it looks for data that cancel the finding:
 
 - A mapping table
 - A decision record
-- Code in a different layer that applies the rule
+- Code in a different layer that enforces the rule
 - A note in the model
 - A row in `accepted-deviations.md`.
 
@@ -113,8 +113,8 @@ The report is `{review_folder}/domain-model-review-<slug>.md`. The findings have
 
 | Severity | Examples |
 |---|---|
-| `high` | The code does not apply an invariant, or one path that writes the state does not obey it. A context writes into the model of a different context without an edge. |
-| `medium` | The code applies an invariant, but no test tries to break it. An access does not obey the pattern of the edge. A term has a different meaning. Contexts share a model that is not in the agreed kernel. |
+| `high` | The code does not enforce an invariant, or one path that writes the state does not obey it. A context writes into the model of a different context without an edge. |
+| `medium` | The code enforces an invariant, but no test tries to break it. An access does not obey the pattern of the edge. A term has a different meaning. Contexts share a model that is not in the agreed kernel. |
 | `low` | A synonym. An unknown term with no effect on a rule. A missing model update for an accepted decision. |
 
 Findings from checks 2 and 4 are context-boundary findings. The report shows them in their own section, because they show if the next epic can use the current boundaries. If `may` contains a Hotspot ID, the permission is open. The check shows it in "Not checked".

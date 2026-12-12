@@ -48,7 +48,7 @@ Reference material is adjacent to the guide:
 5. The model check (`ycore-ddd-model-check`) reads the code in a fresh context. It reports where the code does not agree with the model. You make a decision on each finding.
 6. If the review, the check or a design shows that the model is incorrect, update the model. Then continue the work from there ([page 7](07-maintain-and-troubleshoot.md#when-the-model-has-to-change)).
 
-Three rules always apply:
+Three rules are always applicable:
 
 - **The YAML is the source.** Scripts generate the Markdown views and the SVG diagrams. Do not edit them manually. The same model always gives the same Markdown and the same diagram sources, with each agent. A Mermaid CLI with a specified version renders the SVG images from these sources.
 - **You answer the domain questions.** The agents ask you about a scope, a context boundary, a term or a protection need as a Hotspot. If the idea, the memlog or the environment contains the answer, the facilitator answers the question. The facilitator sends technical data to the spec. It records the answers and the technical data in the memlog.

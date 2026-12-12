@@ -94,7 +94,7 @@ Answer with the option or in your own words. "I don't know" is a permitted answe
 
 ### Approve the brief
 
-After your approval, the skill writes `workshop-brief.md`. The brief contains these data:
+The skill shows you the brief before it writes the file. Read the brief carefully, because it is the frame for all subsequent rounds. After your approval, the skill writes `workshop-brief.md`. The brief contains these data:
 
 - The scope ("from *Order placed* to *Payment received*"), as Events in the past tense
 - The points that are out of scope
@@ -106,7 +106,7 @@ After your approval, the skill writes `workshop-brief.md`. The brief contains th
 - The working mode
 - The number of rounds (a minimum of six).
 
-Read the brief carefully, because it is the frame for all subsequent rounds. If there is a brief, the skill accepts it as approved. Thus a run can continue from it in a new session. This does not apply to a headless brief with the mark `Status: unapproved (headless)`.
+If there is a brief at the start of a run, the skill accepts it as approved. Thus a run can continue from it in a new session. This is not applicable to a headless brief with the mark `Status: unapproved (headless)`.
 
 ## 3. The rounds
 
@@ -198,7 +198,7 @@ In the Fast path, you then get the open domain Hotspots in two groups:
 
 At the end, there is one question: *accept the draft?* In the Coaching path, you made the decisions round by round, and you accept the draft one time.
 
-If an answer changes a name or adds a term, the skill also changes the brief and the board. Thus all files agree. Then the reviewer gate runs one more time for the changed names. If an answer names an incorrect sticky, for example a different Event, the Hotspot stays open. The skill then asks one more question.
+If an answer changes a name or adds a term, the skill also changes the brief and the board. Thus the brief and the board agree with the new name or term. Then the reviewer gate runs one more time for the changed names. If an answer names an incorrect sticky, for example a different Event, the Hotspot stays open. The skill then asks one more question.
 
 ## 6. The artifacts
 
