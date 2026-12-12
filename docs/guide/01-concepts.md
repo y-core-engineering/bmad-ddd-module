@@ -66,7 +66,7 @@ The agents write the YAML files, and the scripts read them. For persons, `render
 - `design-level-catalog.md`
 - One `design.md` for each context.
 
-The SVG diagrams are adjacent to the views. Read the Markdown, but edit only the YAML. [ADR-0001](../adr/ADR-0001-domain-model-format.md) tells you why the format is YAML. A JSON schema validates it, and the diagrams look the same with each language model that wrote the file.
+The SVG diagrams are adjacent to the views. Read the Markdown, but edit only the YAML. [ADR-0001](../adr/ADR-0001-domain-model-format.md) tells you why the format is YAML. A JSON schema validates it, and the diagrams look the same with each language model that wrote the file. [ADR-0002](../adr/ADR-0002-diagrams-by-script.md) tells you why a script draws them.
 
 ## What stays Markdown
 

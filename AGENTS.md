@@ -3,7 +3,7 @@
 
 ## ycore-ddd
 
-BMad community module (code `ycore-ddd`) that adds Domain-Driven Design to the BMad Method: Big Picture, Design Level and model check as Agent Skills, the domain model as YAML checked by a JSON Schema. Python scripts run through `uv`. Format decisions live in `docs/adr/`, the user guide in `docs/guide/`.
+BMad community module (code `ycore-ddd`) that adds Domain-Driven Design to the BMad Method: Big Picture, Design Level and model check as Agent Skills, the domain model as YAML checked by a JSON Schema. Python scripts run through `uv`. Design decisions live in `docs/adr/`, one decision per file, the user guide in `docs/guide/`.
 
 ## Policy
 

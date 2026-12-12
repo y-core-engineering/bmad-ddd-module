@@ -1,6 +1,6 @@
 # Notation of the domain model
 
-This page describes everything the domain model format uses: the YAML files and their fields, the identifiers, the rules the validator enforces, and the notation of every generated diagram. The decision behind the format is [ADR-0001](adr/ADR-0001-domain-model-format.md). The machine-readable definition is [schema.json](../skills/bmod-ycore-ddd/scripts/schema.json); where this page and the schema differ, the schema wins. A complete example lives in [domain-model-format/example](domain-model-format/example).
+This page describes everything the domain model format uses: the YAML files and their fields, the identifiers, the rules the validator enforces, and the notation of every generated diagram. The decisions behind it are in [ADR-0001](adr/ADR-0001-domain-model-format.md) (format), [ADR-0002](adr/ADR-0002-diagrams-by-script.md) (diagrams), [ADR-0003](adr/ADR-0003-goals-in-grl.md) (goals) and [ADR-0004](adr/ADR-0004-policies-and-hand-overs.md) (Policies). The machine-readable definition is [schema.json](../skills/bmod-ycore-ddd/scripts/schema.json); where this page and the schema differ, the schema wins. A complete example lives in [domain-model-format/example](domain-model-format/example).
 
 ## How the pieces fit
 
@@ -74,7 +74,7 @@ A statement that needs a provenance carries a `source`: either `{id: C01}`, the 
 | `contexts[].subdomain` | `Core`, `Supporting`, `Generic` for a context; `External` for an `X` row |
 | `contexts[].responsibility`, `most_sensitive_data`, `protection_need` | Required for a Bounded Context. A need the idea does not state is written `unknown` together with `protection_need_hotspot: H##`, the Hotspot of `event-storming.yaml` that asks for it; the validator requires the pair and resolves the ID |
 | `contexts[].buy_candidate` | `true` for a Generic subdomain that is better bought |
-| `contexts[].protection_reason` | `{reason, source}`: why the protection need is what it is |
+| `contexts[].protection_reason` | `{reason, source}`: why the protection need is what it is. The source must not be the Hotspot under `protection_need_hotspot`, because that Hotspot only asks for the need |
 | `edges[].id` | `K-##` |
 | `edges[].upstream`, `downstream` | Context IDs; the edge points from upstream to downstream. An Anti-Corruption Layer belongs to the downstream context, so an External System on an ACL edge is upstream; the validator reports the reverse |
 | `edges[].patterns` | One or two of: Partnership (P), Shared Kernel (SK), Customer/Supplier (CS), Conformist (CF), Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways (SW) |
@@ -156,7 +156,7 @@ The goals of an Actor follow GRL, the goal language of the User Requirements Not
 | `commands[].means_to: [G##]` | Means-ends link from the Command to the goal it achieves |
 | `contributions: [{to, type}]` on a goal or a Command | Contribution link; `type` is one of MAKE, HELP, SOME+, UNKNOWN, SOME-, HURT, BREAK, AND, OR, EQUAL |
 
-Rules the validator applies: a goal that is not a softgoal needs a Command as its means, directly or through all of its sub-goals; the Actor of the goal must issue that Command on the timeline; a softgoal needs at least one positive contribution (any type except HURT, BREAK, SOME-); decomposition stays within one Actor and has no cycle.
+Rules the validator applies: a goal that is not a softgoal needs a Command as its means, directly or through all of its sub-goals; when an Actor issues that Command on the timeline, it must be the Actor of the goal, and a Command that no Actor issues (a Command of the system) can be the means too; a softgoal needs at least one positive contribution (any type except HURT, BREAK, SOME-); decomposition stays within one Actor and has no cycle.
 
 ![Goals](domain-model-format/example/diagrams/goals.svg)
 

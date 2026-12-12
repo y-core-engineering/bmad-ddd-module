@@ -153,7 +153,7 @@ These limits are known:
 - The validator cannot find each decision that is missing in the design. If no rule or Command refers to the Hotspot, only a reviewer can find the problem.
 - Only Events contain their Bounded Context. Commands and Policies get their context from the design.
 
-To know why the format is YAML, refer to `docs/adr/ADR-0001-domain-model-format.md`. For the notation, refer to `docs/notation.md`.
+To know why the module is as it is, refer to the [decision records](docs/adr). For the notation, refer to `docs/notation.md`.
 
 ## Requirements
 
