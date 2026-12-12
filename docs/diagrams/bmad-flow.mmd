@@ -1,25 +1,50 @@
 flowchart LR
-    brief["Brief or PRFAQ<br/>Mary, bmad-agent-analyst"] --> bp["ycore-ddd-big-picture<br/>contexts, Context Map, glossary"]
-    bp --> dl["ycore-ddd-design-level<br/>Aggregates, invariants, permissions"]
-    bp -. "detailed requirements" .-> prd["PRD<br/>John, bmad-agent-pm"]
-    dl -. "parts built separately" .-> arch["Architecture spine<br/>Winston, bmad-agent-architect"]
+    subgraph ycore["ycore-ddd"]
+        direction LR
+        bp["ycore-ddd-big-picture<br/>contexts, Context Map, glossary"]
+        dl["ycore-ddd-design-level<br/>Aggregates, invariants, permissions"]
+        mr["ycore-ddd-model-review<br/>examines the model and the planning documents"]
+        mc["ycore-ddd-model-check<br/>compares the code with the model"]
+    end
+
+    subgraph bmad["BMad"]
+        direction LR
+        brief["Brief or PRFAQ<br/>Mary, bmad-agent-analyst"]
+        prd["PRD<br/>John, bmad-agent-pm"]
+        ux["UX contract<br/>Sally, bmad-agent-ux-designer"]
+        arch["Architecture spine<br/>Winston, bmad-agent-architect"]
+        po["Tickets<br/>Sofia, bmad-agent-po"]
+        build["bmad-build"]
+    end
+
+    brief --> bp
+    bp --> dl
+    bp -. "if the requirements contain much data" .-> prd
+    dl -. "if different persons or agents build parts" .-> arch
     prd -.-> arch
-    bp -. "user interface" .-> ux["DESIGN.md, EXPERIENCE.md<br/>Sally, bmad-agent-ux-designer"]
+    bp -. "if there is a user interface" .-> ux
     prd -.-> ux
-    bp --> po["Tickets<br/>Sofia, bmad-agent-po"]
+    bp --> po
     dl --> po
-    prd --> po
-    arch --> po
-    ux --> po
-    po --> build["bmad-build"]
-    dl -. "one bounded story" .-> build
-    build --> mc["ycore-ddd-model-check<br/>code against the model"]
-    mc -- "code gives way" --> build
-    mc -- "model gives way" --> dl
-    dl -. "context cut in question" .-> bp
-    bp -- "done" --> mr["ycore-ddd-model-review<br/>model and planning documents"]
-    dl -- "done" --> mr
-    prd -. "after each document" .-> mr
+    prd -.-> po
+    arch -.-> po
+    ux -.-> po
+    po --> build
+    dl -. "if there is only one story" .-> build
+    build --> mc
+    mc -. "correct the code" .-> build
+    mc -. "correct the design" .-> dl
+    dl -. "correct the Big Picture" .-> bp
+    bp --> mr
+    dl --> mr
+    prd -.-> mr
     ux -.-> mr
     arch -.-> mr
     po -.-> mr
+
+    classDef ycoreNode fill:#0f5f73,stroke:#0a3f4d,color:#ffffff,stroke-width:2px
+    classDef bmadNode fill:#eef1f4,stroke:#8a96a3,color:#1f2933
+    class bp,dl,mr,mc ycoreNode
+    class brief,prd,ux,arch,po,build bmadNode
+    style ycore fill:#e3f1f4,stroke:#0f5f73,stroke-width:2px,color:#0a3f4d
+    style bmad fill:#f8f9fa,stroke:#8a96a3,stroke-width:1px,color:#1f2933
