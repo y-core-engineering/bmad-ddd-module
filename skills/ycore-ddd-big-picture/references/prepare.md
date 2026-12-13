@@ -57,6 +57,6 @@ Show the brief before writing it, in at most 25 lines, and write it on approval;
 - `Preliminary Hotspots`: `🔥 [H01]` onward, question, status open, source entry in the memlog. IDs H01 to the last one are reserved on the board.
 - `Language conflict candidates`: term, meaning for role A versus role B.
 - `Working mode`: `coaching` or `fast`.
-- `Rounds`: maximum number, at least 6 and 6 by default, since rounds 5 and 6 produce the Context Map and the glossary.
+- `Rounds`: maximum number for the Big Picture, at least 6 and 6 by default, since rounds 5 and 6 produce the Context Map and the glossary. The Design-Level runs have a number of their own, in their catalog.
 
 Done when `workshop-brief.md` is written and its approval logged, the brief has no statement without a source, and every open point is a Hotspot. Then offer to start facilitation, in this session or a fresh one.

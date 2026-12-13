@@ -200,7 +200,7 @@ def event_flow(model: dict) -> str:
 
 def goal_view(model: dict) -> str:
     """Goals per Actor in the notation of GRL (URN, ITU-T Z.151): goal a rounded rectangle, softgoal a cloud, the
-    Command as task a hexagon, the Actor as a boundary around its elements; decomposition and means-end links are
+    Command as task a hexagon, the Read Model as resource a rectangle, the Actor as a boundary around its elements; decomposition and means-end links are
     solid, contribution links dotted and labelled with their GRL type. Kept out of every other view. The sources
     describe the element shapes but not the link graphics; the link drawing is this renderer's own."""
     out, used, links, clouds = ["flowchart LR"], set(), [], []
@@ -232,7 +232,11 @@ def goal_view(model: dict) -> str:
         out.append(decl(c["id"], f"{c['id']} {c['name']}", "hex", "command", "    "))
         links.extend(f'    {node(c["id"])} -- "means-end" --> {node(g)}' for g in sorted(c.get("means_to", [])))
         contributions(c["id"], c)
-    legend_lines = legend(used, False, {"command": ("Command (GRL task)", "hex")})
+    for r in sorted((r for r in model.get("read_models", []) if r.get("contributions")), key=lambda r: r["id"]):
+        out.append(decl(r["id"], f"{r['id']} {r['name']}", "box", "readmodel", "    "))
+        contributions(r["id"], r)
+    legend_lines = legend(used, False, {"command": ("Command (GRL task)", "hex"),
+                                        "readmodel": ("Read Model (GRL resource)", "box")})
     return "\n".join(out + links + legend_lines + class_defs(used) + clouds) + "\n"
 
 
@@ -242,7 +246,7 @@ def grl_ident(identifier: str, text: str) -> str:
 
 def grl_text(model: dict) -> str:
     """The goal model in the textual syntax shown on the GRL ontology page (ACTOR, GOAL, SOFTGOAL, TASK,
-    DECOMPOSITION, MEANS-ENDS, CONTRIBUTION). Written from the page's examples, not checked by a GRL parser."""
+    RESOURCE, DECOMPOSITION, MEANS-ENDS, CONTRIBUTION). Written from the page's examples, not checked by a GRL parser."""
     names = {}
     for a in model["actors"]:
         for g in a.get("goals", []):
@@ -257,6 +261,9 @@ def grl_text(model: dict) -> str:
                   for g in sorted(a.get("goals", []), key=lambda g: g["id"])]
     tasks = sorted((c for c in model["commands"] if c.get("means_to") or c.get("contributions")), key=lambda c: c["id"])
     lines += [f"TASK {names[c['id']]}" for c in tasks]
+    resources = sorted((r for r in model.get("read_models", []) if r.get("contributions")), key=lambda r: r["id"])
+    names |= {r["id"]: grl_ident(r["id"], r["name"]) for r in resources}
+    lines += [f"RESOURCE {names[r['id']]}" for r in resources]
     for a in sorted(model["actors"], key=lambda a: a["id"]):
         for g in sorted(a.get("goals", []), key=lambda g: g["id"]):
             if "decomposes" in g:
@@ -267,6 +274,9 @@ def grl_text(model: dict) -> str:
         lines += [f"MEANS-ENDS FROM {names[c['id']]} TO {names[g]}" for g in sorted(c.get("means_to", []))]
         lines += [f"CONTRIBUTION {names[c['id']]} HAS {k['type']} CONTRIBUTION-TO {names[k['to']]}"
                   for k in c.get("contributions", [])]
+    for r in resources:
+        lines += [f"CONTRIBUTION {names[r['id']]} HAS {k['type']} CONTRIBUTION-TO {names[k['to']]}"
+                  for k in r["contributions"]]
     return "\n".join(lines) + "\n"
 
 
@@ -458,9 +468,12 @@ def md_event_storming(model: dict, context_map_model: dict, diagrams: dict[str, 
                    label_of(r["read_model"]) if "read_model" in r else ""] for n, r in enumerate(model["timeline"], 1)])
     pol = [[p["id"], label_of(p["when"]), label_of(p["then"])] for p in model.get("policies", [])]
     out += ["", "## Policies", ""] + none_if_empty(table(["ID", "Whenever", "Then"], pol), pol)
+    linked = any(r.get("contributions") for r in model.get("read_models", []))
     rms = [[r["id"], r["name"], ", ".join(label_of(a) for a in ([r["serves"]] if isinstance(r["serves"], str) else r["serves"]))]
+           + (["; ".join(f"{k['type']} {k['to']}" for k in r.get("contributions", []))] if linked else [])
            for r in model.get("read_models", [])]
-    out += ["", "## Read Models", ""] + none_if_empty(table(["ID", "Read Model", "Serves"], rms), rms)
+    header = ["ID", "Read Model", "Serves"] + (["Goal links"] if linked else [])
+    out += ["", "## Read Models", ""] + none_if_empty(table(header, rms), rms)
     exts = [[x["id"], x["name"]] for x in model.get("externals", [])]
     out += ["", "## External Systems", ""] + none_if_empty(table(["ID", "System"], exts), exts)
     if any(a.get("goals") for a in model["actors"]):

@@ -374,6 +374,7 @@ Each decision on a Hotspot must also be in the design, not only in the text of t
 - It reports an error if a Command still names a decided Hotspot as the open point of its permission.
 - It prints `hints` for decided Hotspots that do not name the elements with the decision (`carried_by`).
 - It also prints hints for rules that call a decided Hotspot open.
+- It also prints hints for IDs of the design that do not have the prefix of the context (`INV29` in place of `BC02-INV29`).
 - It also prints hints for states that no Command leads to, and for states that only an abort can end.
 
 A hint is not always an error. The skill examines each hint.

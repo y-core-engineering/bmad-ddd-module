@@ -11,7 +11,7 @@
 | ID | Actor | Goals |
 |---|---|---|
 | A01 | Customer | G01 Get the goods I ordered; G02 Cancel an order I no longer want; G03 Ordering feels quick (softgoal) |
-| A02 | Accountant | G04 Get paid for every placed order; G05 Know which invoices are paid (decomposes G04); G06 Invoice every placed order (decomposes G04) |
+| A02 | Accountant | G04 Get paid for every placed order; G05 Know which invoices are paid (decomposes G04); G06 Invoice every placed order (decomposes G04); G07 What is still unpaid is visible at any time (softgoal) |
 
 ## Commands
 
@@ -39,9 +39,9 @@
 
 ## Read Models
 
-| ID | Read Model | Serves |
-|---|---|---|
-| R01 | Open invoices | A02 Accountant |
+| ID | Read Model | Serves | Goal links |
+|---|---|---|---|
+| R01 | Open invoices | A02 Accountant | MAKE G07 |
 
 ## External Systems
 
