@@ -133,6 +133,37 @@ class CheckReviewTest(unittest.TestCase):
                      "BC01-H01 is partly but names no finding", "H77 is no decided Hotspot"):
             self.assertIn(part, found)
 
+    OLD = {"designs": ["bc01-ordering", "bc02-billing"], "earlier_findings": [
+        {"report": "model-review-a", "id": "MR-1", "check": "2", "where": "bc02-billing/design.yaml"},
+        {"report": "model-review-a", "id": "MR-2", "check": "7", "where": "prd.md"}]}
+
+    def earlier(self, rows: str, mode: str = "planning", context: str = ""):
+        path = self.root / "scan.json"
+        path.write_text(json.dumps(self.OLD))
+        table = ("\n## Earlier findings\n| Report | ID | Verdict | Evidence | Finding |\n|---|---|---|---|---|\n" + rows) if rows else ""
+        text = report(ROW_HIGH + ROW_MODULE + ROW_AGENT, extra=table)
+        text = text.replace("mode: all", f"mode: {mode}" + (f"\ncontext: {context}" if context else ""), 1)
+        code, out = self.run_on(text, "--scan", str(path))
+        return code, out["earlier_findings"]
+
+    def test_every_earlier_finding_needs_a_row(self):
+        self.assertIn("needs a table", self.earlier("")[1][0])
+        self.assertEqual(self.earlier("| model-review-a.md | MR-1 | fixed | BC02-INV03 | - |\n"),
+                         (1, ["no row for model-review-a MR-2"]))
+        self.assertEqual(self.earlier("| model-review-a | MR-1 | fixed | BC02-INV03 | - |\n"
+                                      "| model-review-a | MR-2 | partly | prd.md R2 | MR-3 |\n"), (0, []))
+
+    def test_earlier_rows_need_verdict_evidence_and_finding(self):
+        found = " ".join(self.earlier("| model-review-a | MR-1 | done | - | - |\n| model-review-a | MR-2 | open | prd.md | - |\n"
+                                      "| model-review-a | MR-2 | open | prd.md | MR-1 |\n| model-review-b | MR-9 | fixed | x | - |\n")[1])
+        for part in ("verdict 'done'", "MR-1 names no evidence", "MR-2 is open but names no finding",
+                     "MR-2 has more than one row", "model-review-b MR-9 is no unsettled finding"):
+            self.assertIn(part, found)
+
+    def test_a_model_run_owes_no_row_for_documents_or_another_design(self):
+        self.assertEqual(self.earlier("", mode="model", context="bc01-ordering"), (0, []))
+        self.assertIn("needs a table", self.earlier("", mode="model", context="bc02-billing")[1][0])
+
     def test_an_unreadable_scan_is_an_error(self):
         self.assertEqual(self.run_on(report(ROW_HIGH), "--scan", str(self.root / "none.json"))[0], 2)
 

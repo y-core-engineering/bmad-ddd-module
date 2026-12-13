@@ -404,7 +404,9 @@ The Big Picture and each context of the Design Level end with this review. The s
 
 In the planning phase, the review compares a PRD, a UX contract, an architecture document or the ticket tree with the model. It makes sure that the IDs are in the model and that the document contains the invariants. It also looks for contradictions between the document and the model. The Hotspot decisions and the designs are part of this comparison.
 
-The review also finds points that a document calls open, but that are decided in the model. For a ticket tree, it lists the Commands, Events and security invariants that no ticket names. After the binding, John, Sally and Sofia run the review after each document that they write.
+The review also finds points that a document calls open, but that are decided in the model. For a ticket tree, it lists the Commands, Events and security invariants that no ticket names. For each story, it also lists the security invariants that the story must contain but does not name. After the binding, John, Sally and Sofia run the review after each document that they write.
+
+Each review also examines the findings of the earlier reports. The report tells you which of them are fixed, partly fixed, open or obsolete. A finding stays in the list until a report shows its result or you accept it.
 
 Each finding gives its evidence, its cause, the next step and who makes the decision: you or an agent. If the cause is in the module, the finding is also in a list for the issue tracker of the module. Then the skill asks you for a decision on each high and medium finding that is yours. For the code, use the model check (section 5).
 

@@ -53,7 +53,11 @@ For a ticket tree, the scan of the review makes a list of the Commands, Events a
 | You deferred the element. | Record the decision in the boundaries of the initiative. |
 | The element is missing. | Add a requirement or a story. |
 
+The scan also examines each story. It lists the security invariants that apply to a Command or an Event of the story, but that the story does not name. It is not sufficient that a different story contains the invariant, because the build reads only one story at a time.
+
 The scan also finds lines that call a decided Hotspot open. It finds only lines that contain the ID of the Hotspot, with English or German words such as "open" or "pending". The reviewer looks for the other lines.
+
+If there are earlier reports, the review examines their findings last. The report has the table `Earlier findings` with one row for each of them: `fixed`, `partly`, `open` or `obsolete`. If a part of an old finding stays, the new report contains it as a finding with a new number. Findings that you accepted are not in the table.
 
 After the binding, John, Sally and Sofia start this review themselves after each document.
 

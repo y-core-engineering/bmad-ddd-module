@@ -19,7 +19,12 @@ With --scan, and a report in mode "model" or "all", it also checks the "## Hotsp
 coverage" table: one row for every decided Hotspot the scan lists (the Big Picture's and
 those of the design the report's "context" names, or of every design), a Verdict of
 "carried", "partly", "missing" or "none needed", the elements under "Carried by", and for
-"partly" and "missing" a finding of the report.
+"partly" and "missing" a finding of the report. In every mode it checks the "## Earlier
+findings" table: one row for every finding the scan lists from earlier reports, a Verdict of
+"fixed", "partly", "open" or "obsolete" with its evidence, and for "partly" and "open" the
+finding of this report that carries what is left. A finding of Check 7 needs no row in mode
+"model", which reads no documents, nor does one about a design other than the report's
+"context".
 
 With --require-decisions it also checks the "## Decisions" table the skill adds after
 the user has decided: every high and medium finding whose Decides is "user" has a row
@@ -31,6 +36,7 @@ Output, one JSON object on stdout:
    "findings": [{"id", "row", "problems": [...]}, ...]   (only rows with problems),
    "checks_unaccounted": [int, ...], "module_gaps_missing": [ids],
    "hotspot_coverage": [problem, ...] (with --scan, mode model or all),
+   "earlier_findings": [problem, ...] (with --scan),
    "decisions_missing": [ids] (with --require-decisions),
    "tally": {"total", "by_check": {...}, "by_severity": {...}, "by_cause": {...}}}
 Exit 0 when no gaps, 1 when gaps were found, 2 when the report cannot be read.
@@ -54,6 +60,9 @@ DECISIONS = ("fix", "accept", "leave open")
 COVERAGE = "Hotspot coverage"
 COVERAGE_COLUMNS = ["Hotspot", "Carried by", "Verdict", "Finding"]
 VERDICTS = ("carried", "partly", "missing", "none needed")
+EARLIER = "Earlier findings"
+EARLIER_COLUMNS = ["Report", "ID", "Verdict", "Evidence", "Finding"]
+EARLIER_VERDICTS = ("fixed", "partly", "open", "obsolete")
 CHECK_LABEL = re.compile(r"^\s*(?:[-*]\s*|#+\s*)?check\s*([1-7])\b", re.IGNORECASE | re.MULTILINE)
 
 
@@ -119,6 +128,40 @@ def check_coverage(body: str, decided: dict[str, list[dict]], context: str | Non
         if verdict in ("partly", "missing") and not named & findings:
             problems.append(f"{hid} is {verdict} but names no finding of this report")
     absent = [h for h in expected if h not in seen]
+    if absent:
+        problems.append(f"no row for {', '.join(absent)}")
+    return problems
+
+
+def check_earlier(body: str, scan: dict, mode: str | None, context: str | None, findings: set[str]) -> list[str]:
+    """Problems of the Earlier findings table against the unsettled findings of the earlier reports."""
+    others = [d for d in scan.get("designs", []) if d != context] if context else []
+    known = {(f["report"], f["id"]) for f in scan["earlier_findings"]}
+    expected = [(f["report"], f["id"]) for f in scan["earlier_findings"]
+                if not (mode == "model" and f["check"] == "7") 
+                and (context and context in f["where"] or not any(d in f["where"] for d in others))]
+    header, rows = parse_table(body)
+    if not expected and not rows:
+        return []
+    if [c for c in EARLIER_COLUMNS if c not in header]:
+        return [f"section '{EARLIER}' needs a table with the columns {', '.join(EARLIER_COLUMNS)}"]
+    problems, seen = [], set()
+    for r in rows:
+        cell = dict(zip(header, r))
+        key = (Path(cell["Report"]).stem, cell.get("ID", ""))
+        name, verdict = " ".join(key), cell.get("Verdict", "").lower()
+        if key in seen:
+            problems.append(f"{name} has more than one row")
+        seen.add(key)
+        if key not in known:
+            problems.append(f"{name} is no unsettled finding of the scan")
+        if verdict not in EARLIER_VERDICTS:
+            problems.append(f"{name}: verdict '{cell.get('Verdict', '')}' is not {', '.join(EARLIER_VERDICTS)}")
+        if cell.get("Evidence", "") in ("", "-", "—"):
+            problems.append(f"{name} names no evidence")
+        if verdict in ("partly", "open") and not set(re.findall(r"MR-\d+", cell.get("Finding", ""))) & findings:
+            problems.append(f"{name} is {verdict} but names no finding of this report")
+    absent = [" ".join(k) for k in expected if k not in seen]
     if absent:
         problems.append(f"no row for {', '.join(absent)}")
     return problems
@@ -206,6 +249,10 @@ def check(report: Path, require_decisions: bool = False, scan: dict | None = Non
         result["hotspot_coverage"] = check_coverage(sections.get(COVERAGE, ""), scan.get("decided_hotspots", {}),
                                                     front.get("context"), seen)
 
+    if scan is not None and "earlier_findings" in scan:
+        result["earlier_findings"] = check_earlier(sections.get(EARLIER, ""), scan, front.get("mode"),
+                                                   front.get("context"), seen)
+
     if require_decisions:
         d_header, d_rows = parse_table(sections.get("Decisions", ""))
         decided = set()
@@ -220,14 +267,15 @@ def check(report: Path, require_decisions: bool = False, scan: dict | None = Non
 
     result["ok"] = not (result["sections_missing"] or result["columns_missing"] or result["findings"]
                         or result["checks_unaccounted"] or result["module_gaps_missing"]
-                        or result.get("hotspot_coverage") or result.get("decisions_missing"))
+                        or result.get("hotspot_coverage") or result.get("earlier_findings")
+                        or result.get("decisions_missing"))
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", required=True, type=Path, help="report markdown file")
-    parser.add_argument("--scan", type=Path, help="JSON of review_scan.py, to check the Hotspot coverage table")
+    parser.add_argument("--scan", type=Path, help="JSON of review_scan.py, to check the Hotspot coverage and Earlier findings tables")
     parser.add_argument("--require-decisions", action="store_true",
                         help="also require a decision for every high and medium finding the user decides")
     args = parser.parse_args()

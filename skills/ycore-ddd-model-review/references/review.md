@@ -59,7 +59,7 @@ Go through the decided Hotspots one by one, never a sample, and give each a row 
 - An Event is something that happened in the domain. A screen being looked at, or a check passing, is at most a Read Model.
 - `subdomain_reason` answers the Core question in content: would the product be just a standard tool without this part, could a ready-made tool replace it? A reason that only cites a step, a checkpoint or the brief does not answer it.
 - A `trust_boundary` of `false` with an unknown counterpart needs an assumption or a decided Hotspot. A `true` needs a note that names the boundary.
-- A goal served by a Command that does not serve it, such as "progress is visible" served by "start the run". That is often a sign that the format had no better link.
+- A goal served by a Command that does not serve it, such as "progress is visible" served by "start the run". A quality the Actor sees rather than does belongs to a Read Model: `contributions` on the Read Model that shows it.
 
 ## Check 5: Provenance of decisions
 
@@ -83,7 +83,7 @@ Only in `planning` and `all` mode; otherwise list it under "Not checked".
 
 - Sources: a document built on the model lists the model files in its frontmatter or text. When designs exist, they are among them; the scan JSON flags documents that name no design (`names_design` false). Such a document was written without the later decisions: read it in full against every decided Hotspot of the designs, also where the delta leaves it out, and report the missing source whatever the document's altitude. In a ticket tree, look at each story's `context`: the build gets only the files listed there.
 - Open points: the scan JSON's `called_open` lists lines that call a settled Hotspot open. It finds only lines that cite the Hotspot, so go through every open question, assumption, known unknown and "not modelled" of the document yourself and look for a decided Hotspot on the same Event or Command. A decided one is a finding; a detail its decision leaves to the implementation is not.
-- Coverage: for a ticket tree, the scan JSON's `ticket_coverage` lists the Commands, Events and security invariants no ticket cites. Each is covered under another name, deferred in a document by the user's decision, or a finding; group what belongs together, such as a failure path with its Commands and Events. A cited ID is not yet covered: an Event that only appears in the text of an invariant has no requirement. For a PRD without tickets, hold its scope against the Commands and Events the same way.
+- Coverage: for a ticket tree, the scan JSON's `ticket_coverage` lists the Commands, Events and security invariants no ticket cites. Each is covered under another name, deferred in a document by the user's decision, or a finding; group what belongs together, such as a failure path with its Commands and Events. A cited ID is not yet covered: an Event that only appears in the text of an invariant has no requirement. Its `stories` list names, per story, the security invariants that limit a Command or Event the story builds and that the story does not cite. Go through every entry: the story's own requirements carry the rule in other words, the Command or Event stands there only as a precondition or a result of another story, or it is a finding. Another story or the PRD carrying the rule is no answer, since the build of this story does not see it. For a PRD without tickets, hold its scope against the Commands and Events the same way.
 - IDs: every model ID the document cites exists and means what the document says. The scan JSON lists the unresolved ones. Also read the resolved ones that carry a claim, such as "H12" cited for what H06 decided.
 - Contradictions: a statement that a decided Hotspot, a design or the timeline contradicts. A design wins over the Big Picture board. Look especially at:
   - what happens after a rejection;
@@ -95,6 +95,16 @@ Only in `planning` and `all` mode; otherwise list it under "Not checked".
 - Terms: the glossary's terms, never a synonym; a missing term is a Hotspot for the model.
 - Measures: a metric built on an Event means what the Event means. An Event that marks a successful defence is no failure count, and an interruption is no abort. The measure counts what its key result promises, and a counter-metric counts something the model has.
 - Internal consistency: dependencies between epics, scope statements and the ticket tree agree with each other.
+
+## Earlier findings
+
+Only after the seven checks, so that the old list does not steer what you look for. The scan JSON's `earlier_findings` holds every finding of an earlier report that no later report has taken up, also from a draft whose findings nobody decided. Open the model or the document and give each one a row in the report's `## Earlier findings` table:
+
+- `fixed`: what the finding asked for is there. Name the place you read; a commit message or a memlog line that says so is no evidence.
+- `partly` or `open`: what is left is a finding of this report, with its own `MR-<n>`. One new finding may carry several old ones that have the same cause.
+- `obsolete`: the finding was wrong, or the element it was about is gone. Say which.
+
+A decision `fix` in the old report says what the user wanted, not that it happened. In `model` mode the findings of Check 7 need no row, and in a run on one context neither do those about another design; they stay on the list for the next review that covers them.
 
 ## Classifying
 
@@ -137,6 +147,7 @@ Write it to the report path in the report language, domain terms as the model sp
   - planning documents read, what was missing.
 - `## Findings`: one table, header `| ID | Check | Severity | Cause | Where | Evidence | Finding | Decides | Next step |`. ID `MR-<n>` from 1; Check `1` to `7`; Severity `high`, `medium` or `low`; Cause `model`, `document`, `process` or `module`; Where is the file and element (`bc02-orchestrierung/design.yaml BC02-M11`, `initiative-x.md OKR-3.2`); Evidence names what shows it (the decision ID, the memlog line, the contradicting element); Decides `user` or `agent`.
 - `## Hotspot coverage`, in `model` and `all` mode: one table, header `| Hotspot | Carried by | Verdict | Finding |`, one row for every decided Hotspot of the Big Picture and of the design under review (without a context folder, of every design). Carried by names the element IDs you read, or what is missing; Verdict is `carried`, `partly`, `missing` or `none needed`; Finding is the `MR-<n>` for `partly` and `missing`, otherwise `-`.
+- `## Earlier findings`, when the scan lists any: one table, header `| Report | ID | Verdict | Evidence | Finding |`. Report is the file name of the earlier report without `.md`, ID its `MR-<n>`; Verdict is `fixed`, `partly`, `open` or `obsolete`; Evidence names the place that shows it; Finding is the `MR-<n>` of this report that carries what is left for `partly` and `open`, otherwise `-`.
 - `## Checked and sound`: grouped as `Check <n>: ...`, what was checked and held. The next review does not search there again.
 - `## Not checked`: each check or part not run, as `Check <n>: <reason>`.
 - `## Module gaps`: one bullet per `module` finding with its `MR-<n>`, or `none`.
@@ -144,4 +155,4 @@ Write it to the report path in the report language, domain terms as the model sp
 
 ## Done
 
-All seven checks ran or stand under "Not checked" with a reason; every decided Hotspot has its row in the coverage table, and every user decision is carried out or a finding; every open gap is visible; in `planning` mode every handed document was held against the model; the script reports no gaps. Return the report path and the tally.
+All seven checks ran or stand under "Not checked" with a reason; every decided Hotspot has its row in the coverage table and every earlier finding its row and verdict, every user decision is carried out or a finding; every open gap is visible; in `planning` mode every handed document was held against the model; the script reports no gaps. Return the report path and the tally.
