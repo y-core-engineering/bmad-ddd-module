@@ -117,13 +117,13 @@ The goals of the Actors use the terms of GRL, the goal language of URN:
 - A `softgoal` for a quality ("Ordering feels quick", shown as a cloud)
 - `decomposes` for sub-goals
 - `means_to` on a Command
-- `contributions` with a GRL type.
+- `contributions` with a GRL type, on a Command, a goal or a Read Model.
 
 The goals have their own picture, and thus the flow stays easy to read:
 
 ![Goal model in GRL notation](../domain-model-format/example/diagrams/goals.svg)
 
-These are the two primary rules of the validator for goals. Each hard goal must have a Command as its means, directly or through all its sub-goals. The Actor of the goal must issue this Command. Each softgoal must get a positive contribution. If no element helps a goal, the goal becomes a Hotspot.
+These are the two primary rules of the validator for goals. Each hard goal must have a Command as its means, directly or through all its sub-goals. The Actor of the goal must issue this Command. Each softgoal must get a positive contribution. This contribution can come from a Read Model. In the example, the Read Model "Open invoices" helps the softgoal "What is still unpaid is visible at any time". If no element helps a goal, the goal becomes a Hotspot.
 
 The example has one Hotspot, and it is deferred:
 

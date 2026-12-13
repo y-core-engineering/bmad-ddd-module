@@ -284,6 +284,21 @@ class ValidateTest(unittest.TestCase):
         self.assert_problem("goal G04 of A02 has no Command as means",
                             lambda: self.edit("event-storming.yaml", change))
 
+    def test_a_read_model_that_serves_the_actor_helps_its_softgoal(self):
+        self.assertEqual(self.run_validate()[0], 0)  # only R01 contributes to G07
+        self.assert_problem("softgoal G07 of A02 receives no positive contribution",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["read_models"][0].pop("contributions")))
+
+    def test_a_read_model_helps_no_goal_of_an_actor_it_does_not_serve(self):
+        self.assert_problem("R01 contributes to G07, but does not serve its Actor A02",
+                            lambda: self.edit("event-storming.yaml", lambda d: d["read_models"][0].update(serves="A01")))
+
+    def test_a_read_model_is_no_means_to_a_goal(self):
+        def change(d):
+            d["commands"][3].pop("means_to")  # C04 was the means to G05
+            d["read_models"][0]["contributions"].append({"to": "G05", "type": "MAKE"})
+        self.assert_problem("goal G05 of A02 has no Command as means", lambda: self.edit("event-storming.yaml", change))
+
     def test_a_contribution_must_name_a_goal(self):
         def change(d):
             d["commands"][0]["contributions"] = [{"to": "G99", "type": "HELP"}]
@@ -432,6 +447,13 @@ class ValidateTest(unittest.TestCase):
         self.edit("bc01-ordering/design.yaml", self.decide)
         self.edit("bc01-ordering/design.yaml", rule("Decided in BC01-H01; the number is open."))
         self.assertEqual(self.hints(), [])
+
+    def test_an_own_id_without_the_context_prefix_is_a_hint(self):
+        rule = lambda text: lambda d: d["aggregates"][0]["invariants"][0].update(rule=text)
+        self.edit("bc01-ordering/design.yaml", rule("The total is the sum (INV02, H01, BC01-INV02)."))
+        code, out = self.run_validate()
+        self.assertEqual((code, len(out["hints"])), (0, 1), out)
+        self.assertIn("without the context prefix: INV02. Write BC01-INV02", out["hints"][0]["hint"])  # H01 is the Big Picture's
 
     def carried_by(self, value):
         def change(d):
@@ -893,11 +915,11 @@ class ValidateTest(unittest.TestCase):
 
     def test_open_hotspot_that_blocks_a_goal_holds_its_check(self):
         def unserved(d):
-            d["actors"][0]["goals"].append({"id": "G07", "text": "Track my parcel"})
-        self.assert_problem("goal G07 of A01 has no Command", lambda: self.edit("event-storming.yaml", unserved))
+            d["actors"][0]["goals"].append({"id": "G08", "text": "Track my parcel"})
+        self.assert_problem("goal G08 of A01 has no Command", lambda: self.edit("event-storming.yaml", unserved))
         self.edit("event-storming.yaml", lambda d: d["hotspots"].append(
             {"id": "H02", "question": "Is tracking in scope?", "status": "open",
-             "assumption": "Tracking is out of scope", "blocks": ["G07"]}))
+             "assumption": "Tracking is out of scope", "blocks": ["G08"]}))
         self.assertEqual(self.run_validate()[0], 0)
 
     def test_merged_hotspot(self):

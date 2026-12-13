@@ -27,6 +27,7 @@ class ReviewScanTest(unittest.TestCase):
         self.script = skills / "ycore-ddd-model-review" / "scripts" / "review_scan.py"
         self.script.parent.mkdir(parents=True)
         shutil.copy(SCRIPT, self.script)
+        shutil.copy(SCRIPT.with_name("check_review.py"), self.script.parent)
         module = skills / "bmod-ycore-ddd"
         (module / "scripts").mkdir(parents=True)
         (module / "bmod.toml").write_text('[bmod]\nversion = "9.9.9"\nscripts = ["scripts/validate.py"]\n')
@@ -153,7 +154,54 @@ class ReviewScanTest(unittest.TestCase):
 
     def test_ticket_coverage_is_empty_when_all_is_cited(self):
         out = self.write_tree("E01, E02, BC01-C03, BC01-E01, BC01-INV01.")
-        self.assertEqual(out, {"commands": [], "events": [], "security_invariants": []})
+        self.assertEqual(out, {"commands": [], "events": [], "security_invariants": [], "stories": []})
+
+    def story(self, requirements: str, rest: str = "", kind: str = "story") -> list[dict]:
+        self.write_tree("")
+        design = self.model / "bc01-ordering" / "design.yaml"
+        design.write_text(design.read_text().replace("rule: Only the owner cancels,", "rule: Only the owner cancels (C02/E02),")
+                          + "      - {id: BC01-INV03, rule: A hold ends by itself, security: true, source: {id: BC01-C03}}\n")
+        (self.docs / "tickets" / "epic-a" / "tickets" / "story-a.md").write_text(
+            f"---\ntype: {kind}\n---\n# S\n\n## Requirements\n{requirements}\n\n## Invariants & Boundaries\n{rest}\n")
+        (self.docs / "tickets" / "epic-a" / "tickets" / "story-b.md").write_text(
+            "---\ntype: story\n---\n## Requirements\nBC01-INV01 and BC01-INV03 hold.\n")
+        return self.run_scan("--docs", str(self.docs))["ticket_coverage"]["stories"]
+
+    def test_a_story_lacks_the_invariant_of_what_it_builds_though_another_story_cites_it(self):
+        found = self.story("Cancel the order (C02).")
+        self.assertEqual([s["path"] for s in found], ["out/tickets/epic-a/tickets/story-a.md"])
+        self.assertEqual([(i["id"], i["through"]) for i in found[0]["security_invariants"]], [("BC01-INV01", ["C02"])])
+
+    def test_the_source_and_the_refining_command_lead_to_an_invariant_too(self):
+        self.assertEqual([i["id"] for i in self.story("Hold the order (C03).")[0]["security_invariants"]], ["BC01-INV03"])
+
+    def test_a_story_that_cites_it_also_in_short_form_or_only_mentions_the_command_lacks_nothing(self):
+        for story in (("C02, C03", "BC01-INV01/03"), ("E01", "Must not change: C02 and C03."), ("C02", "", "epic")):
+            self.assertEqual(self.story(*story), [])
+            shutil.rmtree(self.docs / "tickets")
+
+    def earlier(self, **reports: str) -> list[tuple]:
+        reviews = self.root / "reviews"
+        reviews.mkdir(exist_ok=True)
+        for name, text in reports.items():
+            (reviews / f"model-review-{name.replace('_', '-')}.md").write_text(text)
+        return [(f["report"], f["id"], f["decision"])
+                for f in self.run_scan("--review-folder", str(reviews))["earlier_findings"]]
+
+    FINDINGS = ("## Findings\n| ID | Check | Severity | Where | Finding |\n|---|---|---|---|---|\n"
+                "| MR-1 | 2 | high | design.yaml | a |\n| MR-2 | 7 | low | prd.md | b |\n")
+
+    def test_findings_of_a_draft_stay_on_the_list(self):
+        self.assertEqual(self.earlier(a=self.FINDINGS), [("model-review-a", "MR-1", None), ("model-review-a", "MR-2", None)])
+
+    def test_a_finding_leaves_the_list_when_accepted_or_taken_up_later(self):
+        decisions = "## Decisions\n| Finding | Decision | Follow-up |\n|---|---|---|\n| MR-1 | accept | - |\n| MR-2 | fix | John |\n"
+        self.assertEqual(self.earlier(a=self.FINDINGS + decisions), [("model-review-a", "MR-2", "fix")])
+        self.assertEqual(self.earlier(b="## Earlier findings\n| Report | ID | Verdict | Evidence | Finding |\n|---|---|---|---|---|\n"
+                                        "| model-review-a | MR-2 | fixed | prd.md | - |\n"), [])
+
+    def test_no_review_folder_no_earlier_findings(self):
+        self.assertEqual(self.run_scan()["earlier_findings"], [])
 
     def test_a_command_with_one_of_two_events_cited_is_listed(self):
         self.write_tree("")

@@ -50,6 +50,7 @@ FOLDER = re.compile(r"^bc\d+-[a-z0-9]+(?:-[a-z0-9]+)*$")
 CALLS_OPEN = re.compile(r"\b(?:open|pending|unresolved|undecided|unsettled|tbd|offen(?:e[nrms]?)?|"
                         r"ungeklärt\w*|unentschieden\w*|ausstehend\w*)\b(?!\s+host)", re.IGNORECASE)
 CLAUSE = re.compile(r"(?<=[.;!?])\s+")
+BARE_ID = re.compile(r"(?<![\w-])(?:INV|AGG|[CEHMPR])\d+(?![\w-])")
 HOTSPOT_OR_GAP = re.compile(r"(?<![\w-])(?:BC\d+-[HU]\d+|H\d+)(?![\w-])")
 
 
@@ -153,7 +154,8 @@ NEGATIVE_CONTRIBUTIONS = {"HURT", "BREAK", "SOME-"}
 
 def check_goals(model: dict, problem) -> None:
     """GRL-style goals per Actor: links resolve, decomposition is a tree within one Actor, hard goals have a
-    Command as means (directly or through all their sub-goals), a softgoal gets a positive contribution.
+    Command as means (directly or through all their sub-goals), a softgoal gets a positive contribution,
+    from a Command, another goal or a Read Model that serves its Actor.
     A goal that an open Hotspot names under `blocks` waits for the user's answer and is not reported."""
     held = {i for h in model.get("hotspots", []) if h["status"] == "open" for i in h.get("blocks", [])}
     goals: dict[str, tuple[str, dict]] = {}
@@ -200,6 +202,11 @@ def check_goals(model: dict, problem) -> None:
             means.add(gid)
         for link in c.get("contributions", []):
             contribution(c["id"], link)
+    for r in model.get("read_models", []):
+        for link in r.get("contributions", []):
+            contribution(r["id"], link)
+            if link["to"] in goals and goals[link["to"]][0] not in served_actors(r):
+                problem(f"{r['id']} contributes to {link['to']}, but does not serve its Actor {goals[link['to']][0]}")
     for gid, (_actor, g) in goals.items():
         for link in g.get("contributions", []):
             contribution(gid, link)
@@ -485,6 +492,26 @@ def next_states(command: dict) -> list[str]:
     return list(dict.fromkeys(to.values())) if isinstance(to, dict) else [to] if to else []
 
 
+def texts(node) -> list[str]:
+    """Every string value below a node."""
+    if isinstance(node, str):
+        return [node]
+    values = node.values() if isinstance(node, dict) else node if isinstance(node, list) else []
+    return [t for v in values for t in texts(v)]
+
+
+def bare_ids(model: dict, es: dict) -> list[str]:
+    """IDs of this design written without its context prefix. A bare ID names a Big-Picture element, so one that
+    the Big Picture has as well is left alone."""
+    own = {x["id"] for section in ("aggregates", "commands", "events", "policies", "read_models", "abuse_cases",
+                                   "hotspots") for x in model.get(section, [])}
+    own |= {inv["id"] for a in model.get("aggregates", []) for inv in a["invariants"]}
+    upstream = {x["id"] for section in ("commands", "events", "policies", "read_models", "hotspots")
+                for x in es.get(section, [])}
+    cited = {i for text in texts(model) for i in BARE_ID.findall(text)}
+    return sorted(i for i in cited - upstream if f"{model['context']['id']}-{i}" in own)
+
+
 def design_hints(model: dict, es: dict | None, hint) -> None:
     """Spots where a decision may not have reached the design; a person judges them."""
     settled = {h["id"] for h in (es or {}).get("hotspots", []) + model.get("hotspots", [])
@@ -498,6 +525,11 @@ def design_hints(model: dict, es: dict | None, hint) -> None:
         if stale:
             hint(f"the rule of {owner} calls something open next to {', '.join(stale)}, which is settled: "
                  "write the decision into the rule")
+    bare = bare_ids(model, es) if es else []
+    if bare:
+        hint(f"cites elements of this design without the context prefix: {', '.join(bare)}. Write "
+             f"{model['context']['id']}-{bare[0]}: a ticket that takes over the text takes over the ID, and there it "
+             "names nothing")
     for a in model.get("aggregates", []):
         commands = [c for c in model.get("commands", []) if c["aggregate"] == a["id"]]
         reached = {st for c in commands for st in next_states(c)}

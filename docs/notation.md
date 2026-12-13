@@ -114,7 +114,7 @@ Each context is a box titled `<ID> <name> · Ubiquitous Language`. Terms are rou
 | `events[]` | `{id, name, context}`: the context that owns the Event |
 | `policies[]` | `{id, when, then}`: whenever Event, then Command |
 | `externals[]` | `{id, name}`, each also an `X##` row of the Context Map |
-| `read_models[]` | `{id, name, serves}`: serves an Actor, or a list of Actors |
+| `read_models[]` | `{id, name, serves, contributions[]}`: serves an Actor, or a list of Actors; `contributions` as under Goals, to a goal of an Actor it serves |
 | `timeline[]` | One row per step: `event` is required; `actor` and `command` are optional, so an Event that follows from another one, or a Command done by the system, stands without a person; an `actor` needs a `command` on its row; optionally `policy`, the Policy that the row's Event triggers (its `when` is the row's Event), `external` (drawn from the Command), `read_model`. Every Event and every Command appears on a row |
 | `hotspots[]` | `{id, question, status, decision, carried_by, assumption, blocks, deferred, merged_into}` |
 | `open_for_spec[]` | `{id, note}`: technical detail the rounds raised but did not decide; the optional `id` (`S##`) makes a point citable |
@@ -154,11 +154,12 @@ The goals of an Actor follow GRL, the goal language of the User Requirements Not
 | `actors[].goals[]` with `kind: goal` (default) | Goal |
 | `actors[].goals[]` with `kind: softgoal` | Softgoal, a quality to satisfy |
 | a Command | Task |
+| a Read Model with `contributions` | Resource |
 | `goals[].decomposes: G##` | Decomposition link from a sub-element to the goal it decomposes (within one Actor) |
 | `commands[].means_to: [G##]` | Means-ends link from the Command to the goal it achieves |
-| `contributions: [{to, type}]` on a goal or a Command | Contribution link; `type` is one of MAKE, HELP, SOME+, UNKNOWN, SOME-, HURT, BREAK, AND, OR, EQUAL |
+| `contributions: [{to, type}]` on a goal, a Command or a Read Model | Contribution link; `type` is one of MAKE, HELP, SOME+, UNKNOWN, SOME-, HURT, BREAK, AND, OR, EQUAL |
 
-Rules the validator applies: a goal that is not a softgoal needs a Command as its means, directly or through all of its sub-goals; when an Actor issues that Command on the timeline, it must be the Actor of the goal, and a Command that no Actor issues (a Command of the system) can be the means too; a softgoal needs at least one positive contribution (any type except HURT, BREAK, SOME-); decomposition stays within one Actor and has no cycle.
+Rules the validator applies: a goal that is not a softgoal needs a Command as its means, directly or through all of its sub-goals; when an Actor issues that Command on the timeline, it must be the Actor of the goal, and a Command that no Actor issues (a Command of the system) can be the means too; a softgoal needs at least one positive contribution (any type except HURT, BREAK, SOME-), from a Command, another goal or a Read Model; a Read Model contributes only to goals of an Actor it serves, and it is never the means to a goal; decomposition stays within one Actor and has no cycle.
 
 ![Goals](domain-model-format/example/diagrams/goals.svg)
 
@@ -168,6 +169,7 @@ Rules the validator applies: a goal that is not a softgoal needs a Command as it
 | Goal | rounded rectangle |
 | Softgoal | cloud |
 | Command (task) | hexagon |
+| Read Model (resource) | rectangle |
 
 | Link | Drawing |
 |---|---|
@@ -175,7 +177,7 @@ Rules the validator applies: a goal that is not a softgoal needs a Command as it
 | Means-ends | solid arrow from the Command to the goal, labelled "means-end" |
 | Contribution | dotted arrow, labelled with its type |
 
-The sources describe the element shapes and the textual syntax, but not the drawing of the links; the link drawing is this renderer's own. Not taken over: goal evaluation, importance, resources, beliefs, dependency and correlation links. `render.py grl` writes the model as `ACTOR`, `GOAL`, `SOFTGOAL`, `TASK`, `DECOMPOSITION`, `MEANS-ENDS` and `CONTRIBUTION` lines, written from the examples of the GRL ontology page and not checked by a GRL parser. Goals appear in their own picture and as text in the Actors table, never in the other diagrams.
+The sources describe the element shapes and the textual syntax, but not the drawing of the links; the link drawing is this renderer's own. Not taken over: goal evaluation, importance, beliefs, dependency and correlation links. `render.py grl` writes the model as `ACTOR`, `GOAL`, `SOFTGOAL`, `TASK`, `RESOURCE`, `DECOMPOSITION`, `MEANS-ENDS` and `CONTRIBUTION` lines, written from the examples of the GRL ontology page and not checked by a GRL parser. Goals appear in their own picture and as text in the Actors table, never in the other diagrams.
 
 ## Design (`<bc-folder>/design.yaml`)
 
@@ -265,6 +267,7 @@ Every generated file starts with a comment that says so. A diagram is an SVG ima
 The validator also prints `hints`. A hint names a spot where a decision may not have reached the model. It can be right as it stands, so it changes neither `ok` nor the exit code:
 
 - A Hotspot of the Big Picture or of a design is decided, but has no `carried_by`.
+- A design cites one of its own elements without the context prefix, such as `INV29` in place of `BC02-INV29`. A bare ID names an element of the Big Picture. The hint leaves out an ID that the Big Picture has too, because it cannot tell which one is meant.
 - No Command leads to a state of an Aggregate. `moves_to` is missing on a Command, or the Command is missing.
 - A rule of an invariant or a Command calls something open in the same sentence as a settled Hotspot or a resolved gap. The search knows English and German words such as "open" and "pending".
 - A state of an Aggregate is left only by a Command that is allowed in every state, such as an abort. Then a Command is possibly missing. If an Event of another context moves the Aggregate on, write a Policy that reacts to this Event and a Command of this context that the Policy triggers.

@@ -354,6 +354,13 @@
                   }
                 ],
                 "description": "The Actor the Read Model serves, or a list of Actors"
+              },
+              "contributions": {
+                "type": "array",
+                "description": "The goals of those Actors that the Read Model helps or hurts, such as 'progress is visible'",
+                "items": {
+                  "$ref": "#/$defs/contribution"
+                }
               }
             }
           }

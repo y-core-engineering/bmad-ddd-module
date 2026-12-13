@@ -16,6 +16,7 @@ actors:
       - {id: G04, text: Get paid for every placed order}
       - {id: G05, decomposes: G04, text: Know which invoices are paid}
       - {id: G06, decomposes: G04, text: Invoice every placed order}
+      - {id: G07, kind: softgoal, text: What is still unpaid is visible at any time}
 commands:
   - {id: C01, name: Place order, means_to: [G01], contributions: [{to: G03, type: HELP}]}
   - {id: C02, name: Cancel order, means_to: [G02]}
@@ -31,7 +32,7 @@ policies:
 externals:
   - {id: X01, name: Payment provider}
 read_models:
-  - {id: R01, name: Open invoices, serves: A02}
+  - {id: R01, name: Open invoices, serves: A02, contributions: [{to: G07, type: MAKE}]}
 timeline:
   - {actor: A01, command: C01, event: E01, policy: P01}
   - {actor: A01, command: C02, event: E02}

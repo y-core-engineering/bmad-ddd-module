@@ -11,7 +11,9 @@ memlog entries by type and author with every decision logged by the facilitator,
 the design Commands that produce no Event, and for planning documents the model IDs
 they cite that do not exist, whether they name the designs among their sources and
 the lines that call a settled Hotspot open. When the documents hold a ticket tree, it
-also lists the model elements no ticket cites.
+also lists the model elements no ticket cites and, per story, the security invariants of
+the Commands and Events it builds that it does not cite. From the earlier reports it
+lists every finding that no later report has settled.
 It judges nothing; the reviewer decides what a count means.
 
 Usage:
@@ -32,7 +34,9 @@ Output, one JSON object on stdout:
    "docs": [{"path", "cited", "unresolved": [...], "names_model": bool, "names_design": bool,
              "called_open": [{"line", "ids", "text"}]}],
    "ticket_coverage": null | {"commands": [{"id", "name", "elsewhere"}], "events": [...],
-                              "security_invariants": [{"id", "name", "elsewhere"}]},
+                              "security_invariants": [{"id", "name", "elsewhere"}],
+                              "stories": [{"path", "security_invariants": [{"id", "name", "through"}]}]},
+   "earlier_findings": [{"report", "id", "check", "severity", "where", "finding", "decision"}],
    "delta": {"since": ref|null, "files": [...]}}
 "decided_hotspots" is the list the review's Hotspot coverage table has to hold, with the
 "carried_by" of the model or null. "called_open" names decided or moot Hotspots and resolved gaps on a line that says open,
@@ -40,7 +44,15 @@ pending, unresolved or the like (English and German words only). "ticket_coverag
 what no file of the ticket tree cites (a tree is every folder with a tickets.toml);
 "elsewhere" says whether another document, such as the PRD, cites it, which may be a
 deferral. A Command counts as cited when a ticket cites it, the design Command made from
-it, or every Event on its timeline rows.
+it, or every Event on its timeline rows. "stories" looks at each Markdown file beside a
+tickets.toml whose frontmatter says "type: story": a security invariant is listed when it
+names, in its rule or as its source, a Command or Event that the story's Requirements
+section cites ("through"), and the story does not cite the invariant. Another story that
+cites it does not help the one listed. A short form such as BC02-INV35/45 counts as both IDs.
+"earlier_findings" comes from the model-review-*.md in --review-folder, drafts included. A
+finding leaves the list when its report's Decisions accept it, or when a later report has a
+row for it in its "## Earlier findings" table, since what is left of it is then a finding
+of that report. "decision" is that of its own report, or null.
 Exit 0 on success, 2 when the model folder does not exist.
 """
 
@@ -56,8 +68,12 @@ from pathlib import Path
 
 import yaml
 
+sys.dont_write_bytecode = True  # the skill folder belongs to the user's project
+from check_review import EARLIER, parse_table, split_sections
+
 ENTRY = re.compile(r"^- \((\w+) by (\w+)\)\s*(.*)$")
 MODEL_ID = re.compile(r"(?<![\w-])(?:BC\d+-(?:INV|AGG|C|E|P|R|M|H|U)\d+|BC\d+|CON\d+|[ACEGHPRSTX]\d+|K-\d+)(?![\w-])")
+SHORT_FORM = re.compile(r"(?<![\w-])((?:BC\d+-)?[A-Z]+)(\d+)((?:/\d+)+)(?![\w-])")
 DOC_SUFFIXES = {".md", ".toml", ".yaml", ".yml"}
 MODEL_FILES = ("context-map", "glossary", "event-storming", "ubiquitous-language", "workshop-brief")
 
@@ -154,6 +170,12 @@ def decided_hotspots(folder: Path) -> dict[str, list[dict]]:
             for name, path in files.items()}
 
 
+def cited_ids(text: str) -> set[str]:
+    """The model IDs of a text, a short form such as BC02-INV35/45 taken as both."""
+    long = SHORT_FORM.sub(lambda m: " ".join(m[1] + n for n in [m[2], *m[3][1:].split("/")]), text)
+    return set(MODEL_ID.findall(long))
+
+
 def doc_files(paths: list[Path]) -> list[Path]:
     files: list[Path] = []
     for p in paths:
@@ -185,14 +207,33 @@ def called_open(text: str, settled: set[str]) -> list[dict]:
     return found
 
 
-def ticket_coverage(paths: list[Path], folder: Path) -> dict | None:
+def story_invariants(text: str, models: list[dict], refined_by: dict[str, set[str]]) -> list[dict]:
+    """The security invariants that name a Command or Event of the story's requirements and that it does not cite."""
+    requirements = split_sections(text).get("Requirements", text)
+    built = {i for i in cited_ids(requirements) if re.fullmatch(r"(?:BC\d+-)?[CE]\d+", i)}
+    built |= {d for i in built for d in refined_by.get(i, set())}
+    cited, out = cited_ids(text), []
+    for inv in (i for m in models for a in m.get("aggregates") or [] for i in a.get("invariants") or []):
+        source = inv.get("source")
+        named = cited_ids(f"{inv.get('rule', '')} {source.get('id', '') if isinstance(source, dict) else ''}")
+        if inv.get("security") and inv["id"] not in cited and named & built:
+            out.append({"id": inv["id"], "name": str(inv.get("rule", ""))[:200], "through": sorted(named & built)})
+    return out
+
+
+def is_story(path: Path, text: str) -> bool:
+    front = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
+    return path.suffix == ".md" and bool(front and re.search(r"^type:\s*[\"']?story\b", front[1], re.MULTILINE))
+
+
+def ticket_coverage(paths: list[Path], folder: Path, root: Path) -> dict | None:
     files = doc_files(paths)
     trees = [f.parent.resolve() for f in files if f.name == "tickets.toml"]
     if not trees:
         return None
     in_tree, elsewhere = set(), set()
     for f in files:
-        cited = set(MODEL_ID.findall(f.read_text(encoding="utf-8", errors="replace")))
+        cited = cited_ids(f.read_text(encoding="utf-8", errors="replace"))
         (in_tree if any(t in f.resolve().parents for t in trees) else elsewhere).update(cited)
     big = load(folder / "event-storming.yaml") or {}
     models = [load(p) or {} for p in designs(folder)]
@@ -213,13 +254,44 @@ def ticket_coverage(paths: list[Path], folder: Path) -> dict | None:
         return [{"id": i["id"], "name": str(i.get(label, ""))[:200], "elsewhere": covered(i["id"], elsewhere)}
                 for i in items if not covered(i["id"], in_tree)]
 
+    stories = []
+    for f in files:
+        text = f.read_text(encoding="utf-8", errors="replace")
+        if any(t in f.resolve().parents for t in trees) and is_story(f, text):
+            lacking = story_invariants(text, models, refined_by)
+            if lacking:
+                stories.append({"path": rel(f, root), "security_invariants": lacking})
+
     return {
         "commands": missing(big.get("commands") or []),
         "events": missing([*(big.get("events") or []),
                            *(e for m in models for e in m.get("events") or [] if e["id"].startswith("BC"))]),
         "security_invariants": missing([i for m in models for a in m.get("aggregates") or []
                                         for i in a.get("invariants") or [] if i.get("security")], label="rule"),
+        "stories": stories,
     }
+
+
+def earlier_findings(review_folder: Path | None) -> list[dict]:
+    """The findings of the earlier reports that no later one has taken up and the user has not accepted."""
+    if review_folder is None or not review_folder.is_dir():
+        return []
+    found, settled = [], set()
+    for path in sorted(review_folder.glob("model-review-*.md")):
+        sections = split_sections(path.read_text(encoding="utf-8", errors="replace"))
+        table = lambda name: [dict(zip(header, r)) for header, rows in [parse_table(sections.get(name, ""))]
+                              for r in rows]
+        decisions = {m[0]: row.get("Decision", "").lower() for row in table("Decisions")
+                     if (m := re.search(r"MR-\d+", row.get("Finding", "")))}
+        for row in table(EARLIER):
+            settled.add((Path(row.get("Report", "")).stem, row.get("ID", "")))
+        for row in table("Findings"):
+            fid = row.get("ID", "")
+            if re.fullmatch(r"MR-\d+", fid) and decisions.get(fid) != "accept":
+                found.append({"report": path.stem, "id": fid, "check": row.get("Check", ""),
+                              "severity": row.get("Severity", "").lower(), "where": row.get("Where", ""),
+                              "finding": row.get("Finding", ""), "decision": decisions.get(fid)})
+    return [f for f in found if (f["report"], f["id"]) not in settled]
 
 
 def scan_docs(paths: list[Path], ids: set[str], settled: set[str], design_folders: list[str],
@@ -227,7 +299,7 @@ def scan_docs(paths: list[Path], ids: set[str], settled: set[str], design_folder
     out = []
     for path in doc_files(paths):
         text = path.read_text(encoding="utf-8", errors="replace")
-        cited = sorted(set(MODEL_ID.findall(text)))
+        cited = sorted(cited_ids(text))
         out.append({
             "path": rel(path, root),
             "cited": cited,
@@ -287,7 +359,8 @@ def main() -> int:
         "designs": design_folders,
         "decided_hotspots": decided_hotspots(folder),
         "docs": scan_docs(args.docs, ids, settled_ids(folder), design_folders, root),
-        "ticket_coverage": ticket_coverage(args.docs, folder),
+        "ticket_coverage": ticket_coverage(args.docs, folder, root),
+        "earlier_findings": earlier_findings(args.review_folder),
         "delta": delta(root, args.since, args.review_folder, [folder, *args.docs]),
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))

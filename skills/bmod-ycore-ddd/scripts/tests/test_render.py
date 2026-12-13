@@ -145,11 +145,22 @@ class MarkdownViewsTest(unittest.TestCase):
         self.assertIn('G05 -- "decomposition" --> G04', goals)
         self.assertIn('C01 -- "means-end" --> G01', goals)
         self.assertIn('C01 -. "HELP" .-> G03', goals)
+        self.assertIn('R01["R01 Open invoices"]:::readmodel', goals)  # a Read Model is a resource, a rectangle
+        self.assertIn('R01 -. "MAKE" .-> G07', goals)
+        self.assertIn("| R01 | Open invoices | A02 Accountant | MAKE G07 |", es)
+
+    def test_read_models_without_goal_links_keep_their_three_columns(self):
+        path = self.folder / "event-storming.yaml"
+        path.write_text(path.read_text(encoding="utf-8").replace(", contributions: [{to: G07, type: MAKE}]", ""), encoding="utf-8")
+        self.render()
+        self.assertIn("| ID | Read Model | Serves |\n", (self.folder / "event-storming.md").read_text(encoding="utf-8"))
 
     def test_the_goal_model_can_be_written_in_the_grl_textual_syntax(self):
         text = subprocess.run([sys.executable, str(RENDER), "grl", str(self.folder / "event-storming.yaml")],
                               capture_output=True, text=True).stdout.splitlines()
         for line in ("ACTOR A01_Customer", "SOFTGOAL G03_OrderingFeelsQuick", "TASK C01_PlaceOrder",
+                     "RESOURCE R01_OpenInvoices",
+                     "CONTRIBUTION R01_OpenInvoices HAS MAKE CONTRIBUTION-TO G07_WhatIsStillUnpaidIsVisibleAtAnyTime",
                      "DECOMPOSITION FROM G05_KnowWhichInvoicesArePaid TO G04_GetPaidForEveryPlacedOrder",
                      "MEANS-ENDS FROM C01_PlaceOrder TO G01_GetTheGoodsIOrdered",
                      "CONTRIBUTION C01_PlaceOrder HAS HELP CONTRIBUTION-TO G03_OrderingFeelsQuick"):

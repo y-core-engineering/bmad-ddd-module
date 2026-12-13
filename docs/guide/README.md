@@ -43,6 +43,7 @@ Reference material is adjacent to the guide:
   - [ADR-0005](../adr/ADR-0005-persona-bindings.md): bindings connect BMad to the model
   - [ADR-0006](../adr/ADR-0006-bmad-7-only.md): only BMad 7, with a copy of `memlog.py`
   - [ADR-0007](../adr/ADR-0007-decisions-name-their-elements.md): a decided Hotspot names the elements that contain the decision
+  - [ADR-0008](../adr/ADR-0008-reviews-follow-earlier-findings.md): a model review examines the findings of the earlier reports
 
 ## The whole flow on one page
 

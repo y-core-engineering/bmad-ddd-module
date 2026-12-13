@@ -10,9 +10,9 @@ A Big Picture shows what an Actor does, but not why. The goals had to become a p
 ## Decision
 
 1. The model uses GRL, the goal language of the User Requirements Notation (ITU-T Z.151). It takes the vocabulary, the textual syntax and the shapes of the elements from GRL.
-2. An Actor owns goals and softgoals. A softgoal is a quality. A Command is the task that achieves a goal.
+2. An Actor owns goals and softgoals. A softgoal is a quality. A Command is the task that achieves a goal. A Read Model is a resource that can help a goal of an Actor that it serves.
 3. The model has three types of links: decomposition, means-ends and contribution.
-4. Each goal must have a Command as its means, directly or through its sub-goals. Each softgoal must get a positive contribution. `validate.py` checks these rules.
+4. Each goal must have a Command as its means, directly or through its sub-goals. Each softgoal must get a positive contribution from a Command, a goal or a Read Model. `validate.py` checks these rules.
 5. The goals have a diagram of their own. They are in no other diagram.
 
 The fields and the shapes are in [the notation](../notation.md#goals-grl).
@@ -20,7 +20,11 @@ The fields and the shapes are in [the notation](../notation.md#goals-grl).
 ## Not included
 
 - The GRL tools, for example jUCMNav.
-- The evaluation of goals, importance, resources, beliefs, dependency links and correlation links.
+- The evaluation of goals, importance, beliefs, dependency links and correlation links.
+
+## Change on 2026-12-13
+
+At first, a Read Model could not help a goal. In a test run, a softgoal about visible progress thus got its contribution from the Command that starts the run. This Command does not make progress visible. The model review found the incorrect link. Now a Read Model can have `contributions`. It cannot be the means to a goal, because the Actor does nothing with it.
 
 ## Consequences
 

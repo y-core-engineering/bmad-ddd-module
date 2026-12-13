@@ -104,7 +104,7 @@ The skill shows you the brief before it writes the file. Read the brief carefull
 - The first Hotspots
 - The terms that possibly have more than one meaning
 - The working mode
-- The maximum number of rounds, which is six or more.
+- The maximum number of rounds for the Big Picture, which is six or more. The Design Level has a different number in its catalog.
 
 If there is a brief at the start of a run, the skill accepts it as approved. Thus a run can continue from it in a new session. This is not applicable to a headless brief with the mark `Status: unapproved (headless)`.
 
